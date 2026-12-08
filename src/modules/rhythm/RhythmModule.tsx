@@ -5,7 +5,12 @@ import type { Exercise } from '../../core/model/types';
 import { RHYTHM_LEVELS } from '../../core/rhythm/cells';
 import { generateExercise, serializeCells } from '../../core/rhythm/generator';
 import { targetOnsets } from '../../core/rhythm/onsets';
-import { overallQuality, scoreTaps, tendencyText, type RhythmScore } from '../../core/rhythm/scoring';
+import {
+  overallQuality,
+  scoreTaps,
+  tendencyText,
+  type RhythmScore,
+} from '../../core/rhythm/scoring';
 import { cellOutcomes } from '../../core/rhythm/cellResults';
 import { applyOutcome } from '../../core/srs';
 import { recommendedLevel, recordAttempt, shouldRecommendNext } from '../../core/progress/progress';
@@ -13,6 +18,7 @@ import { useSpaceTap } from '../../input/tapInput';
 import { ExerciseView, type ExerciseViewHandle } from '../../notation/NotationView';
 import { useStore } from '../../app/store';
 import { ConceptCard, LevelPicker, Stat, Toggle } from '../../app/ui';
+import { ApproxIcon, CheckIcon, CrossIcon, TriangleIcon } from '../../app/icons';
 import { startPlayback, type Playback } from '../shared/playback';
 
 type Phase = 'ready' | 'countin' | 'playing' | 'demo' | 'result';
@@ -40,8 +46,14 @@ export function RhythmModule() {
 
   function newExercise(lvl: number, m: number): Exercise {
     const weights: Record<string, number> = {};
-    for (const [k, v] of Object.entries(data.srs)) if (k.startsWith('rhythm:cell:')) weights[k.slice(12)] = v.w;
-    return generateExercise({ level: lvl, measures: m, recent: data.recentRhythm ?? [], cellWeights: weights });
+    for (const [k, v] of Object.entries(data.srs))
+      if (k.startsWith('rhythm:cell:')) weights[k.slice(12)] = v.w;
+    return generateExercise({
+      level: lvl,
+      measures: m,
+      recent: data.recentRhythm ?? [],
+      cellWeights: weights,
+    });
   }
 
   const onsets = useMemo(() => targetOnsets(exercise, bpm), [exercise, bpm]);
@@ -77,7 +89,11 @@ export function RhythmModule() {
     const beatSec = 60 / bpm;
     const s = scoreTaps(absOnsets, taps.current, beatSec);
     const sortedTaps = [...taps.current].sort((a, b) => a - b);
-    setWrongTicks(s.match.unmatchedTaps.map((i) => ((sortedTaps[i] as number) - p.exerciseStart) / p.secPerTick));
+    setWrongTicks(
+      s.match.unmatchedTaps.map(
+        (i) => ((sortedTaps[i] as number) - p.exerciseStart) / p.secPerTick,
+      ),
+    );
     setScore(s);
     setPhase('result');
     pb.current = null;
@@ -87,7 +103,9 @@ export function RhythmModule() {
     const now = Date.now();
     update((d) => {
       let srs = d.srs;
-      for (const [id, results] of outcomes) for (const ok of results) srs = applyOutcome(srs, `rhythm:cell:${id}`, ok ? 'correct' : 'wrong', now);
+      for (const [id, results] of outcomes)
+        for (const ok of results)
+          srs = applyOutcome(srs, `rhythm:cell:${id}`, ok ? 'correct' : 'wrong', now);
       const mod = { ...(d.progress.rhythm ?? {}) };
       mod[level] = recordAttempt(mod[level], quality);
       const recent = [...(d.recentRhythm ?? []), serializeCells(exercise.cellIds ?? [])].slice(-5);
@@ -146,7 +164,8 @@ export function RhythmModule() {
       {showCalibPrompt && (
         <div className="notice calib-prompt">
           <p>
-            <strong>Erstes Mal hier?</strong> Kalibriere zuerst die Latenz deines Geräts – sonst wirkt jeder Tap gleichmässig zu spät, besonders mit Bluetooth-Kopfhörern.
+            <strong>Erstes Mal hier?</strong> Kalibriere zuerst die Latenz deines Geräts – sonst
+            wirkt jeder Tap gleichmässig zu spät, besonders mit Bluetooth-Kopfhörern.
           </p>
           <div className="row">
             <a className="btn btn-primary" href="#/kalibrierung?zurueck=rhythmus">
@@ -160,18 +179,36 @@ export function RhythmModule() {
       )}
 
       <div className="exercise-layout">
-        <ConceptCard level={level} title={info.title} concept={info.concept} mnemonic={info.mnemonic} />
+        <ConceptCard
+          level={level}
+          title={info.title}
+          concept={info.concept}
+          mnemonic={info.mnemonic}
+        />
 
         <section className="stage" aria-label="Übung">
           <div className="stage-head">
             <span className="muted">
-              {exercise.timeSignature.beats}/{exercise.timeSignature.beatUnit} · {exercise.measures.length} {exercise.measures.length === 1 ? 'Takt' : 'Takte'} · {bpm} BPM
+              {exercise.timeSignature.beats}/{exercise.timeSignature.beatUnit} ·{' '}
+              {exercise.measures.length} {exercise.measures.length === 1 ? 'Takt' : 'Takte'} · {bpm}{' '}
+              BPM
             </span>
             <span className="countdown" aria-live="assertive">
-              {countdown !== null ? countdown : phase === 'playing' ? 'Los!' : phase === 'demo' ? 'Hör zu …' : ''}
+              {countdown !== null
+                ? countdown
+                : phase === 'playing'
+                  ? 'Los!'
+                  : phase === 'demo'
+                    ? 'Hör zu …'
+                    : ''}
             </span>
           </div>
-          <ExerciseView ref={viewRef} exercise={exercise} grades={score?.grades} wrongTapTicks={wrongTicks} />
+          <ExerciseView
+            ref={viewRef}
+            exercise={exercise}
+            grades={score?.grades}
+            wrongTapTicks={wrongTicks}
+          />
 
           <div className="controls">
             {tapping || phase === 'demo' ? (
@@ -214,13 +251,24 @@ export function RhythmModule() {
                 <Stat label="Treffer" value={`${score.hits}/${score.total}`} />
                 <Stat label="Genauigkeit" value={`${Math.round(score.accuracy * 100)} %`} />
                 <Stat label="Falsche Taps" value={score.wrongTaps} />
-                <Stat label="Ø Abweichung" value={score.meanAbsMs === null ? '–' : `${Math.round(score.meanAbsMs)} ms`} />
+                <Stat
+                  label="Ø Abweichung"
+                  value={score.meanAbsMs === null ? '–' : `${Math.round(score.meanAbsMs)} ms`}
+                />
               </div>
               <p className="legend">
-                <span className="lg exact">✓ genau</span>
-                <span className="lg ok">≈ ok</span>
-                <span className="lg missed">✗ verpasst</span>
-                <span className="lg wrong">▲ falscher Tap</span>
+                <span className="lg exact">
+                  <CheckIcon /> genau
+                </span>
+                <span className="lg ok">
+                  <ApproxIcon /> ok
+                </span>
+                <span className="lg missed">
+                  <CrossIcon /> verpasst
+                </span>
+                <span className="lg wrong">
+                  <TriangleIcon /> falscher Tap
+                </span>
               </p>
               {recommendNext && (
                 <p className="notice">
@@ -246,7 +294,9 @@ export function RhythmModule() {
               step={2}
               value={bpm}
               disabled={tapping}
-              onChange={(e) => setSettings({ bpm: { ...data.settings.bpm, rhythm: Number(e.target.value) } })}
+              onChange={(e) =>
+                setSettings({ bpm: { ...data.settings.bpm, rhythm: Number(e.target.value) } })
+              }
             />
           </label>
           <label className="field">
@@ -272,7 +322,11 @@ export function RhythmModule() {
           </label>
           <Toggle label="Metronom während der Übung" checked={metronome} onChange={setMetronome} />
           <p className="muted small">
-            Kalibrierung: {data.settings.calibrationOffsetMs === null ? 'keine' : `${data.settings.calibrationOffsetMs} ms`} · <a href="#/kalibrierung?zurueck=rhythmus">ändern</a>
+            Kalibrierung:{' '}
+            {data.settings.calibrationOffsetMs === null
+              ? 'keine'
+              : `${data.settings.calibrationOffsetMs} ms`}{' '}
+            · <a href="#/kalibrierung?zurueck=rhythmus">ändern</a>
           </p>
         </aside>
       </div>

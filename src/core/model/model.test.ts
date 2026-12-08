@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { createRng, diatonicIndex, frequency, midiNumber, parsePitch, pitch, weightedIndex } from './index';
+import {
+  createRng,
+  diatonicIndex,
+  frequency,
+  midiNumber,
+  parsePitch,
+  pitch,
+  weightedIndex,
+} from './index';
 import { formatGerman } from '../pitch/format';
 
 describe('pitch helpers', () => {

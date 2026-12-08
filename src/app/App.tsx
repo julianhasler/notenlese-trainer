@@ -31,13 +31,20 @@ function Shell() {
       <header className="topbar">
         <a className="brand" href="#/">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <path d="M9 18.5a2.5 2.5 0 1 1-2.5-2.5c.5 0 1 .1 1.5.4V5l11-2v12.5a2.5 2.5 0 1 1-2.5-2.5c.5 0 1 .1 1.5.4V7.2l-9 1.7z" fill="currentColor" />
+            <path
+              d="M9 18.5a2.5 2.5 0 1 1-2.5-2.5c.5 0 1 .1 1.5.4V5l11-2v12.5a2.5 2.5 0 1 1-2.5-2.5c.5 0 1 .1 1.5.4V7.2l-9 1.7z"
+              fill="currentColor"
+            />
           </svg>
           Notenlese-Trainer
         </a>
         <nav aria-label="Hauptnavigation">
           {NAV.map((n) => (
-            <a key={n.route} href={`#/${n.route === 'home' ? '' : n.route}`} aria-current={route === n.route ? 'page' : undefined}>
+            <a
+              key={n.route}
+              href={`#/${n.route === 'home' ? '' : n.route}`}
+              aria-current={route === n.route ? 'page' : undefined}
+            >
               {n.label}
             </a>
           ))}

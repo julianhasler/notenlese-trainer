@@ -21,7 +21,10 @@ let fontsReady: Promise<void> | null = null;
 export function notationReady(): Promise<void> {
   fontsReady ??= (async () => {
     try {
-      await Promise.all([document.fonts.load('30px Bravura'), document.fonts.load('12px Academico')]);
+      await Promise.all([
+        document.fonts.load('30px Bravura'),
+        document.fonts.load('12px Academico'),
+      ]);
     } catch {
       /* draw anyway */
     }
@@ -29,7 +32,14 @@ export function notationReady(): Promise<void> {
   return fontsReady;
 }
 
-type Palette = { ink: string; muted: string; exact: string; ok: string; missed: string; wrong: string };
+type Palette = {
+  ink: string;
+  muted: string;
+  exact: string;
+  ok: string;
+  missed: string;
+  wrong: string;
+};
 
 function palette(el: HTMLElement): Palette {
   const cs = getComputedStyle(el);
@@ -120,7 +130,11 @@ function minMeasureWidth(ex: Exercise): number {
  * Renders a rhythm exercise into `container` (replacing its content) using VexFlow.
  * Beams follow the beats, tuplets get a "3", dots and ties are real VexFlow modifiers.
  */
-export function renderExercise(container: HTMLElement, ex: Exercise, opts: RhythmRenderOptions): RenderResult {
+export function renderExercise(
+  container: HTMLElement,
+  ex: Exercise,
+  opts: RhythmRenderOptions,
+): RenderResult {
   container.innerHTML = '';
   const pal = palette(container);
   const width = Math.max(300, Math.floor(opts.width));
@@ -164,7 +178,13 @@ export function renderExercise(container: HTMLElement, ex: Exercise, opts: Rhyth
 
     const notes = m.events.map((e) => makeNote(e, clefName === 'percussion' ? 'treble' : clefName));
     const tuplets = (m.tuplets ?? []).map(
-      (t) => new Tuplet(notes.slice(t.startIndex, t.startIndex + t.count), { numNotes: t.count, notesOccupied: t.notesOccupied, bracketed: false, ratioed: false }),
+      (t) =>
+        new Tuplet(notes.slice(t.startIndex, t.startIndex + t.count), {
+          numNotes: t.count,
+          notesOccupied: t.notesOccupied,
+          bracketed: false,
+          ratioed: false,
+        }),
     );
 
     // grade colors
@@ -199,7 +219,9 @@ export function renderExercise(container: HTMLElement, ex: Exercise, opts: Rhyth
     m.events.forEach((e, ei) => {
       const cur = notes[ei]!;
       if (e.kind === 'note' && e.tiedFromPrevious && prevNote && prevLine === line) {
-        new StaveTie({ firstNote: prevNote, lastNote: cur, firstIndexes: [0], lastIndexes: [0] }).setContext(ctx).draw();
+        new StaveTie({ firstNote: prevNote, lastNote: cur, firstIndexes: [0], lastIndexes: [0] })
+          .setContext(ctx)
+          .draw();
       }
       if (e.kind === 'note') {
         prevNote = cur;
@@ -209,12 +231,20 @@ export function renderExercise(container: HTMLElement, ex: Exercise, opts: Rhyth
       }
     });
 
-    let onsetCounter = onsetIndex - m.events.filter((e) => e.kind === 'note' && !e.tiedFromPrevious).length;
+    let onsetCounter =
+      onsetIndex - m.events.filter((e) => e.kind === 'note' && !e.tiedFromPrevious).length;
     m.events.forEach((e, ei) => {
       const n = notes[ei]!;
       const nx = n.getAbsoluteX() + 6;
       const isOnset = e.kind === 'note' && !e.tiedFromPrevious;
-      const pos: NotePosition = { tick: eventTicks[ei]!, x: nx, y, height: LINE_HEIGHT - 30, line, isOnset };
+      const pos: NotePosition = {
+        tick: eventTicks[ei]!,
+        x: nx,
+        y,
+        height: LINE_HEIGHT - 30,
+        line,
+        isOnset,
+      };
       positions.push(pos);
       if (isOnset) {
         onsetPositions.push(pos);
@@ -223,17 +253,44 @@ export function renderExercise(container: HTMLElement, ex: Exercise, opts: Rhyth
         onsetCounter++;
       }
     });
-    positions.push({ tick: (mi + 1) * perMeasure, x: x + w - 6, y, height: LINE_HEIGHT - 30, line, isOnset: false });
+    positions.push({
+      tick: (mi + 1) * perMeasure,
+      x: x + w - 6,
+      y,
+      height: LINE_HEIGHT - 30,
+      line,
+      isOnset: false,
+    });
   });
 
   // grade symbols below the stave: feedback never relies on colour alone
+  // drawn as strokes (check, wave, cross) in one weight, not font glyphs
   ctx.save();
-  ctx.setFont('Arial, sans-serif', 14, 'bold');
+  ctx.setLineWidth(2);
+  ctx.setLineCap('round');
   for (const mk of marks) {
-    const sym = mk.grade === 'exact' ? '✓' : mk.grade === 'ok' ? '≈' : '✗';
     const color = mk.grade === 'exact' ? pal.exact : mk.grade === 'ok' ? pal.ok : pal.missed;
-    ctx.setFillStyle(color);
-    ctx.fillText(sym, mk.x - 5, mk.y);
+    ctx.setStrokeStyle(color);
+    const { x, y } = mk;
+    const cy = y - 5;
+    ctx.beginPath();
+    if (mk.grade === 'exact') {
+      ctx.moveTo(x - 5, cy);
+      ctx.lineTo(x - 1.5, cy + 3.5);
+      ctx.lineTo(x + 5, cy - 4);
+    } else if (mk.grade === 'ok') {
+      for (const dy of [-2.5, 2.5]) {
+        ctx.moveTo(x - 5, cy + dy);
+        ctx.bezierCurveTo(x - 2.5, cy + dy - 3, x + 0, cy + dy - 3, x, cy + dy);
+        ctx.bezierCurveTo(x, cy + dy + 3, x + 2.5, cy + dy + 3, x + 5, cy + dy);
+      }
+    } else {
+      ctx.moveTo(x - 4, cy - 4);
+      ctx.lineTo(x + 4, cy + 4);
+      ctx.moveTo(x + 4, cy - 4);
+      ctx.lineTo(x - 4, cy + 4);
+    }
+    ctx.stroke();
   }
   // wrong taps: small triangles under the system
   ctx.setFillStyle(pal.wrong);
@@ -252,12 +309,18 @@ export function renderExercise(container: HTMLElement, ex: Exercise, opts: Rhyth
 
   const svg = container.querySelector('svg');
   svg?.setAttribute('role', 'img');
-  svg?.setAttribute('aria-label', `Rhythmus, ${ex.measures.length} Takte im ${ts.beats}/${ts.beatUnit}-Takt`);
+  svg?.setAttribute(
+    'aria-label',
+    `Rhythmus, ${ex.measures.length} Takte im ${ts.beats}/${ts.beatUnit}-Takt`,
+  );
   return { width, height, positions, onsetPositions };
 }
 
 /** Interpolated x/y for an absolute tick (for the cursor and wrong-tap markers). */
-export function tickToPosition(positions: readonly NotePosition[], tick: number): { x: number; y: number; height: number } | null {
+export function tickToPosition(
+  positions: readonly NotePosition[],
+  tick: number,
+): { x: number; y: number; height: number } | null {
   if (positions.length === 0) return null;
   const first = positions[0]!;
   if (tick <= first.tick) return first;

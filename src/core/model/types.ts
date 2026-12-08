@@ -20,7 +20,12 @@ export const DUR = {
   dottedHalf: 1440,
 } as const;
 
-export type NoteEvent = { kind: 'note'; duration: Ticks; tiedFromPrevious?: boolean; pitch?: Pitch };
+export type NoteEvent = {
+  kind: 'note';
+  duration: Ticks;
+  tiedFromPrevious?: boolean;
+  pitch?: Pitch;
+};
 export type RestEvent = { kind: 'rest'; duration: Ticks };
 export type RhythmEvent = NoteEvent | RestEvent;
 

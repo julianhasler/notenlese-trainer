@@ -53,7 +53,8 @@ export const PITCH_LEVELS: readonly PitchLevel[] = [
   {
     level: 5,
     title: 'Bassschlüssel',
-    concept: 'Im Bassschlüssel liegt das F zwischen den beiden Punkten. Linien von unten: G H D F A.',
+    concept:
+      'Im Bassschlüssel liegt das F zwischen den beiden Punkten. Linien von unten: G H D F A.',
     mnemonic: 'Linien: Grosse Hunde Dürfen Fast Alles (G-H-D-F-A); Zwischenräume: A-C-E-G',
     items: range('G2', 'A3', 'bass'),
   },
@@ -61,7 +62,11 @@ export const PITCH_LEVELS: readonly PitchLevel[] = [
     level: 6,
     title: 'Beide Schlüssel gemischt',
     concept: 'Violin- und Bassschlüssel abwechselnd – erst auf den Schlüssel schauen!',
-    items: [...range('E4', 'F5', 'treble'), ...range('G2', 'A3', 'bass'), { pitch: parsePitch('C4'), clef: 'bass' }],
+    items: [
+      ...range('E4', 'F5', 'treble'),
+      ...range('G2', 'A3', 'bass'),
+      { pitch: parsePitch('C4'), clef: 'bass' },
+    ],
   },
 ];
 

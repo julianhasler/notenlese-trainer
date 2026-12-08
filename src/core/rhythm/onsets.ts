@@ -27,7 +27,12 @@ export function targetOnsets(ex: Exercise, bpm: number, startTime = 0): TargetOn
     let tick = mi * perMeasure;
     m.events.forEach((e, ei) => {
       if (e.kind === 'note' && !e.tiedFromPrevious) {
-        out.push({ time: startTime + ticksToSeconds(tick, bpm), tick, measure: mi, eventIndex: ei });
+        out.push({
+          time: startTime + ticksToSeconds(tick, bpm),
+          tick,
+          measure: mi,
+          eventIndex: ei,
+        });
       }
       tick += e.duration;
     });

@@ -58,7 +58,11 @@ export function migrate(old: unknown): AppData {
     ...d,
     ...o,
     schemaVersion: 1,
-    settings: { ...d.settings, ...(o.settings ?? {}), bpm: { ...d.settings.bpm, ...(o.settings?.bpm ?? {}) } },
+    settings: {
+      ...d.settings,
+      ...(o.settings ?? {}),
+      bpm: { ...d.settings.bpm, ...(o.settings?.bpm ?? {}) },
+    },
     progress: o.progress ?? {},
     srs: o.srs ?? {},
   };

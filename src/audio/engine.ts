@@ -21,13 +21,30 @@ export async function ensureAudio(): Promise<void> {
   await Tone.start();
   if (nativeCtx.state !== 'running') await nativeCtx.resume();
   if (!clickHi) {
-    clickHi = new Tone.MembraneSynth({ pitchDecay: 0.008, octaves: 2, envelope: { attack: 0.001, decay: 0.08, sustain: 0 } }).toDestination();
+    clickHi = new Tone.MembraneSynth({
+      pitchDecay: 0.008,
+      octaves: 2,
+      envelope: { attack: 0.001, decay: 0.08, sustain: 0 },
+    }).toDestination();
     clickHi.volume.value = -4;
-    clickLo = new Tone.MembraneSynth({ pitchDecay: 0.008, octaves: 2, envelope: { attack: 0.001, decay: 0.06, sustain: 0 } }).toDestination();
+    clickLo = new Tone.MembraneSynth({
+      pitchDecay: 0.008,
+      octaves: 2,
+      envelope: { attack: 0.001, decay: 0.06, sustain: 0 },
+    }).toDestination();
     clickLo.volume.value = -10;
-    poly = new Tone.PolySynth(Tone.Synth, { oscillator: { type: 'triangle8' }, envelope: { attack: 0.01, decay: 0.3, sustain: 0.4, release: 0.6 } }).toDestination();
+    poly = new Tone.PolySynth(Tone.Synth, {
+      oscillator: { type: 'triangle8' },
+      envelope: { attack: 0.01, decay: 0.3, sustain: 0.4, release: 0.6 },
+    }).toDestination();
     poly.volume.value = -8;
-    woodblock = new Tone.MetalSynth({ envelope: { attack: 0.001, decay: 0.05, release: 0.01 }, harmonicity: 3.1, modulationIndex: 16, resonance: 3000, octaves: 0.5 }).toDestination();
+    woodblock = new Tone.MetalSynth({
+      envelope: { attack: 0.001, decay: 0.05, release: 0.01 },
+      harmonicity: 3.1,
+      modulationIndex: 16,
+      resonance: 3000,
+      octaves: 0.5,
+    }).toDestination();
     woodblock.frequency.value = 600;
     woodblock.volume.value = -14;
   }
@@ -90,7 +107,11 @@ export type ScheduledEvent = { at: number; run: (time: number) => void; draw?: (
  * Schedules events at transport-relative seconds and starts the transport
  * `lead` seconds from now. Visual callbacks go through Tone.Draw.
  */
-export function runSchedule(events: ScheduledEvent[], lead = 0.15, onEnd?: { at: number; run: () => void }): Scheduler {
+export function runSchedule(
+  events: ScheduledEvent[],
+  lead = 0.15,
+  onEnd?: { at: number; run: () => void },
+): Scheduler {
   const transport = Tone.getTransport();
   const draw = Tone.getDraw();
   transport.stop();

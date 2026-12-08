@@ -26,7 +26,11 @@ export function wholeNotesToTicks(w: number): number {
  * Target onsets of a voice: skip rests and tie continuations. Durations of tied notes
  * are merged into the attack for playback.
  */
-export function scoreOnsets(entries: readonly ScoreEntry[], fromMeasure = 0, toMeasure = Infinity): ScoreOnset[] {
+export function scoreOnsets(
+  entries: readonly ScoreEntry[],
+  fromMeasure = 0,
+  toMeasure = Infinity,
+): ScoreOnset[] {
   const out: ScoreOnset[] = [];
   const sorted = [...entries].sort((a, b) => a.wholeNotes - b.wholeNotes);
   for (const e of sorted) {

@@ -13,7 +13,11 @@ export function eventCellIds(ex: Exercise): string[][] {
  * Per cell occurrence: was it played well? A cell counts as wrong if any of its notes
  * was missed or only "ok" (SPEC §7). Returns cell id -> list of outcomes.
  */
-export function cellOutcomes(ex: Exercise, onsets: readonly TargetOnset[], grades: readonly NoteGrade[]): Map<string, boolean[]> {
+export function cellOutcomes(
+  ex: Exercise,
+  onsets: readonly TargetOnset[],
+  grades: readonly NoteGrade[],
+): Map<string, boolean[]> {
   const ids = eventCellIds(ex);
   // group onsets by (measure, cell occurrence)
   const occ = new Map<string, { id: string; ok: boolean }>();

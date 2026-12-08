@@ -19,7 +19,11 @@ export type RhythmScore = {
   match: MatchResult;
 };
 
-export function scoreTaps(onsets: readonly number[], taps: readonly number[], beatSec: number): RhythmScore {
+export function scoreTaps(
+  onsets: readonly number[],
+  taps: readonly number[],
+  beatSec: number,
+): RhythmScore {
   const sortedTaps = [...taps].sort((a, b) => a - b);
   const window = hitWindow(onsets, beatSec);
   const match = matchTaps(onsets, sortedTaps, window);

@@ -11,5 +11,7 @@ export function sumTicks(m: Measure): number {
 /** Invariant: every measure fills exactly its time signature. */
 export function checkMeasureInvariant(ex: Exercise): boolean {
   const target = measureTicks(ex.timeSignature);
-  return ex.measures.every((m) => sumTicks(m) === target && m.events.every((e) => Number.isInteger(e.duration)));
+  return ex.measures.every(
+    (m) => sumTicks(m) === target && m.events.every((e) => Number.isInteger(e.duration)),
+  );
 }

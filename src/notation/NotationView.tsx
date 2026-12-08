@@ -1,10 +1,28 @@
-import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import type { Exercise } from '../core/model/types';
 import type { NoteGrade } from '../core/rhythm/scoring';
-import { notationReady, renderExercise, renderNotes, tickToPosition, type NotesRenderOptions, type RenderResult } from './render';
+import {
+  notationReady,
+  renderExercise,
+  renderNotes,
+  tickToPosition,
+  type NotesRenderOptions,
+  type RenderResult,
+} from './render';
 
 /** Re-render trigger on container width and colour-scheme changes. */
-function useWidthAndTheme(ref: React.RefObject<HTMLElement | null>): { width: number; themeKey: number; ready: boolean } {
+function useWidthAndTheme(ref: React.RefObject<HTMLElement | null>): {
+  width: number;
+  themeKey: number;
+  ready: boolean;
+} {
   const [width, setWidth] = useState(0);
   const [themeKey, setThemeKey] = useState(0);
   const [ready, setReady] = useState(false);
@@ -109,7 +127,10 @@ export function NotesView({ maxWidth = 320, ...opts }: NotesViewProps) {
   const key = JSON.stringify(opts);
   useEffect(() => {
     if (!ready || !svgRef.current || width < 50) return;
-    renderNotes(svgRef.current, { ...(JSON.parse(key) as NotesRenderOptions), width: Math.min(width, maxWidth) });
+    renderNotes(svgRef.current, {
+      ...(JSON.parse(key) as NotesRenderOptions),
+      width: Math.min(width, maxWidth),
+    });
   }, [key, width, themeKey, ready, maxWidth]);
   return (
     <div className="notation notes" ref={wrapRef}>

@@ -11,6 +11,7 @@ import { useGuardedKeydown } from '../../input/tapInput';
 import { NotesView } from '../../notation/NotationView';
 import { useStore } from '../../app/store';
 import { ConceptCard, LevelPicker, Stat, Toggle } from '../../app/ui';
+import { CheckIcon, CrossIcon, SpeakerIcon } from '../../app/icons';
 
 type Feedback = { answer: Step; correct: boolean } | null;
 const BLOCK = 10;
@@ -67,7 +68,11 @@ export function PitchModule() {
     const ms = performance.now() - shownAt.current;
     const correct = step === item.pitch.step;
     setFeedback({ answer: step, correct });
-    setStats((st) => ({ right: st.right + (correct ? 1 : 0), wrong: st.wrong + (correct ? 0 : 1), times: [...st.times, ms] }));
+    setStats((st) => ({
+      right: st.right + (correct ? 1 : 0),
+      wrong: st.wrong + (correct ? 0 : 1),
+      times: [...st.times, ms],
+    }));
     const key = pitchItemKey(item);
     const rtKey = `pitch:${level}`;
     block.current.n++;
@@ -79,7 +84,8 @@ export function PitchModule() {
       const history = d.responseTimes?.[rtKey] ?? [];
       const outcome = help ? 'helped' : correct ? classifyCorrect(ms, history) : 'wrong';
       const next = { ...d, srs: applyOutcome(d.srs, key, outcome, Date.now()) };
-      if (correct && !help) next.responseTimes = { ...(d.responseTimes ?? {}), [rtKey]: [...history, ms].slice(-50) };
+      if (correct && !help)
+        next.responseTimes = { ...(d.responseTimes ?? {}), [rtKey]: [...history, ms].slice(-50) };
       if (blockDone) {
         const mod = { ...(d.progress.pitch ?? {}) };
         mod[level] = recordAttempt(mod[level], quality);
@@ -101,7 +107,9 @@ export function PitchModule() {
   }, started);
 
   const total = stats.right + stats.wrong;
-  const avgMs = stats.times.length ? stats.times.reduce((a, b) => a + b, 0) / stats.times.length : null;
+  const avgMs = stats.times.length
+    ? stats.times.reduce((a, b) => a + b, 0) / stats.times.length
+    : null;
   const colors = feedback ? [feedback.correct ? 'var-exact' : 'var-missed'] : undefined;
 
   return (
@@ -109,22 +117,36 @@ export function PitchModule() {
       <h1>Tonhöhe</h1>
       <LevelPicker levels={PITCH_LEVELS} value={level} onChange={changeLevel} recommended={rec} />
       <div className="exercise-layout">
-        <ConceptCard level={level} title={info.title} concept={info.concept} mnemonic={info.mnemonic} />
+        <ConceptCard
+          level={level}
+          title={info.title}
+          concept={info.concept}
+          mnemonic={info.mnemonic}
+        />
         <section className="stage" aria-label="Übung">
           {!started || !item ? (
             <div className="start-box">
-              <p>Eine Note erscheint – nenne sie mit den Buttons oder der Tastatur (C D E F G A H).</p>
+              <p>
+                Eine Note erscheint – nenne sie mit den Buttons oder der Tastatur (C D E F G A H).
+              </p>
               <button type="button" className="btn btn-primary" onClick={() => void start()}>
                 Start
               </button>
             </div>
           ) : (
             <>
-              <div className={`note-stage ${feedback ? (feedback.correct ? 'is-right' : 'is-wrong') : ''}`}>
+              <div
+                className={`note-stage ${feedback ? (feedback.correct ? 'is-right' : 'is-wrong') : ''}`}
+              >
                 <NotesView
                   clef={item.clef}
                   columns={[[item.pitch]]}
-                  colors={colors && colors.map((c) => (c === 'var-exact' ? cssVar('--grade-exact') : cssVar('--grade-missed')))}
+                  colors={
+                    colors &&
+                    colors.map((c) =>
+                      c === 'var-exact' ? cssVar('--grade-exact') : cssVar('--grade-missed'),
+                    )
+                  }
                   ariaLabel={`Note im ${item.clef === 'treble' ? 'Violin' : 'Bass'}schlüssel`}
                   maxWidth={260}
                 />
@@ -133,9 +155,13 @@ export function PitchModule() {
               <div className="feedback-line" aria-live="assertive">
                 {feedback &&
                   (feedback.correct ? (
-                    <span className="ok-text">✓ Richtig: {formatGerman(item.pitch, s.octaveFormat)}</span>
+                    <span className="ok-text">
+                      <CheckIcon /> Richtig: {formatGerman(item.pitch, s.octaveFormat)}
+                    </span>
                   ) : (
-                    <span className="bad-text">✗ Das war {formatGerman(item.pitch, s.octaveFormat)}</span>
+                    <span className="bad-text">
+                      <CrossIcon /> Das war {formatGerman(item.pitch, s.octaveFormat)}
+                    </span>
                   ))}
               </div>
               <div className="answer-grid seven" role="group" aria-label="Antworten">
@@ -157,8 +183,12 @@ export function PitchModule() {
                 })}
               </div>
               <div className="row">
-                <button type="button" className="btn btn-ghost" onClick={() => playNotes([frequency(item.pitch)], undefined, 0.9)}>
-                  ♪ Ton abspielen
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => playNotes([frequency(item.pitch)], undefined, 0.9)}
+                >
+                  <SpeakerIcon /> Ton abspielen
                 </button>
               </div>
             </>
@@ -166,14 +196,24 @@ export function PitchModule() {
           <div className="stats">
             <Stat label="Richtig" value={stats.right} />
             <Stat label="Falsch" value={stats.wrong} />
-            <Stat label="Quote" value={total ? `${Math.round((stats.right / total) * 100)} %` : '–'} />
+            <Stat
+              label="Quote"
+              value={total ? `${Math.round((stats.right / total) * 100)} %` : '–'}
+            />
             <Stat label="Ø Zeit" value={avgMs === null ? '–' : `${(avgMs / 1000).toFixed(1)} s`} />
           </div>
         </section>
         <aside className="options" aria-label="Optionen">
-          <Toggle label="Hilfe: Buchstaben zeigen" hint="Antworten mit Hilfe zählen nicht für die Wiederholung." checked={help} onChange={setHelp} />
+          <Toggle
+            label="Hilfe: Buchstaben zeigen"
+            hint="Antworten mit Hilfe zählen nicht für die Wiederholung."
+            checked={help}
+            onChange={setHelp}
+          />
           <p className="muted small">
-            Taste B: {s.englishNoteNames ? 'gilt als H (englisch)' : 'inaktiv (im Deutschen ist B = b)'} · <a href="#/einstellungen">ändern</a>
+            Taste B:{' '}
+            {s.englishNoteNames ? 'gilt als H (englisch)' : 'inaktiv (im Deutschen ist B = b)'} ·{' '}
+            <a href="#/einstellungen">ändern</a>
           </p>
         </aside>
       </div>

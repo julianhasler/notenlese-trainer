@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { load, reset as resetStorage, save, type AppData, type Settings } from '../storage/storage';
 
 type Store = {
@@ -25,11 +33,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [data.settings.theme]);
 
   const update = useCallback((fn: (d: AppData) => AppData) => setData((d) => fn(d)), []);
-  const setSettings = useCallback((patch: Partial<Settings>) => setData((d) => ({ ...d, settings: { ...d.settings, ...patch } })), []);
+  const setSettings = useCallback(
+    (patch: Partial<Settings>) => setData((d) => ({ ...d, settings: { ...d.settings, ...patch } })),
+    [],
+  );
   const resetAll = useCallback(() => setData(resetStorage()), []);
   const replaceAll = useCallback((d: AppData) => setData(d), []);
 
-  const value = useMemo(() => ({ data, update, setSettings, resetAll, replaceAll }), [data, update, setSettings, resetAll, replaceAll]);
+  const value = useMemo(
+    () => ({ data, update, setSettings, resetAll, replaceAll }),
+    [data, update, setSettings, resetAll, replaceAll],
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

@@ -1,4 +1,12 @@
-import { audioNow, click, playNotes, rawContext, rhythmHit, runSchedule, type ScheduledEvent } from '../../audio';
+import {
+  audioNow,
+  click,
+  playNotes,
+  rawContext,
+  rhythmHit,
+  runSchedule,
+  type ScheduledEvent,
+} from '../../audio';
 import { PPQ } from '../../core/model/types';
 
 export type PlaybackOptions = {
@@ -41,21 +49,32 @@ export function startPlayback(o: PlaybackOptions): Playback {
 
   for (let i = 0; i < o.countInBeats; i++) {
     const n = o.countInBeats - i;
-    events.push({ at: i * beatSec, run: (t) => click(t, i % o.beatsPerMeasure === 0), draw: () => o.onCountdown?.(n) });
+    events.push({
+      at: i * beatSec,
+      run: (t) => click(t, i % o.beatsPerMeasure === 0),
+      draw: () => o.onCountdown?.(n),
+    });
   }
   events.push({ at: countInSec, run: () => {}, draw: () => o.onCountdown?.(null) });
 
   const totalBeats = Math.round(o.totalTicks / PPQ);
   if (o.metronome) {
     for (let b = 0; b < totalBeats; b++) {
-      events.push({ at: countInSec + b * beatSec, run: (t) => click(t, b % o.beatsPerMeasure === 0) });
+      events.push({
+        at: countInSec + b * beatSec,
+        run: (t) => click(t, b % o.beatsPerMeasure === 0),
+      });
     }
   }
   if (o.demo) {
-    for (const tick of o.onsetTicks) events.push({ at: countInSec + tick * secPerTick, run: (t) => rhythmHit(t) });
+    for (const tick of o.onsetTicks)
+      events.push({ at: countInSec + tick * secPerTick, run: (t) => rhythmHit(t) });
   }
   for (const n of o.notes ?? []) {
-    events.push({ at: countInSec + n.tick * secPerTick, run: (t) => playNotes(n.freqs, t, Math.max(0.08, n.durationTicks * secPerTick * 0.95)) });
+    events.push({
+      at: countInSec + n.tick * secPerTick,
+      run: (t) => playNotes(n.freqs, t, Math.max(0.08, n.durationTicks * secPerTick * 0.95)),
+    });
   }
 
   for (const d of o.drawAt ?? []) {

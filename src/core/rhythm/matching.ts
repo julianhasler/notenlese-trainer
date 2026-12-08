@@ -23,7 +23,11 @@ export type MatchResult = {
  * 1. maximize hits within the window, 2. on ties minimize the sum of |deviation|.
  * A tap is never assigned to an earlier onset than the previous tap's onset.
  */
-export function matchTaps(onsets: readonly number[], taps: readonly number[], window: number): MatchResult {
+export function matchTaps(
+  onsets: readonly number[],
+  taps: readonly number[],
+  window: number,
+): MatchResult {
   const n = onsets.length;
   const m = taps.length;
   const W = m + 1;
@@ -78,7 +82,11 @@ export function matchTaps(onsets: readonly number[], taps: readonly number[], wi
     if (i > 0 && j > 0 && mv === 2) {
       onsetToTap[i - 1] = j - 1;
       tapUsed[j - 1] = true;
-      matches.push({ onsetIndex: i - 1, tapIndex: j - 1, deviation: (taps[j - 1] as number) - (onsets[i - 1] as number) });
+      matches.push({
+        onsetIndex: i - 1,
+        tapIndex: j - 1,
+        deviation: (taps[j - 1] as number) - (onsets[i - 1] as number),
+      });
       i--;
       j--;
     } else if (i > 0 && (mv === 0 || j === 0)) {

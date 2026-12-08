@@ -50,7 +50,10 @@ const QUALITY_NAMES: Record<Quality, string> = {
   A: 'übermässige',
 };
 
-export function formatInterval(iv: Pick<Interval, 'simple' | 'quality'>, withQuality = true): string {
+export function formatInterval(
+  iv: Pick<Interval, 'simple' | 'quality'>,
+  withQuality = true,
+): string {
   const name = INTERVAL_NAMES[iv.simple] ?? `${iv.simple}`;
   return withQuality ? `${QUALITY_NAMES[iv.quality]} ${name}` : name;
 }

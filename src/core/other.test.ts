@@ -26,7 +26,11 @@ describe('intervals (SPEC §6 mandatory cases)', () => {
     expect(intervalCode(computeInterval(parsePitch('E4'), parsePitch('C4')))).toBe('M3');
     expect(intervalCode(computeInterval(parsePitch('C4'), parsePitch('G#4')))).toBe('A5');
     expect(intervalCode(computeInterval(parsePitch('C4'), parsePitch('C4')))).toBe('P1');
-    expect(computeInterval(parsePitch('C4'), parsePitch('D5'))).toEqual({ number: 9, simple: 2, quality: 'M' });
+    expect(computeInterval(parsePitch('C4'), parsePitch('D5'))).toEqual({
+      number: 9,
+      simple: 2,
+      quality: 'M',
+    });
   });
 });
 
@@ -128,8 +132,16 @@ describe('timing', () => {
   });
   it('calibration rejects implausible offsets and too few taps', () => {
     const clicks = Array.from({ length: 16 }, (_, i) => i * 2);
-    expect(computeCalibration(clicks, clicks.map((c) => c + 0.35)).ok).toBe(false);
-    expect(computeCalibration(clicks, clicks.slice(0, 6))).toEqual({ ok: false, reason: 'too-few-taps' });
+    expect(
+      computeCalibration(
+        clicks,
+        clicks.map((c) => c + 0.35),
+      ).ok,
+    ).toBe(false);
+    expect(computeCalibration(clicks, clicks.slice(0, 6))).toEqual({
+      ok: false,
+      reason: 'too-few-taps',
+    });
   });
 });
 

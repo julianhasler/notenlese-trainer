@@ -51,7 +51,12 @@ function fillMeasure(
           (!forcedFirst || pos >= forcedFirst.position || pos + c.beats <= forcedFirst.position),
       );
       if (candidates.length === 0) throw new Error(`No cell fits at beat ${pos}`);
-      cell = candidates[weightedIndex(rng, candidates.map((c) => weights[c.id] ?? 2))] as Cell;
+      cell = candidates[
+        weightedIndex(
+          rng,
+          candidates.map((c) => weights[c.id] ?? 2),
+        )
+      ] as Cell;
     }
     out.push(cell);
     pos += cell.beats;
@@ -83,7 +88,9 @@ export function generateExercise(opts: GenerateOptions): Exercise {
     let forced: { measure: number; cell: Cell; position: number } | undefined;
     if (forceNew && newCells.length > 0) {
       const cell = rng.pick(newCells);
-      const positions = Array.from({ length: ts.beats }, (_, i) => i).filter((p) => cellFits(cell, p, ts));
+      const positions = Array.from({ length: ts.beats }, (_, i) => i).filter((p) =>
+        cellFits(cell, p, ts),
+      );
       forced = { measure: rng.int(count), cell, position: rng.pick(positions) };
     }
 
@@ -95,7 +102,8 @@ export function generateExercise(opts: GenerateOptions): Exercise {
     const cellIds = cellRows.map((row) => row.map((c) => c.id));
     const ex: Exercise = { timeSignature: ts, measures: cellRows.map(buildMeasure), cellIds };
 
-    const hasNew = newCells.length === 0 || cellRows.some((row) => row.some((c) => c.level === opts.level));
+    const hasNew =
+      newCells.length === 0 || cellRows.some((row) => row.some((c) => c.level === opts.level));
     if (!hasNew) continue;
     fallback ??= ex;
     if (recent.has(serializeCells(cellIds))) continue;

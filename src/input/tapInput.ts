@@ -16,7 +16,10 @@ export function isTypingTarget(el: Element | null): boolean {
  * Keyboard listener with the mandatory checks: ignores event.repeat and focused input fields.
  * `handler` receives the event; return true to preventDefault.
  */
-export function useGuardedKeydown(handler: (e: KeyboardEvent) => boolean | void, active = true): void {
+export function useGuardedKeydown(
+  handler: (e: KeyboardEvent) => boolean | void,
+  active = true,
+): void {
   const ref = useRef(handler);
   useEffect(() => {
     ref.current = handler;

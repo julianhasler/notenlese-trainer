@@ -9,6 +9,7 @@ import { recommendedLevel, recordAttempt } from '../../core/progress/progress';
 import { NotesView } from '../../notation/NotationView';
 import { useStore } from '../../app/store';
 import { ConceptCard, LevelPicker, Segmented, Stat, Toggle } from '../../app/ui';
+import { CheckIcon, CrossIcon, SpeakerIcon } from '../../app/icons';
 import { useGuardedKeydown } from '../../input/tapInput';
 
 type Mode = 'harmonic' | 'melodic';
@@ -77,7 +78,10 @@ export function IntervalModule() {
     if (!task || picked) return;
     const correct = id === task.answerId;
     setPicked(id);
-    setStats((st) => ({ right: st.right + (correct ? 1 : 0), wrong: st.wrong + (correct ? 0 : 1) }));
+    setStats((st) => ({
+      right: st.right + (correct ? 1 : 0),
+      wrong: st.wrong + (correct ? 0 : 1),
+    }));
     setStreak((x) => {
       const n = correct ? x + 1 : 0;
       setBest((b) => Math.max(b, n));
@@ -89,7 +93,10 @@ export function IntervalModule() {
     const quality = block.current.right / BLOCK;
     if (done) block.current = { n: 0, right: 0 };
     update((d) => {
-      const next = { ...d, srs: applyOutcome(d.srs, task.srsKey, correct ? 'correct' : 'wrong', Date.now()) };
+      const next = {
+        ...d,
+        srs: applyOutcome(d.srs, task.srsKey, correct ? 'correct' : 'wrong', Date.now()),
+      };
       if (done) {
         const mod = { ...(d.progress.intervals ?? {}) };
         mod[level] = recordAttempt(mod[level], quality);
@@ -122,13 +129,20 @@ export function IntervalModule() {
   return (
     <div className="page">
       <h1>Intervalle</h1>
-      <LevelPicker levels={INTERVAL_LEVELS} value={level} onChange={changeLevel} recommended={rec} />
+      <LevelPicker
+        levels={INTERVAL_LEVELS}
+        value={level}
+        onChange={changeLevel}
+        recommended={rec}
+      />
       <div className="exercise-layout">
         <ConceptCard level={level} title={lvl.title} concept={lvl.concept} />
         <section className="stage" aria-label="Übung">
           {!task ? (
             <div className="start-box">
-              <p>Zwei Noten erscheinen. Bestimme das Intervall – Notennamen gibt es erst im Feedback.</p>
+              <p>
+                Zwei Noten erscheinen. Bestimme das Intervall – Notennamen gibt es erst im Feedback.
+              </p>
               <button type="button" className="btn btn-primary" onClick={() => void start()}>
                 Start
               </button>
@@ -154,15 +168,23 @@ export function IntervalModule() {
                 {picked &&
                   (picked === task.answerId ? (
                     <span className="ok-text">
-                      ✓ {formatInterval(task.interval, lvl.mode === 'quality')} ({formatGerman(task.low, s.octaveFormat)} – {formatGerman(task.high, s.octaveFormat)})
+                      <CheckIcon /> {formatInterval(task.interval, lvl.mode === 'quality')} (
+                      {formatGerman(task.low, s.octaveFormat)} –{' '}
+                      {formatGerman(task.high, s.octaveFormat)})
                     </span>
                   ) : (
                     <span className="bad-text">
-                      ✗ Richtig: {formatInterval(task.interval, lvl.mode === 'quality')} ({formatGerman(task.low, s.octaveFormat)} – {formatGerman(task.high, s.octaveFormat)})
+                      <CrossIcon /> Richtig: {formatInterval(task.interval, lvl.mode === 'quality')}{' '}
+                      ({formatGerman(task.low, s.octaveFormat)} –{' '}
+                      {formatGerman(task.high, s.octaveFormat)})
                     </span>
                   ))}
               </div>
-              <div className={`answer-groups ${lvl.answers.length > 7 ? 'is-grouped' : ''}`} role="group" aria-label="Antworten">
+              <div
+                className={`answer-groups ${lvl.answers.length > 7 ? 'is-grouped' : ''}`}
+                role="group"
+                aria-label="Antworten"
+              >
                 {groups.map((g) => (
                   <div className="answer-group" key={g}>
                     {lvl.answers
@@ -171,7 +193,12 @@ export function IntervalModule() {
                         const isCorrect = picked && a.id === task.answerId;
                         const isWrong = picked && picked !== task.answerId && a.id === picked;
                         return (
-                          <button key={a.id} type="button" className={`answer ${isCorrect ? 'is-correct' : ''} ${isWrong ? 'is-wrong' : ''}`} onClick={() => answer(a.id)}>
+                          <button
+                            key={a.id}
+                            type="button"
+                            className={`answer ${isCorrect ? 'is-correct' : ''} ${isWrong ? 'is-wrong' : ''}`}
+                            onClick={() => answer(a.id)}
+                          >
                             {a.label}
                           </button>
                         );
@@ -181,9 +208,14 @@ export function IntervalModule() {
               </div>
               <div className="row">
                 <button type="button" className="btn" onClick={() => play(task)}>
-                  ♪ Nochmal hören
+                  <SpeakerIcon /> Nochmal hören
                 </button>
-                <button type="button" className="btn btn-primary" disabled={!picked} onClick={() => nextTask(level, task)}>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={!picked}
+                  onClick={() => nextTask(level, task)}
+                >
                   Weiter
                 </button>
               </div>
@@ -192,7 +224,10 @@ export function IntervalModule() {
           <div className="stats">
             <Stat label="Serie" value={streak} />
             <Stat label="Beste Serie" value={best} />
-            <Stat label="Quote" value={total ? `${Math.round((stats.right / total) * 100)} %` : '–'} />
+            <Stat
+              label="Quote"
+              value={total ? `${Math.round((stats.right / total) * 100)} %` : '–'}
+            />
           </div>
         </section>
         <aside className="options" aria-label="Optionen">
@@ -218,7 +253,9 @@ export function IntervalModule() {
           )}
           <Toggle label="Eselsbrücke zeigen" checked={showHelp} onChange={setShowHelp} />
           {showHelp && <p className="mnemonic small">{MNEMONIC}</p>}
-          <p className="muted small">Tasten: 2–8 antworten (nur Zahl), R nochmal hören, Enter weiter.</p>
+          <p className="muted small">
+            Tasten: 2–8 antworten (nur Zahl), R nochmal hören, Enter weiter.
+          </p>
         </aside>
       </div>
     </div>

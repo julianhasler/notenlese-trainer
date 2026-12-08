@@ -8,7 +8,8 @@ export function clockMode(): ClockMode {
   const ctx = rawContext() as AudioContext;
   if (typeof ctx.getOutputTimestamp === 'function') {
     const ts = ctx.getOutputTimestamp();
-    if (ts.contextTime !== undefined && ts.performanceTime !== undefined && ts.performanceTime > 0) return 'outputTimestamp';
+    if (ts.contextTime !== undefined && ts.performanceTime !== undefined && ts.performanceTime > 0)
+      return 'outputTimestamp';
   }
   return 'fallback';
 }
@@ -21,8 +22,15 @@ export function eventToContextTime(eventTimeStamp: number): number {
   const ctx = rawContext() as AudioContext;
   if (typeof ctx.getOutputTimestamp === 'function') {
     const ts = ctx.getOutputTimestamp();
-    if (ts.contextTime !== undefined && ts.performanceTime !== undefined && ts.performanceTime > 0) {
-      return domToContextTime(eventTimeStamp, { contextTime: ts.contextTime, performanceTime: ts.performanceTime });
+    if (
+      ts.contextTime !== undefined &&
+      ts.performanceTime !== undefined &&
+      ts.performanceTime > 0
+    ) {
+      return domToContextTime(eventTimeStamp, {
+        contextTime: ts.contextTime,
+        performanceTime: ts.performanceTime,
+      });
     }
   }
   // Fallback: audible now ≈ currentTime − outputLatency; shift by the event's age.
@@ -31,6 +39,9 @@ export function eventToContextTime(eventTimeStamp: number): number {
   return audibleNow + (eventTimeStamp - performance.now()) / 1000;
 }
 
-export function correctedTapTime(eventTimeStamp: number, calibrationOffsetMs: number | null): number {
+export function correctedTapTime(
+  eventTimeStamp: number,
+  calibrationOffsetMs: number | null,
+): number {
   return applyCalibration(eventToContextTime(eventTimeStamp), calibrationOffsetMs);
 }

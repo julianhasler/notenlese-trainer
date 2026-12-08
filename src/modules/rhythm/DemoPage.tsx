@@ -10,7 +10,12 @@ export function DemoPage() {
   const [seed, setSeed] = useState(1);
   const all = useMemo(() => {
     const rng = createRng(seed);
-    return RHYTHM_LEVELS.map((l) => ({ level: l, exercises: Array.from({ length: 5 }, () => generateExercise({ level: l.level, measures: 2, rng })) }));
+    return RHYTHM_LEVELS.map((l) => ({
+      level: l,
+      exercises: Array.from({ length: 5 }, () =>
+        generateExercise({ level: l.level, measures: 2, rng }),
+      ),
+    }));
   }, [seed]);
 
   return (
@@ -36,9 +41,21 @@ export function DemoPage() {
       <section className="demo-level" data-level="notes">
         <h2>Einzelnoten und Intervalle</h2>
         <div className="demo-notes">
-          <NotesView clef="treble" columns={[[parsePitch('C4')], [parsePitch('A5')], [parsePitch('C6')]]} />
-          <NotesView clef="bass" columns={[[parsePitch('G2')], [parsePitch('C4')], [parsePitch('A3')]]} />
-          <NotesView clef="treble" columns={[[parsePitch('E4'), parsePitch('F4')], [parsePitch('C4'), parsePitch('G4')]]} />
+          <NotesView
+            clef="treble"
+            columns={[[parsePitch('C4')], [parsePitch('A5')], [parsePitch('C6')]]}
+          />
+          <NotesView
+            clef="bass"
+            columns={[[parsePitch('G2')], [parsePitch('C4')], [parsePitch('A3')]]}
+          />
+          <NotesView
+            clef="treble"
+            columns={[
+              [parsePitch('E4'), parsePitch('F4')],
+              [parsePitch('C4'), parsePitch('G4')],
+            ]}
+          />
           <NotesView clef="treble" columns={[[parsePitch('F#4')], [parsePitch('Bb4')]]} />
         </div>
       </section>

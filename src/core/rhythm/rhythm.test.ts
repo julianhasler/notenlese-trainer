@@ -58,7 +58,9 @@ describe('generator', () => {
         // tuplets point to triplet eighths
         for (const m of ex.measures) {
           for (const t of m.tuplets ?? []) {
-            expect(m.events.slice(t.startIndex, t.startIndex + 3).every((e) => e.duration === 160)).toBe(true);
+            expect(
+              m.events.slice(t.startIndex, t.startIndex + 3).every((e) => e.duration === 160),
+            ).toBe(true);
           }
         }
       }
@@ -68,10 +70,15 @@ describe('generator', () => {
   it('level 8 produces 3/4 and 4/4', () => {
     const rng = createRng(3);
     const meters = new Set<number>();
-    for (let i = 0; i < 50; i++) meters.add(generateExercise({ level: 8, rng }).timeSignature.beats);
+    for (let i = 0; i < 50; i++)
+      meters.add(generateExercise({ level: 8, rng }).timeSignature.beats);
     expect(meters).toEqual(new Set([3, 4]));
     const ex = generateExercise({ level: 8, rng, timeSignature: { beats: 3, beatUnit: 4 } });
-    expect(ex.measures.every((m) => m.events.reduce((s, e) => s + e.duration, 0) === measureTicks(ex.timeSignature))).toBe(true);
+    expect(
+      ex.measures.every(
+        (m) => m.events.reduce((s, e) => s + e.duration, 0) === measureTicks(ex.timeSignature),
+      ),
+    ).toBe(true);
   });
 });
 
@@ -114,7 +121,11 @@ describe('matching (monotone DP)', () => {
   });
 
   it('all slightly early', () => {
-    const r = matchTaps(onsets, onsets.map((t) => t - 0.03), w);
+    const r = matchTaps(
+      onsets,
+      onsets.map((t) => t - 0.03),
+      w,
+    );
     expect(r.matches).toHaveLength(4);
     expect(r.matches.every((m) => Math.abs(m.deviation + 0.03) < 1e-9)).toBe(true);
   });
@@ -150,7 +161,9 @@ describe('matching (monotone DP)', () => {
     const rng = createRng(9);
     for (let k = 0; k < 200; k++) {
       const on = Array.from({ length: 8 }, (_, i) => i * 0.25);
-      const taps = Array.from({ length: 1 + rng.int(12) }, () => rng.next() * 2).sort((a, b) => a - b);
+      const taps = Array.from({ length: 1 + rng.int(12) }, () => rng.next() * 2).sort(
+        (a, b) => a - b,
+      );
       const r = matchTaps(on, taps, 0.1);
       for (let i = 1; i < r.matches.length; i++) {
         expect(r.matches[i]!.onsetIndex).toBeGreaterThan(r.matches[i - 1]!.onsetIndex);
@@ -183,7 +196,12 @@ describe('scoring', () => {
 
 describe('cell outcomes', () => {
   it('marks a cell wrong when one of its notes is only ok', () => {
-    const ex = generateExercise({ level: 3, measures: 1, seed: 5, timeSignature: { beats: 4, beatUnit: 4 } });
+    const ex = generateExercise({
+      level: 3,
+      measures: 1,
+      seed: 5,
+      timeSignature: { beats: 4, beatUnit: 4 },
+    });
     const on = targetOnsets(ex, 60);
     const grades = on.map((_, i): 'ok' | 'exact' => (i === 0 ? 'ok' : 'exact'));
     const out = cellOutcomes(ex, on, grades);
@@ -194,7 +212,11 @@ describe('cell outcomes', () => {
 
 describe('musicxml onsets', () => {
   it('skips rests and tie continuations, merges chords, shifts range', () => {
-    const e = (w: number, m: number, extra: Partial<{ isRest: boolean; tied: boolean; freqs: number[] }> = {}) => ({
+    const e = (
+      w: number,
+      m: number,
+      extra: Partial<{ isRest: boolean; tied: boolean; freqs: number[] }> = {},
+    ) => ({
       wholeNotes: w,
       measure: m,
       isRest: extra.isRest ?? false,
@@ -202,7 +224,15 @@ describe('musicxml onsets', () => {
       freqs: extra.freqs ?? [262],
       lengthWholeNotes: 0.25,
     });
-    const entries = [e(0, 0), e(0.25, 0, { isRest: true }), e(0.5, 0), e(0.5, 0, { freqs: [330] }), e(0.75, 0, { tied: true }), e(1, 1, { isRest: true }), e(1.25, 1)];
+    const entries = [
+      e(0, 0),
+      e(0.25, 0, { isRest: true }),
+      e(0.5, 0),
+      e(0.5, 0, { freqs: [330] }),
+      e(0.75, 0, { tied: true }),
+      e(1, 1, { isRest: true }),
+      e(1.25, 1),
+    ];
     const all = scoreOnsets(entries);
     expect(all.map((o) => o.tick)).toEqual([0, 960, 2400]);
     expect(all[1]!.freqs).toEqual([262, 330]);

@@ -36,19 +36,31 @@ export function SettingsPage() {
       <section className="settings-group">
         <h2>Timing</h2>
         <p>
-          Latenz-Kalibrierung: <strong>{s.calibrationOffsetMs === null ? 'nicht kalibriert' : `${s.calibrationOffsetMs} ms`}</strong>
+          Latenz-Kalibrierung:{' '}
+          <strong>
+            {s.calibrationOffsetMs === null ? 'nicht kalibriert' : `${s.calibrationOffsetMs} ms`}
+          </strong>
         </p>
         <div className="row">
           <a className="btn" href="#/kalibrierung">
             {s.calibrationOffsetMs === null ? 'Jetzt kalibrieren' : 'Neu kalibrieren'}
           </a>
           {s.calibrationOffsetMs !== null && (
-            <button type="button" className="btn btn-ghost" onClick={() => setSettings({ calibrationOffsetMs: null })}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => setSettings({ calibrationOffsetMs: null })}
+            >
               Zurücksetzen
             </button>
           )}
         </div>
-        <Toggle label="Tap-Geräusch" hint="Kurzer Klick bei jedem Tippen" checked={s.tapSound} onChange={(v) => setSettings({ tapSound: v })} />
+        <Toggle
+          label="Tap-Geräusch"
+          hint="Kurzer Klick bei jedem Tippen"
+          checked={s.tapSound}
+          onChange={(v) => setSettings({ tapSound: v })}
+        />
       </section>
 
       <section className="settings-group">
@@ -59,7 +71,11 @@ export function SettingsPage() {
           checked={s.englishNoteNames}
           onChange={(v) => setSettings({ englishNoteNames: v })}
         />
-        <Toggle label="Ton mitspielen" checked={s.playSound} onChange={(v) => setSettings({ playSound: v })} />
+        <Toggle
+          label="Ton mitspielen"
+          checked={s.playSound}
+          onChange={(v) => setSettings({ playSound: v })}
+        />
         <div className="field">
           <span>Oktavangabe im Feedback</span>
           <Segmented
@@ -90,7 +106,9 @@ export function SettingsPage() {
 
       <section className="settings-group">
         <h2>Daten</h2>
-        <p className="muted">Fortschritt und Einstellungen werden nur in diesem Browser gespeichert.</p>
+        <p className="muted">
+          Fortschritt und Einstellungen werden nur in diesem Browser gespeichert.
+        </p>
         <div className="row">
           <button type="button" className="btn" onClick={exportData}>
             Exportieren
@@ -98,12 +116,22 @@ export function SettingsPage() {
           <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
             Importieren
           </button>
-          <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && void importData(e.target.files[0])} />
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            onChange={(e) => e.target.files?.[0] && void importData(e.target.files[0])}
+          />
           <button
             type="button"
             className="btn btn-danger"
             onClick={() => {
-              if (window.confirm('Alle Fortschritte und Einstellungen löschen? Das kann nicht rückgängig gemacht werden.')) {
+              if (
+                window.confirm(
+                  'Alle Fortschritte und Einstellungen löschen? Das kann nicht rückgängig gemacht werden.',
+                )
+              ) {
                 resetAll();
                 setMsg('Alle Daten wurden zurückgesetzt.');
               }

@@ -7,12 +7,32 @@ import { useSpaceTap } from '../../input/tapInput';
 import { useStore } from '../../app/store';
 import { Segmented, Stat, Toggle } from '../../app/ui';
 import { startPlayback, type Playback } from '../shared/playback';
-import { createOsmd, extract, fileTempo, loadFile, voiceOptions, type ExtractedScore, type VoiceOption } from './osmdScore';
+import {
+  createOsmd,
+  extract,
+  fileTempo,
+  loadFile,
+  voiceOptions,
+  type ExtractedScore,
+  type VoiceOption,
+} from './osmdScore';
 
 const EXAMPLES = [
-  { file: 'alle-meine-entchen.musicxml', title: 'Alle meine Entchen', hint: 'Viertel, Halbe, Ganze' },
-  { file: 'ode-an-die-freude.musicxml', title: 'Ode an die Freude', hint: 'mit punktierter Viertel' },
-  { file: 'menuett-rhythmus.musicxml', title: 'Rhythmusübung im 3/4-Takt', hint: 'Pausen, Haltebogen, Sechzehntel' },
+  {
+    file: 'alle-meine-entchen.musicxml',
+    title: 'Alle meine Entchen',
+    hint: 'Viertel, Halbe, Ganze',
+  },
+  {
+    file: 'ode-an-die-freude.musicxml',
+    title: 'Ode an die Freude',
+    hint: 'mit punktierter Viertel',
+  },
+  {
+    file: 'menuett-rhythmus.musicxml',
+    title: 'Rhythmusübung im 3/4-Takt',
+    hint: 'Pausen, Haltebogen, Sechzehntel',
+  },
 ];
 
 type Mode = 'listen' | 'tap';
@@ -33,7 +53,9 @@ export default function MusicXmlModule() {
   const [mode, setMode] = useState<Mode>('listen');
   const [phase, setPhase] = useState<Phase>('idle');
   const [countdown, setCountdown] = useState<number | null>(null);
-  const [result, setResult] = useState<{ score: RhythmScore; missedMeasures: number[] } | null>(null);
+  const [result, setResult] = useState<{ score: RhythmScore; missedMeasures: number[] } | null>(
+    null,
+  );
   const pb = useRef<Playback | null>(null);
   const taps = useRef<number[]>([]);
   const loopRef = useRef(loop);
@@ -63,7 +85,8 @@ export default function MusicXmlModule() {
       setVoices(vs);
       setTitle(o.Sheet.TitleString || name);
       const t = fileTempo(o);
-      if (t) setSettings({ bpm: { ...data.settings.bpm, musicxml: Math.min(200, Math.max(30, t)) } });
+      if (t)
+        setSettings({ bpm: { ...data.settings.bpm, musicxml: Math.min(200, Math.max(30, t)) } });
       selectVoice(vs[0]!, o);
     } catch (e) {
       setScore(null);
@@ -97,7 +120,9 @@ export default function MusicXmlModule() {
     const endW = score.measureStarts[to + 1] ?? score.totalWholeNotes;
     const totalTicks = wholeNotesToTicks(endW - startW);
     const firstStep = score.steps.findIndex((s) => s.measure >= from);
-    const steps = score.steps.map((s, i) => ({ ...s, i, tick: wholeNotesToTicks(s.wholeNotes - startW) })).filter((s) => s.measure >= from && s.measure <= to);
+    const steps = score.steps
+      .map((s, i) => ({ ...s, i, tick: wholeNotesToTicks(s.wholeNotes - startW) }))
+      .filter((s) => s.measure >= from && s.measure <= to);
     return { from, to, onsets, totalTicks, firstStep: Math.max(0, firstStep), steps };
   }, [score, range]);
 
@@ -149,7 +174,11 @@ export default function MusicXmlModule() {
     if (!plan) return;
     const abs = plan.onsets.map((x) => p.exerciseStart + x.tick * p.secPerTick);
     const s = scoreTaps(abs, taps.current, 60 / bpm);
-    const missed = [...new Set(s.grades.flatMap((g, i) => (g === 'missed' ? [(plan.onsets[i]?.measure ?? 0) + 1] : [])))];
+    const missed = [
+      ...new Set(
+        s.grades.flatMap((g, i) => (g === 'missed' ? [(plan.onsets[i]?.measure ?? 0) + 1] : [])),
+      ),
+    ];
     setResult({ score: s, missedMeasures: missed });
   }
 
@@ -172,7 +201,10 @@ export default function MusicXmlModule() {
   return (
     <div className="page">
       <h1>Stücke (MusicXML)</h1>
-      <p className="lead">Lade eine MusicXML-Datei (aus MuseScore, Sibelius, Finale …), hör sie an oder klopfe den Rhythmus einer Stimme mit.</p>
+      <p className="lead">
+        Lade eine MusicXML-Datei (aus MuseScore, Sibelius, Finale …), hör sie an oder klopfe den
+        Rhythmus einer Stimme mit.
+      </p>
 
       <div className="loader">
         <label className="btn btn-primary file-btn">
@@ -189,7 +221,13 @@ export default function MusicXmlModule() {
         </label>
         <span className="muted">oder ein Beispiel:</span>
         {EXAMPLES.map((ex) => (
-          <button key={ex.file} type="button" className="btn" onClick={() => void openExample(ex.file, ex.title)} title={ex.hint}>
+          <button
+            key={ex.file}
+            type="button"
+            className="btn"
+            onClick={() => void openExample(ex.file, ex.title)}
+            title={ex.hint}
+          >
             {ex.title}
           </button>
         ))}
@@ -231,7 +269,9 @@ export default function MusicXmlModule() {
                 value={range[0]}
                 aria-label="Von Takt"
                 disabled={phase !== 'idle'}
-                onChange={(e) => setRange([Math.min(Math.max(1, Number(e.target.value) || 1), range[1]), range[1]])}
+                onChange={(e) =>
+                  setRange([Math.min(Math.max(1, Number(e.target.value) || 1), range[1]), range[1]])
+                }
               />
               <span>bis</span>
               <input
@@ -241,7 +281,15 @@ export default function MusicXmlModule() {
                 value={range[1]}
                 aria-label="Bis Takt"
                 disabled={phase !== 'idle'}
-                onChange={(e) => setRange([range[0], Math.max(range[0], Math.min(score.measureCount, Number(e.target.value) || range[0]))])}
+                onChange={(e) =>
+                  setRange([
+                    range[0],
+                    Math.max(
+                      range[0],
+                      Math.min(score.measureCount, Number(e.target.value) || range[0]),
+                    ),
+                  ])
+                }
               />
             </div>
           </div>
@@ -249,7 +297,17 @@ export default function MusicXmlModule() {
             <span>
               Tempo <strong>{bpm} BPM</strong>
             </span>
-            <input type="range" min={30} max={200} step={2} value={bpm} disabled={phase !== 'idle'} onChange={(e) => setSettings({ bpm: { ...data.settings.bpm, musicxml: Number(e.target.value) } })} />
+            <input
+              type="range"
+              min={30}
+              max={200}
+              step={2}
+              value={bpm}
+              disabled={phase !== 'idle'}
+              onChange={(e) =>
+                setSettings({ bpm: { ...data.settings.bpm, musicxml: Number(e.target.value) } })
+              }
+            />
           </label>
           <Segmented
             label="Modus"
@@ -266,7 +324,12 @@ export default function MusicXmlModule() {
           {mode === 'listen' && <Toggle label="Schleife" checked={loop} onChange={setLoop} />}
           <div className="row">
             {phase === 'idle' ? (
-              <button type="button" className="btn btn-primary" onClick={() => void start()} disabled={plan.onsets.length === 0}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => void start()}
+                disabled={plan.onsets.length === 0}
+              >
                 {mode === 'listen' ? '▶ Abspielen' : 'Start'}
               </button>
             ) : (
@@ -302,9 +365,19 @@ export default function MusicXmlModule() {
             <Stat label="Treffer" value={`${result.score.hits}/${result.score.total}`} />
             <Stat label="Genauigkeit" value={`${Math.round(result.score.accuracy * 100)} %`} />
             <Stat label="Falsche Taps" value={result.score.wrongTaps} />
-            <Stat label="Ø Abweichung" value={result.score.meanAbsMs === null ? '–' : `${Math.round(result.score.meanAbsMs)} ms`} />
+            <Stat
+              label="Ø Abweichung"
+              value={
+                result.score.meanAbsMs === null ? '–' : `${Math.round(result.score.meanAbsMs)} ms`
+              }
+            />
           </div>
-          {result.missedMeasures.length > 0 && <p className="muted">Verpasste Noten in Takt {result.missedMeasures.join(', ')} – diese Takte gezielt loopen.</p>}
+          {result.missedMeasures.length > 0 && (
+            <p className="muted">
+              Verpasste Noten in Takt {result.missedMeasures.join(', ')} – diese Takte gezielt
+              loopen.
+            </p>
+          )}
         </div>
       )}
 

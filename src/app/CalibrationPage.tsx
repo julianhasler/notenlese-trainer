@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { click, clockMode, ensureAudio, eventToContextTime, runSchedule, tapSound, type Scheduler } from '../audio';
+import {
+  click,
+  clockMode,
+  ensureAudio,
+  eventToContextTime,
+  runSchedule,
+  tapSound,
+  type Scheduler,
+} from '../audio';
 import { computeCalibration, CALIBRATION_LIMIT_MS } from '../core/timing';
 import { useSpaceTap } from '../input/tapInput';
 import { navigate, type Route } from './router';
@@ -61,7 +69,9 @@ export function CalibrationPage({ returnTo }: { returnTo: string | null }) {
     } else if (r.reason === 'too-few-taps') {
       setMessage('Zu wenige Taps erkannt. Tippe bei jedem Klick mit – insgesamt 16 Mal.');
     } else {
-      setMessage(`Gemessen wurden ${r.offsetMs} ms – das ist mehr als ±${CALIBRATION_LIMIT_MS} ms und vermutlich ein Fehler. Bitte wiederholen.`);
+      setMessage(
+        `Gemessen wurden ${r.offsetMs} ms – das ist mehr als ±${CALIBRATION_LIMIT_MS} ms und vermutlich ein Fehler. Bitte wiederholen.`,
+      );
     }
   }
 
@@ -75,16 +85,26 @@ export function CalibrationPage({ returnTo }: { returnTo: string | null }) {
     <div className="page narrow">
       <h1>Latenz kalibrieren</h1>
       <p className="lead">
-        Du hörst 4 Takte Klicks bei {BPM} BPM. Tippe bei jedem Klick mit – auf die Fläche unten oder mit der Leertaste. Die ersten vier Taps zählen nicht (Einschwingen).
+        Du hörst 4 Takte Klicks bei {BPM} BPM. Tippe bei jedem Klick mit – auf die Fläche unten oder
+        mit der Leertaste. Die ersten vier Taps zählen nicht (Einschwingen).
       </p>
       <p className="muted">
-        Bluetooth-Kopfhörer haben meist deutlich mehr Verzögerung (oft 150–250 ms). Wenn du das Gerät wechselst, kalibriere neu.
+        Bluetooth-Kopfhörer haben meist deutlich mehr Verzögerung (oft 150–250 ms). Wenn du das
+        Gerät wechselst, kalibriere neu.
       </p>
       {fallback && (
-        <p className="notice">Dein Browser unterstützt die genaue Zeitmessung (getOutputTimestamp) nicht. Die Kalibrierung ist hier besonders wichtig.</p>
+        <p className="notice">
+          Dein Browser unterstützt die genaue Zeitmessung (getOutputTimestamp) nicht. Die
+          Kalibrierung ist hier besonders wichtig.
+        </p>
       )}
       <p>
-        Aktueller Wert: <strong>{data.settings.calibrationOffsetMs === null ? 'nicht kalibriert' : `${data.settings.calibrationOffsetMs} ms`}</strong>
+        Aktueller Wert:{' '}
+        <strong>
+          {data.settings.calibrationOffsetMs === null
+            ? 'nicht kalibriert'
+            : `${data.settings.calibrationOffsetMs} ms`}
+        </strong>
       </p>
 
       <button
@@ -104,7 +124,9 @@ export function CalibrationPage({ returnTo }: { returnTo: string | null }) {
             {[0, 1, 2, 3].map((i) => (
               <span key={i} className={`beat-dot ${beat >= 0 && beat % 4 === i ? 'on' : ''}`} />
             ))}
-            <span className="tap-hint">Takt {beat < 0 ? 1 : Math.floor(beat / 4) + 1} von 4 · tippen</span>
+            <span className="tap-hint">
+              Takt {beat < 0 ? 1 : Math.floor(beat / 4) + 1} von 4 · tippen
+            </span>
           </span>
         ) : (
           <span>{phase === 'done' ? 'Nochmal messen' : 'Start'}</span>
@@ -116,7 +138,12 @@ export function CalibrationPage({ returnTo }: { returnTo: string | null }) {
         {result !== null && (
           <div className="result-box">
             <p>
-              Gemessene Verzögerung: <strong>{result} ms</strong> {result > 0 ? '(deine Taps kommen später an als der Klick)' : result < 0 ? '(du tippst früher)' : ''}
+              Gemessene Verzögerung: <strong>{result} ms</strong>{' '}
+              {result > 0
+                ? '(deine Taps kommen später an als der Klick)'
+                : result < 0
+                  ? '(du tippst früher)'
+                  : ''}
             </p>
             <div className="row">
               <button type="button" className="btn btn-primary" onClick={accept}>

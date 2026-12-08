@@ -17,7 +17,10 @@ export function fallbackContextTime(currentTime: number, outputLatency: number):
   return currentTime - outputLatency;
 }
 
-export function applyCalibration(tapContextTime: number, calibrationOffsetMs: number | null): number {
+export function applyCalibration(
+  tapContextTime: number,
+  calibrationOffsetMs: number | null,
+): number {
   return tapContextTime - (calibrationOffsetMs ?? 0) / 1000;
 }
 
@@ -31,7 +34,11 @@ export const CALIBRATION_LIMIT_MS = 300;
  * Calibration: each tap is paired with the nearest click; the first `discard` taps
  * are dropped (settling in); offset = median of the remaining deviations.
  */
-export function computeCalibration(clicks: readonly number[], taps: readonly number[], discard = 4): CalibrationResult {
+export function computeCalibration(
+  clicks: readonly number[],
+  taps: readonly number[],
+  discard = 4,
+): CalibrationResult {
   const sorted = [...taps].sort((a, b) => a - b);
   const devs: number[] = [];
   sorted.slice(discard).forEach((t) => {
@@ -42,8 +49,12 @@ export function computeCalibration(clicks: readonly number[], taps: readonly num
   if (devs.length < 4) return { ok: false, reason: 'too-few-taps' };
   devs.sort((a, b) => a - b);
   const mid = Math.floor(devs.length / 2);
-  const med = devs.length % 2 ? (devs[mid] as number) : ((devs[mid - 1] as number) + (devs[mid] as number)) / 2;
+  const med =
+    devs.length % 2
+      ? (devs[mid] as number)
+      : ((devs[mid - 1] as number) + (devs[mid] as number)) / 2;
   const offsetMs = Math.round(med * 1000);
-  if (Math.abs(offsetMs) > CALIBRATION_LIMIT_MS) return { ok: false, reason: 'implausible', offsetMs };
+  if (Math.abs(offsetMs) > CALIBRATION_LIMIT_MS)
+    return { ok: false, reason: 'implausible', offsetMs };
   return { ok: true, offsetMs, used: devs.length };
 }

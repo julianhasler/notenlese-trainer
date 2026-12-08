@@ -32,7 +32,13 @@ export function formatGerman(p: Pitch, octaveFormat: OctaveFormat = 'none'): str
   if (p.octave >= 3) {
     const lower = name.toLowerCase();
     const n = p.octave - 3;
-    return n === 0 ? lower : lower + String(n).split('').map((d) => SUPERSCRIPT[Number(d)]).join('');
+    return n === 0
+      ? lower
+      : lower +
+          String(n)
+            .split('')
+            .map((d) => SUPERSCRIPT[Number(d)])
+            .join('');
   }
   if (p.octave === 2) return name;
   const sub = ['₀', '₁', '₂', '₃'];

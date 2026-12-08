@@ -24,7 +24,12 @@ export function weightOf(state: SrsState, key: string): number {
 }
 
 /** Returns a new state with the outcome applied (pure). */
-export function applyOutcome(state: SrsState, key: string, outcome: Outcome, now: number): SrsState {
+export function applyOutcome(
+  state: SrsState,
+  key: string,
+  outcome: Outcome,
+  now: number,
+): SrsState {
   return { ...state, [key]: { w: nextWeight(weightOf(state, key), outcome), lastSeen: now } };
 }
 
@@ -42,7 +47,18 @@ export function classifyCorrect(responseMs: number, history: readonly number[]):
 }
 
 /** Weighted random choice over keys; never the same key twice in a row (if alternatives exist). */
-export function pickWeighted(keys: readonly string[], state: SrsState, previous?: string, rng: Rng = createRng()): string {
-  const pool = keys.length > 1 && previous !== undefined ? keys.filter((k) => k !== previous) : keys;
-  return pool[weightedIndex(rng, pool.map((k) => weightOf(state, k)))] as string;
+export function pickWeighted(
+  keys: readonly string[],
+  state: SrsState,
+  previous?: string,
+  rng: Rng = createRng(),
+): string {
+  const pool =
+    keys.length > 1 && previous !== undefined ? keys.filter((k) => k !== previous) : keys;
+  return pool[
+    weightedIndex(
+      rng,
+      pool.map((k) => weightOf(state, k)),
+    )
+  ] as string;
 }

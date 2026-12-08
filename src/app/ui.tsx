@@ -25,17 +25,28 @@ export function LevelPicker({
         >
           <span className="level-num">{l.level}</span>
           <span className="level-title">{l.title}</span>
-          {recommended === l.level && l.level !== value && <span className="level-tag">empfohlen</span>}
+          {recommended === l.level && l.level !== value && (
+            <span className="level-tag">empfohlen</span>
+          )}
         </button>
       ))}
     </div>
   );
 }
 
-export function ConceptCard({ level, title, concept, mnemonic }: { level: number; title: string; concept: string; mnemonic?: string }) {
+export function ConceptCard({
+  level,
+  title,
+  concept,
+  mnemonic,
+}: {
+  level: number;
+  title: string;
+  concept: string;
+  mnemonic?: string;
+}) {
   return (
-    <section className="concept" aria-label="Neues Konzept">
-      <p className="eyebrow">Stufe {level}</p>
+    <section className="concept" aria-label={`Stufe ${level}: neues Konzept`}>
       <h2>{title}</h2>
       <p>{concept}</p>
       {mnemonic && (
@@ -58,7 +69,17 @@ export function Stat({ label, value }: { label: string; value: ReactNode }) {
   );
 }
 
-export function Toggle({ label, checked, onChange, hint }: { label: string; checked: boolean; onChange: (v: boolean) => void; hint?: string }) {
+export function Toggle({
+  label,
+  checked,
+  onChange,
+  hint,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  hint?: string;
+}) {
   return (
     <label className="toggle">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
@@ -84,7 +105,14 @@ export function Segmented<T extends string>({
   return (
     <div className="segmented" role="radiogroup" aria-label={label}>
       {options.map((o) => (
-        <button key={o.value} type="button" role="radio" aria-checked={o.value === value} className={o.value === value ? 'is-active' : ''} onClick={() => onChange(o.value)}>
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={o.value === value}
+          className={o.value === value ? 'is-active' : ''}
+          onClick={() => onChange(o.value)}
+        >
           {o.label}
         </button>
       ))}

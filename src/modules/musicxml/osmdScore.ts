@@ -1,7 +1,12 @@
 import { OpenSheetMusicDisplay } from 'opensheetmusicdisplay';
 import type { ScoreEntry } from '../../core/rhythm/musicxml';
 
-export type VoiceOption = { id: string; label: string; instrumentIndex: number; staffIndex: number };
+export type VoiceOption = {
+  id: string;
+  label: string;
+  instrumentIndex: number;
+  staffIndex: number;
+};
 
 export type ExtractedScore = {
   entries: ScoreEntry[];
@@ -29,7 +34,8 @@ export function createOsmd(container: HTMLElement): OpenSheetMusicDisplay {
 /** Loads a file: .mxl as Blob (zip, read by OSMD), .xml/.musicxml as text. */
 export async function loadFile(osmd: OpenSheetMusicDisplay, file: File): Promise<void> {
   const name = file.name.toLowerCase();
-  if (!/\.(musicxml|xml|mxl)$/.test(name)) throw new Error('Unbekanntes Format. Erlaubt sind .musicxml, .xml und .mxl.');
+  if (!/\.(musicxml|xml|mxl)$/.test(name))
+    throw new Error('Unbekanntes Format. Erlaubt sind .musicxml, .xml und .mxl.');
   const content: string | Blob = name.endsWith('.mxl') ? file : await file.text();
   await osmd.load(content, file.name);
 }
@@ -89,10 +95,19 @@ export function extract(osmd: OpenSheetMusicDisplay, voice: VoiceOption): Extrac
   const measures = osmd.Sheet.SourceMeasures;
   const measureStarts = measures.map((m) => m.AbsoluteTimestamp.RealValue);
   const lastMeasure = measures[measures.length - 1];
-  const totalWholeNotes = lastMeasure ? lastMeasure.AbsoluteTimestamp.RealValue + lastMeasure.Duration.RealValue : 0;
+  const totalWholeNotes = lastMeasure
+    ? lastMeasure.AbsoluteTimestamp.RealValue + lastMeasure.Duration.RealValue
+    : 0;
   const first = measures[0];
   const beatsPerMeasure = first ? Math.max(1, Math.round(first.Duration.RealValue * 4)) : 4;
-  return { entries, steps, measureCount: measures.length, measureStarts, beatsPerMeasure, totalWholeNotes };
+  return {
+    entries,
+    steps,
+    measureCount: measures.length,
+    measureStarts,
+    beatsPerMeasure,
+    totalWholeNotes,
+  };
 }
 
 export function fileTempo(osmd: OpenSheetMusicDisplay): number | null {

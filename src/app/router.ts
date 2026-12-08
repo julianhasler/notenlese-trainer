@@ -1,8 +1,25 @@
 import { useEffect, useState } from 'react';
 
-export type Route = 'home' | 'rhythmus' | 'tonhoehe' | 'intervalle' | 'musicxml' | 'einstellungen' | 'kalibrierung' | 'demo';
+export type Route =
+  | 'home'
+  | 'rhythmus'
+  | 'tonhoehe'
+  | 'intervalle'
+  | 'musicxml'
+  | 'einstellungen'
+  | 'kalibrierung'
+  | 'demo';
 
-const ROUTES: Route[] = ['home', 'rhythmus', 'tonhoehe', 'intervalle', 'musicxml', 'einstellungen', 'kalibrierung', 'demo'];
+const ROUTES: Route[] = [
+  'home',
+  'rhythmus',
+  'tonhoehe',
+  'intervalle',
+  'musicxml',
+  'einstellungen',
+  'kalibrierung',
+  'demo',
+];
 
 function parse(): { route: Route; query: URLSearchParams } {
   const raw = window.location.hash.replace(/^#\/?/, '');
