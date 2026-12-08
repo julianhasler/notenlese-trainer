@@ -33,87 +33,110 @@ export function SettingsPage() {
     <div className="page narrow">
       <h1>Einstellungen</h1>
 
-      <section className="settings-group">
-        <h2>Timing</h2>
-        <p>
-          Latenz-Kalibrierung:{' '}
-          <strong>
-            {s.calibrationOffsetMs === null ? 'nicht kalibriert' : `${s.calibrationOffsetMs} ms`}
-          </strong>
-        </p>
-        <div className="row">
-          <a className="btn" href="#/kalibrierung">
-            {s.calibrationOffsetMs === null ? 'Jetzt kalibrieren' : 'Neu kalibrieren'}
+      <section className="list-section" aria-labelledby="set-timing">
+        <h2 className="list-header" id="set-timing">
+          Timing
+        </h2>
+        <div className="list">
+          <div className="list-row">
+            <span>Latenz-Kalibrierung</span>
+            <span className="list-value">
+              {s.calibrationOffsetMs === null ? 'Nicht kalibriert' : `${s.calibrationOffsetMs} ms`}
+            </span>
+          </div>
+          <a className="list-row list-link" href="#/kalibrierung">
+            <span>{s.calibrationOffsetMs === null ? 'Jetzt kalibrieren' : 'Neu kalibrieren'}</span>
+            <span className="chevron" aria-hidden="true" />
           </a>
           {s.calibrationOffsetMs !== null && (
             <button
               type="button"
-              className="btn btn-ghost"
+              className="list-row list-button"
               onClick={() => setSettings({ calibrationOffsetMs: null })}
             >
-              Zurücksetzen
+              Kalibrierung zurücksetzen
             </button>
           )}
-        </div>
-        <Toggle
-          label="Tap-Geräusch"
-          hint="Kurzer Klick bei jedem Tippen"
-          checked={s.tapSound}
-          onChange={(v) => setSettings({ tapSound: v })}
-        />
-      </section>
-
-      <section className="settings-group">
-        <h2>Noten und Ton</h2>
-        <Toggle
-          label="Englische Benennung (Taste B = H)"
-          hint="Standard ist deutsch: H ist die Taste für h, die Taste B bleibt inaktiv (B = b)."
-          checked={s.englishNoteNames}
-          onChange={(v) => setSettings({ englishNoteNames: v })}
-        />
-        <Toggle
-          label="Ton mitspielen"
-          checked={s.playSound}
-          onChange={(v) => setSettings({ playSound: v })}
-        />
-        <div className="field">
-          <span>Oktavangabe im Feedback</span>
-          <Segmented
-            label="Oktavangabe"
-            value={s.octaveFormat}
-            options={[
-              { value: 'helmholtz', label: 'c¹ (Helmholtz)' },
-              { value: 'scientific', label: 'C4 (wissenschaftlich)' },
-            ]}
-            onChange={(v) => setSettings({ octaveFormat: v })}
-          />
+          <div className="list-row">
+            <Toggle
+              label="Tap-Geräusch"
+              hint="Kurzer Klick bei jedem Tippen"
+              checked={s.tapSound}
+              onChange={(v) => setSettings({ tapSound: v })}
+            />
+          </div>
         </div>
       </section>
 
-      <section className="settings-group">
-        <h2>Darstellung</h2>
-        <Segmented
-          label="Farbschema"
-          value={s.theme}
-          options={[
-            { value: 'system', label: 'System' },
-            { value: 'light', label: 'Hell' },
-            { value: 'dark', label: 'Dunkel' },
-          ]}
-          onChange={(v) => setSettings({ theme: v })}
-        />
+      <section className="list-section" aria-labelledby="set-notes">
+        <h2 className="list-header" id="set-notes">
+          Noten und Ton
+        </h2>
+        <div className="list">
+          <div className="list-row">
+            <Toggle
+              label="Englische Benennung (Taste B = H)"
+              hint="Standard ist deutsch: H ist die Taste für h, die Taste B bleibt inaktiv (B = b)."
+              checked={s.englishNoteNames}
+              onChange={(v) => setSettings({ englishNoteNames: v })}
+            />
+          </div>
+          <div className="list-row">
+            <Toggle
+              label="Ton mitspielen"
+              checked={s.playSound}
+              onChange={(v) => setSettings({ playSound: v })}
+            />
+          </div>
+          <div className="list-row list-row-stack">
+            <span>Oktavangabe im Feedback</span>
+            <Segmented
+              label="Oktavangabe"
+              value={s.octaveFormat}
+              options={[
+                { value: 'helmholtz', label: 'c¹ (Helmholtz)' },
+                { value: 'scientific', label: 'C4 (wissenschaftlich)' },
+              ]}
+              onChange={(v) => setSettings({ octaveFormat: v })}
+            />
+          </div>
+        </div>
       </section>
 
-      <section className="settings-group">
-        <h2>Daten</h2>
-        <p className="muted">
-          Fortschritt und Einstellungen werden nur in diesem Browser gespeichert.
-        </p>
-        <div className="row">
-          <button type="button" className="btn" onClick={exportData}>
+      <section className="list-section" aria-labelledby="set-look">
+        <h2 className="list-header" id="set-look">
+          Darstellung
+        </h2>
+        <div className="list">
+          <div className="list-row list-row-stack">
+            <span>Erscheinungsbild</span>
+            <Segmented
+              label="Farbschema"
+              value={s.theme}
+              options={[
+                { value: 'system', label: 'Automatisch' },
+                { value: 'light', label: 'Hell' },
+                { value: 'dark', label: 'Dunkel' },
+              ]}
+              onChange={(v) => setSettings({ theme: v })}
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className="list-section" aria-labelledby="set-data">
+        <h2 className="list-header" id="set-data">
+          Daten
+        </h2>
+        <div className="list">
+          <button type="button" className="list-row list-button" onClick={exportData}>
             Exportieren
           </button>
-          <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
+          <button
+            type="button"
+            className="list-row list-button"
+            onClick={() => fileRef.current?.click()}
+          >
             Importieren
           </button>
           <input
@@ -125,7 +148,7 @@ export function SettingsPage() {
           />
           <button
             type="button"
-            className="btn btn-danger"
+            className="list-row list-button is-destructive"
             onClick={() => {
               if (
                 window.confirm(
@@ -140,14 +163,17 @@ export function SettingsPage() {
             Alles zurücksetzen
           </button>
         </div>
+        <p className="list-footer">
+          Fortschritt und Einstellungen werden nur in diesem Browser gespeichert.
+        </p>
         {msg && (
-          <p role="status" className="muted">
+          <p role="status" className="list-footer">
             {msg}
           </p>
         )}
       </section>
 
-      <p className="muted small">
+      <p className="list-footer">
         <a href="#/demo">Notations-Demo</a> (alle Rhythmus-Stufen zur Sichtkontrolle)
       </p>
     </div>

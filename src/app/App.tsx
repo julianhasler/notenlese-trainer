@@ -8,18 +8,20 @@ import { RhythmModule } from '../modules/rhythm/RhythmModule';
 import { PitchModule } from '../modules/pitch/PitchModule';
 import { IntervalModule } from '../modules/intervals/IntervalModule';
 import { DemoPage } from '../modules/rhythm/DemoPage';
+import { GearIcon, HomeIcon, IntervalIcon, MetronomeIcon, NoteIcon, ScoreIcon } from './icons';
 
 // OSMD is large: load the MusicXML module only when needed.
 const MusicXmlModule = lazy(() => import('../modules/musicxml/MusicXmlModule'));
 
-const NAV: { route: Route; label: string }[] = [
-  { route: 'home', label: 'Übersicht' },
-  { route: 'rhythmus', label: 'Rhythmus' },
-  { route: 'tonhoehe', label: 'Tonhöhe' },
-  { route: 'intervalle', label: 'Intervalle' },
-  { route: 'musicxml', label: 'Stücke' },
-  { route: 'einstellungen', label: 'Einstellungen' },
+const NAV: { route: Route; label: string; short: string; icon: () => React.JSX.Element }[] = [
+  { route: 'home', label: 'Übersicht', short: 'Übersicht', icon: HomeIcon },
+  { route: 'rhythmus', label: 'Rhythmus', short: 'Rhythmus', icon: MetronomeIcon },
+  { route: 'tonhoehe', label: 'Tonhöhe', short: 'Tonhöhe', icon: NoteIcon },
+  { route: 'intervalle', label: 'Intervalle', short: 'Intervalle', icon: IntervalIcon },
+  { route: 'musicxml', label: 'Stücke', short: 'Stücke', icon: ScoreIcon },
 ];
+
+const href = (r: Route) => `#/${r === 'home' ? '' : r}`;
 
 function Shell() {
   const { route, query } = useRoute();
@@ -28,28 +30,57 @@ function Shell() {
       <a className="skip" href="#main">
         Zum Inhalt
       </a>
-      <header className="topbar">
+      <aside className="sidebar">
         <a className="brand" href="#/">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <path
-              d="M9 18.5a2.5 2.5 0 1 1-2.5-2.5c.5 0 1 .1 1.5.4V5l11-2v12.5a2.5 2.5 0 1 1-2.5-2.5c.5 0 1 .1 1.5.4V7.2l-9 1.7z"
-              fill="currentColor"
-            />
-          </svg>
+          <span className="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16">
+              <path
+                d="M9 18.5a2.5 2.5 0 1 1-2.5-2.5c.5 0 1 .1 1.5.4V5l11-2v12.5a2.5 2.5 0 1 1-2.5-2.5c.5 0 1 .1 1.5.4V7.2l-9 1.7z"
+                fill="currentColor"
+              />
+            </svg>
+          </span>
           Notenlese-Trainer
         </a>
-        <nav aria-label="Hauptnavigation">
+        <nav aria-label="Hauptnavigation" className="side-nav">
           {NAV.map((n) => (
             <a
               key={n.route}
-              href={`#/${n.route === 'home' ? '' : n.route}`}
+              href={href(n.route)}
               aria-current={route === n.route ? 'page' : undefined}
             >
+              <n.icon />
               {n.label}
             </a>
           ))}
         </nav>
-      </header>
+        <nav aria-label="Weitere" className="side-nav side-foot">
+          <a href="#/einstellungen" aria-current={route === 'einstellungen' ? 'page' : undefined}>
+            <GearIcon />
+            Einstellungen
+          </a>
+        </nav>
+      </aside>
+      <a
+        className="settings-fab"
+        href="#/einstellungen"
+        aria-label="Einstellungen"
+        aria-current={route === 'einstellungen' ? 'page' : undefined}
+      >
+        <GearIcon />
+      </a>
+      <nav aria-label="Tab-Leiste" className="tabbar">
+        {NAV.map((n) => (
+          <a
+            key={n.route}
+            href={href(n.route)}
+            aria-current={route === n.route ? 'page' : undefined}
+          >
+            <n.icon />
+            <span>{n.short}</span>
+          </a>
+        ))}
+      </nav>
       <main id="main" tabIndex={-1}>
         {route === 'home' && <Home />}
         {route === 'rhythmus' && <RhythmModule />}
