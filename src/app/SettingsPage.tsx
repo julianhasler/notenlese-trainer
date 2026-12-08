@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { migrate } from '../storage/storage';
-import { Segmented, Toggle } from './ui';
+import { PageHeader, Segmented, Toggle } from './ui';
+import { GearIcon } from './icons';
 import { useStore } from './store';
 
 export function SettingsPage() {
@@ -31,7 +32,7 @@ export function SettingsPage() {
 
   return (
     <div className="page narrow">
-      <h1>Einstellungen</h1>
+      <PageHeader title="Einstellungen" tint="gray" icon={GearIcon} />
 
       <section className="list-section" aria-labelledby="set-timing">
         <h2 className="list-header" id="set-timing">

@@ -10,8 +10,8 @@ import { recommendedLevel, recordAttempt } from '../../core/progress/progress';
 import { useGuardedKeydown } from '../../input/tapInput';
 import { NotesView } from '../../notation/NotationView';
 import { useStore } from '../../app/store';
-import { ConceptCard, LevelPicker, Stat, Toggle } from '../../app/ui';
-import { CheckIcon, CrossIcon, SpeakerIcon } from '../../app/icons';
+import { ConceptCard, LevelPicker, PageHeader, Stat, Toggle } from '../../app/ui';
+import { CheckIcon, CrossIcon, NoteIcon, SpeakerIcon } from '../../app/icons';
 
 type Feedback = { answer: Step; correct: boolean } | null;
 const BLOCK = 10;
@@ -114,7 +114,12 @@ export function PitchModule() {
 
   return (
     <div className="page">
-      <h1>Tonhöhe</h1>
+      <PageHeader
+        title="Tonhöhe"
+        subtitle="Noten im Violin- und Bassschlüssel erkennen."
+        tint="blue"
+        icon={NoteIcon}
+      />
       <LevelPicker levels={PITCH_LEVELS} value={level} onChange={changeLevel} recommended={rec} />
       <div className="exercise-layout">
         <ConceptCard
@@ -194,8 +199,8 @@ export function PitchModule() {
             </>
           )}
           <div className="stats">
-            <Stat label="Richtig" value={stats.right} />
-            <Stat label="Falsch" value={stats.wrong} />
+            <Stat tone="good" label="Richtig" value={stats.right} />
+            <Stat tone="bad" label="Falsch" value={stats.wrong} />
             <Stat
               label="Quote"
               value={total ? `${Math.round((stats.right / total) * 100)} %` : '–'}

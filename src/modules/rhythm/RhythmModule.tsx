@@ -17,8 +17,8 @@ import { recommendedLevel, recordAttempt, shouldRecommendNext } from '../../core
 import { useSpaceTap } from '../../input/tapInput';
 import { ExerciseView, type ExerciseViewHandle } from '../../notation/NotationView';
 import { useStore } from '../../app/store';
-import { ConceptCard, LevelPicker, Stat, Toggle } from '../../app/ui';
-import { ApproxIcon, CheckIcon, CrossIcon, TriangleIcon } from '../../app/icons';
+import { ConceptCard, LevelPicker, PageHeader, Stat, Toggle } from '../../app/ui';
+import { ApproxIcon, CheckIcon, CrossIcon, MetronomeIcon, TriangleIcon } from '../../app/icons';
 import { startPlayback, type Playback } from '../shared/playback';
 
 type Phase = 'ready' | 'countin' | 'playing' | 'demo' | 'result';
@@ -158,7 +158,12 @@ export function RhythmModule() {
 
   return (
     <div className="page">
-      <h1>Rhythmus</h1>
+      <PageHeader
+        title="Rhythmus"
+        subtitle="Noten lesen und im Takt mitklopfen."
+        tint="orange"
+        icon={MetronomeIcon}
+      />
       <LevelPicker levels={RHYTHM_LEVELS} value={level} onChange={changeLevel} recommended={rec} />
 
       {showCalibPrompt && (
@@ -248,9 +253,13 @@ export function RhythmModule() {
             <div className="result" aria-live="polite">
               <p className="tendency">{tendencyText(score.meanSignedMs)}</p>
               <div className="stats">
-                <Stat label="Treffer" value={`${score.hits}/${score.total}`} />
-                <Stat label="Genauigkeit" value={`${Math.round(score.accuracy * 100)} %`} />
-                <Stat label="Falsche Taps" value={score.wrongTaps} />
+                <Stat tone="good" label="Treffer" value={`${score.hits}/${score.total}`} />
+                <Stat
+                  tone="accent"
+                  label="Genauigkeit"
+                  value={`${Math.round(score.accuracy * 100)} %`}
+                />
+                <Stat tone="bad" label="Falsche Taps" value={score.wrongTaps} />
                 <Stat
                   label="Ø Abweichung"
                   value={score.meanAbsMs === null ? '–' : `${Math.round(score.meanAbsMs)} ms`}

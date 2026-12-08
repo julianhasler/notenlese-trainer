@@ -1,4 +1,4 @@
-import { PlayIcon } from '../../app/icons';
+import { PlayIcon, ScoreIcon } from '../../app/icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { OpenSheetMusicDisplay } from 'opensheetmusicdisplay';
 import { correctedTapTime, ensureAudio, tapSound } from '../../audio';
@@ -6,7 +6,7 @@ import { scoreOnsets, wholeNotesToTicks } from '../../core/rhythm/musicxml';
 import { scoreTaps, tendencyText, type RhythmScore } from '../../core/rhythm/scoring';
 import { useSpaceTap } from '../../input/tapInput';
 import { useStore } from '../../app/store';
-import { Segmented, Stat, Toggle } from '../../app/ui';
+import { PageHeader, Segmented, Stat, Toggle } from '../../app/ui';
 import { startPlayback, type Playback } from '../shared/playback';
 import {
   createOsmd,
@@ -201,7 +201,7 @@ export default function MusicXmlModule() {
 
   return (
     <div className="page">
-      <h1>Stücke (MusicXML)</h1>
+      <PageHeader title="Stücke" tint="pink" icon={ScoreIcon} />
       <p className="lead">
         Lade eine MusicXML-Datei (aus MuseScore, Sibelius, Finale …), hör sie an oder klopfe den
         Rhythmus einer Stimme mit.
@@ -410,9 +410,17 @@ export default function MusicXmlModule() {
         <div className="result" aria-live="polite">
           <p className="tendency">{tendencyText(result.score.meanSignedMs)}</p>
           <div className="stats">
-            <Stat label="Treffer" value={`${result.score.hits}/${result.score.total}`} />
-            <Stat label="Genauigkeit" value={`${Math.round(result.score.accuracy * 100)} %`} />
-            <Stat label="Falsche Taps" value={result.score.wrongTaps} />
+            <Stat
+              tone="good"
+              label="Treffer"
+              value={`${result.score.hits}/${result.score.total}`}
+            />
+            <Stat
+              tone="accent"
+              label="Genauigkeit"
+              value={`${Math.round(result.score.accuracy * 100)} %`}
+            />
+            <Stat tone="bad" label="Falsche Taps" value={result.score.wrongTaps} />
             <Stat
               label="Ø Abweichung"
               value={

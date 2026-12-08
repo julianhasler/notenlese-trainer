@@ -8,8 +8,8 @@ import { applyOutcome } from '../../core/srs';
 import { recommendedLevel, recordAttempt } from '../../core/progress/progress';
 import { NotesView } from '../../notation/NotationView';
 import { useStore } from '../../app/store';
-import { ConceptCard, LevelPicker, Segmented, Stat, Toggle } from '../../app/ui';
-import { CheckIcon, CrossIcon, SpeakerIcon } from '../../app/icons';
+import { ConceptCard, LevelPicker, PageHeader, Segmented, Stat, Toggle } from '../../app/ui';
+import { CheckIcon, CrossIcon, IntervalIcon, SpeakerIcon } from '../../app/icons';
 import { useGuardedKeydown } from '../../input/tapInput';
 
 type Mode = 'harmonic' | 'melodic';
@@ -128,7 +128,12 @@ export function IntervalModule() {
 
   return (
     <div className="page">
-      <h1>Intervalle</h1>
+      <PageHeader
+        title="Intervalle"
+        subtitle="Den Abstand zweier Noten bestimmen, gelesen und gehört."
+        tint="indigo"
+        icon={IntervalIcon}
+      />
       <LevelPicker
         levels={INTERVAL_LEVELS}
         value={level}
@@ -222,7 +227,7 @@ export function IntervalModule() {
             </>
           )}
           <div className="stats">
-            <Stat label="Serie" value={streak} />
+            <Stat tone="accent" label="Serie" value={streak} />
             <Stat label="Beste Serie" value={best} />
             <Stat
               label="Quote"

@@ -13,20 +13,40 @@ import { GearIcon, HomeIcon, IntervalIcon, MetronomeIcon, NoteIcon, ScoreIcon } 
 // OSMD is large: load the MusicXML module only when needed.
 const MusicXmlModule = lazy(() => import('../modules/musicxml/MusicXmlModule'));
 
-const NAV: { route: Route; label: string; short: string; icon: () => React.JSX.Element }[] = [
-  { route: 'home', label: 'Übersicht', short: 'Übersicht', icon: HomeIcon },
-  { route: 'rhythmus', label: 'Rhythmus', short: 'Rhythmus', icon: MetronomeIcon },
-  { route: 'tonhoehe', label: 'Tonhöhe', short: 'Tonhöhe', icon: NoteIcon },
-  { route: 'intervalle', label: 'Intervalle', short: 'Intervalle', icon: IntervalIcon },
-  { route: 'musicxml', label: 'Stücke', short: 'Stücke', icon: ScoreIcon },
+const NAV: {
+  route: Route;
+  label: string;
+  short: string;
+  icon: () => React.JSX.Element;
+  tint: string;
+}[] = [
+  { route: 'home', label: 'Übersicht', short: 'Übersicht', icon: HomeIcon, tint: 'blue' },
+  { route: 'rhythmus', label: 'Rhythmus', short: 'Rhythmus', icon: MetronomeIcon, tint: 'orange' },
+  { route: 'tonhoehe', label: 'Tonhöhe', short: 'Tonhöhe', icon: NoteIcon, tint: 'blue' },
+  {
+    route: 'intervalle',
+    label: 'Intervalle',
+    short: 'Intervalle',
+    icon: IntervalIcon,
+    tint: 'indigo',
+  },
+  { route: 'musicxml', label: 'Stücke', short: 'Stücke', icon: ScoreIcon, tint: 'pink' },
 ];
+
+const MODULE_OF: Partial<Record<Route, string>> = {
+  rhythmus: 'rhythm',
+  kalibrierung: 'rhythm',
+  tonhoehe: 'pitch',
+  intervalle: 'intervals',
+  musicxml: 'pieces',
+};
 
 const href = (r: Route) => `#/${r === 'home' ? '' : r}`;
 
 function Shell() {
   const { route, query } = useRoute();
   return (
-    <div className="app">
+    <div className="app" data-mod={MODULE_OF[route]}>
       <a className="skip" href="#main">
         Zum Inhalt
       </a>
@@ -49,14 +69,18 @@ function Shell() {
               href={href(n.route)}
               aria-current={route === n.route ? 'page' : undefined}
             >
-              <n.icon />
+              <span className={`side-tile tint-${n.tint}`} aria-hidden="true">
+                <n.icon />
+              </span>
               {n.label}
             </a>
           ))}
         </nav>
         <nav aria-label="Weitere" className="side-nav side-foot">
           <a href="#/einstellungen" aria-current={route === 'einstellungen' ? 'page' : undefined}>
-            <GearIcon />
+            <span className="side-tile tint-gray" aria-hidden="true">
+              <GearIcon />
+            </span>
             Einstellungen
           </a>
         </nav>

@@ -1,3 +1,5 @@
+import { MetronomeIcon } from './icons';
+import { PageHeader } from './ui';
 import { useEffect, useRef, useState } from 'react';
 import {
   click,
@@ -83,7 +85,12 @@ export function CalibrationPage({ returnTo }: { returnTo: string | null }) {
 
   return (
     <div className="page narrow">
-      <h1>Latenz kalibrieren</h1>
+      <PageHeader
+        title="Latenz kalibrieren"
+        subtitle="Damit deine Taps genau gemessen werden."
+        tint="orange"
+        icon={MetronomeIcon}
+      />
       <p className="lead">
         Du hörst 4 Takte Klicks bei {BPM} BPM. Tippe bei jedem Klick mit – auf die Fläche unten oder
         mit der Leertaste. Die ersten vier Taps zählen nicht (Einschwingen).

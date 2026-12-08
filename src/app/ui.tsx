@@ -59,9 +59,17 @@ export function ConceptCard({
   );
 }
 
-export function Stat({ label, value }: { label: string; value: ReactNode }) {
+export function Stat({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: ReactNode;
+  tone?: 'good' | 'bad' | 'accent';
+}) {
   return (
-    <div className="stat">
+    <div className={`stat${tone ? ` stat-${tone}` : ''}`}>
       <span className="stat-value">{value}</span>
       <span className="stat-label">{label}</span>
     </div>
@@ -122,5 +130,29 @@ export function Segmented<T extends string>({
         </button>
       ))}
     </div>
+  );
+}
+
+export function PageHeader({
+  title,
+  subtitle,
+  tint,
+  icon: Icon,
+}: {
+  title: string;
+  subtitle?: string;
+  tint: string;
+  icon: () => React.JSX.Element;
+}) {
+  return (
+    <header className="page-head">
+      <span className={`app-tile app-tile-lg tint-${tint}`} aria-hidden="true">
+        <Icon />
+      </span>
+      <div>
+        <h1>{title}</h1>
+        {subtitle && <p className="page-sub">{subtitle}</p>}
+      </div>
+    </header>
   );
 }
