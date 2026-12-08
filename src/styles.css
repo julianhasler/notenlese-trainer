@@ -568,9 +568,10 @@ main {
   display: flex;
   gap: 0.4rem;
   overflow-x: auto;
-  padding: 2px 2px 0.6rem;
+  padding: 2px 40px 0.6rem 2px;
   margin: 0 -2px 0.75rem;
   scrollbar-width: none;
+  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
 }
 .level {
   flex: 0 0 auto;
@@ -766,6 +767,17 @@ main {
 @keyframes tap-b {
   from {
     background: color-mix(in srgb, var(--accent) 32%, transparent);
+  }
+}
+.tap-pad.is-ready {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tap-pad.is-ready:hover {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
   }
 }
 .tap-pad:disabled {
@@ -1179,6 +1191,19 @@ input[type='number'] {
   border-top: 2px solid var(--fill-strong);
   transform: rotate(45deg);
   margin-right: 4px;
+}
+.row-text {
+  color: var(--ink);
+}
+.row-text small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+  margin-top: 0.05rem;
+}
+.list-button:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 .list-footer {
   font-size: 0.8rem;

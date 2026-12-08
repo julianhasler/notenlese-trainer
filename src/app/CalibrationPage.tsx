@@ -109,7 +109,7 @@ export function CalibrationPage({ returnTo }: { returnTo: string | null }) {
 
       <button
         type="button"
-        className={`tap-pad ${phase === 'running' ? 'is-live' : ''}`}
+        className={`tap-pad ${phase === 'running' ? 'is-live' : 'is-ready'}`}
         onPointerDown={(e) => {
           if (phase === 'running') {
             e.preventDefault();

@@ -1,3 +1,4 @@
+import { PlayIcon } from '../../app/icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { OpenSheetMusicDisplay } from 'opensheetmusicdisplay';
 import { correctedTapTime, ensureAudio, tapSound } from '../../audio';
@@ -206,32 +207,73 @@ export default function MusicXmlModule() {
         Rhythmus einer Stimme mit.
       </p>
 
-      <div className="loader">
-        <label className="btn btn-primary file-btn">
-          Datei öffnen
-          <input
-            type="file"
-            accept=".musicxml,.xml,.mxl,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) void open((o) => loadFile(o, f), f.name);
-              e.target.value = '';
-            }}
-          />
-        </label>
-        <span className="muted">oder ein Beispiel:</span>
-        {EXAMPLES.map((ex) => (
-          <button
-            key={ex.file}
-            type="button"
-            className="btn"
-            onClick={() => void openExample(ex.file, ex.title)}
-            title={ex.hint}
-          >
-            {ex.title}
-          </button>
-        ))}
-      </div>
+      {!score ? (
+        <>
+          <div className="loader">
+            <label className="btn btn-primary file-btn">
+              Datei öffnen
+              <input
+                type="file"
+                accept=".musicxml,.xml,.mxl,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void open((o) => loadFile(o, f), f.name);
+                  e.target.value = '';
+                }}
+              />
+            </label>
+          </div>
+          <section className="list-section" aria-labelledby="mx-examples">
+            <h2 className="list-header" id="mx-examples">
+              Beispiele
+            </h2>
+            <div className="list">
+              {EXAMPLES.map((ex) => (
+                <button
+                  key={ex.file}
+                  type="button"
+                  className="list-row list-button"
+                  disabled={loading}
+                  onClick={() => void openExample(ex.file, ex.title)}
+                >
+                  <span className="row-text">
+                    {ex.title}
+                    <small>{ex.hint}</small>
+                  </span>
+                  <span className="chevron" aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          </section>
+        </>
+      ) : (
+        <div className="loader">
+          <label className="btn btn-primary file-btn">
+            Datei öffnen
+            <input
+              type="file"
+              accept=".musicxml,.xml,.mxl,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) void open((o) => loadFile(o, f), f.name);
+                e.target.value = '';
+              }}
+            />
+          </label>
+          <span className="muted">oder ein Beispiel:</span>
+          {EXAMPLES.map((ex) => (
+            <button
+              key={ex.file}
+              type="button"
+              className="btn"
+              onClick={() => void openExample(ex.file, ex.title)}
+              title={ex.hint}
+            >
+              {ex.title}
+            </button>
+          ))}
+        </div>
+      )}
 
       {loading && <p className="muted">Lade …</p>}
       {error && (
@@ -330,7 +372,13 @@ export default function MusicXmlModule() {
                 onClick={() => void start()}
                 disabled={plan.onsets.length === 0}
               >
-                {mode === 'listen' ? '▶ Abspielen' : 'Start'}
+                {mode === 'listen' ? (
+                  <>
+                    <PlayIcon /> Abspielen
+                  </>
+                ) : (
+                  'Start'
+                )}
               </button>
             ) : (
               <button type="button" className="btn" onClick={stop}>
