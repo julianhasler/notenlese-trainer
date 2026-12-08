@@ -51,8 +51,7 @@ export function ConceptCard({
       <p>{concept}</p>
       {mnemonic && (
         <p className="mnemonic">
-          <span aria-hidden="true">Merksatz · </span>
-          <span className="sr-only">Merksatz: </span>
+          <span className="mn-label">Merksatz</span>
           {mnemonic}
         </p>
       )}
