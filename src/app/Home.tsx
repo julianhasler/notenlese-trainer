@@ -4,6 +4,7 @@ import { PITCH_LEVELS } from '../core/pitch/pools';
 import { INTERVAL_LEVELS } from '../core/interval/levels';
 import { useStore } from './store';
 import type { Route } from './router';
+import { IntervalIcon, MetronomeIcon, NoteIcon, ScoreIcon } from './icons';
 
 const MODULES: {
   key: string;
@@ -11,6 +12,8 @@ const MODULES: {
   title: string;
   text: string;
   levels: readonly { level: number; title: string }[];
+  icon: () => React.JSX.Element;
+  tint: string;
 }[] = [
   {
     key: 'rhythm',
@@ -18,6 +21,8 @@ const MODULES: {
     title: 'Rhythmus',
     text: 'Lies den Rhythmus und klopfe ihn mit. Die App misst, wie genau du triffst.',
     levels: RHYTHM_LEVELS,
+    icon: MetronomeIcon,
+    tint: 'orange',
   },
   {
     key: 'pitch',
@@ -25,6 +30,8 @@ const MODULES: {
     title: 'Tonhöhe',
     text: 'Erkenne Noten im Violin- und Bassschlüssel – Schwächen kommen öfter dran.',
     levels: PITCH_LEVELS,
+    icon: NoteIcon,
+    tint: 'blue',
   },
   {
     key: 'intervals',
@@ -32,6 +39,8 @@ const MODULES: {
     title: 'Intervalle',
     text: 'Bestimme den Abstand zweier Noten, gelesen und gehört.',
     levels: INTERVAL_LEVELS,
+    icon: IntervalIcon,
+    tint: 'indigo',
   },
 ];
 
@@ -54,52 +63,71 @@ export function Home() {
         )}
       </section>
 
-      <div className="module-grid">
-        {MODULES.map((m) => {
-          const prog = data.progress[m.key];
-          const rec = recommendedLevel(prog, m.levels.length);
-          const started = m.levels.some((l) => (prog?.[l.level]?.attempts ?? 0) > 0);
-          return (
-            <article className="module-card" key={m.key}>
-              <h2>
-                <a href={`#/${m.route}`}>{m.title}</a>
-              </h2>
-              <p>{m.text}</p>
-              {!started ? (
-                <p className="module-empty">
-                  {m.levels.length} Stufen, beginnt mit <strong>{m.levels[0]?.title}</strong>
-                </p>
-              ) : (
-                <ol className="progress-list" aria-label={`Fortschritt ${m.title}`}>
-                  {m.levels.map((l) => {
-                    const p = prog?.[l.level];
-                    const avg = averageQuality(p);
-                    return (
-                      <li key={l.level} title={`${l.title}: ${p?.attempts ?? 0} Versuche`}>
-                        <span className="pl-level">{l.level}</span>
-                        <span className="pl-bar" aria-hidden="true">
-                          <span style={{ width: `${Math.round((avg ?? 0) * 100)}%` }} />
-                        </span>
-                        <span className="pl-text">
-                          {avg === null ? '–' : `${Math.round(avg * 100)} %`}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ol>
-              )}
-              <p className="module-foot">
-                <span>{started ? `Empfohlen: Stufe ${rec}` : 'Noch nicht geübt'}</span>
-                <a className="btn btn-primary" href={`#/${m.route}`}>
-                  {started ? 'Weiterüben' : 'Beginnen'}
-                </a>
-              </p>
-            </article>
-          );
-        })}
+      <div className="home-modules">
+        <div className="module-grid">
+          {MODULES.map((m) => {
+            const prog = data.progress[m.key];
+            const rec = recommendedLevel(prog, m.levels.length);
+            const started = m.levels.some((l) => (prog?.[l.level]?.attempts ?? 0) > 0);
+            return (
+              <article className="module-card" key={m.key}>
+                <header className="module-head">
+                  <span className={`app-tile tint-${m.tint}`} aria-hidden="true">
+                    <m.icon />
+                  </span>
+                  <h2>
+                    <a href={`#/${m.route}`}>{m.title}</a>
+                  </h2>
+                </header>
+                <p className="module-text">{m.text}</p>
+                <div className="module-meta">
+                  {!started ? (
+                    <dl className="facts">
+                      <div>
+                        <dt>Stufen</dt>
+                        <dd>{m.levels.length}</dd>
+                      </div>
+                      <div>
+                        <dt>Beginnt mit</dt>
+                        <dd>{m.levels[0]?.title}</dd>
+                      </div>
+                    </dl>
+                  ) : (
+                    <ol className="progress-list" aria-label={`Fortschritt ${m.title}`}>
+                      {m.levels.map((l) => {
+                        const p = prog?.[l.level];
+                        const avg = averageQuality(p);
+                        return (
+                          <li key={l.level} title={`${l.title}: ${p?.attempts ?? 0} Versuche`}>
+                            <span className="pl-level">{l.level}</span>
+                            <span className="pl-bar" aria-hidden="true">
+                              <span style={{ width: `${Math.round((avg ?? 0) * 100)}%` }} />
+                            </span>
+                            <span className="pl-text">
+                              {avg === null ? '–' : `${Math.round(avg * 100)} %`}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  )}
+                </div>
+                <footer className="module-foot">
+                  <span>{started ? `Empfohlen: Stufe ${rec}` : 'Noch nicht geübt'}</span>
+                  <a className="btn btn-primary" href={`#/${m.route}`}>
+                    {started ? 'Weiterüben' : 'Beginnen'}
+                  </a>
+                </footer>
+              </article>
+            );
+          })}
+        </div>
       </div>
       <section className="pieces-strip">
-        <div>
+        <span className="app-tile tint-pink" aria-hidden="true">
+          <ScoreIcon />
+        </span>
+        <div className="pieces-text">
           <h2>
             <a href="#/musicxml">Stücke (MusicXML)</a>
           </h2>

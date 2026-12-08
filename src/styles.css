@@ -406,6 +406,7 @@ main {
   font: inherit;
   font-size: 0.95rem;
   font-weight: 500;
+  white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
   touch-action: manipulation;
@@ -470,46 +471,120 @@ main {
 .hero .notice {
   margin-top: 1.25rem;
 }
+.home-modules {
+  container-type: inline-size;
+}
+/* One column until three fit side by side: never a 2 + 1 orphan. */
 .module-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
+@container (min-width: 780px) {
+  .module-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* Cards share row lines via subgrid: title, text, facts and button align across cards. */
 .module-card {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: 0;
   background: var(--surface);
-  border-radius: 18px;
-  padding: 1.25rem 1.25rem 1.1rem;
-  display: flex;
-  flex-direction: column;
+  border-radius: 20px;
+  padding: 1.2rem 1.25rem 1.05rem;
   box-shadow: var(--shadow-card);
 }
-.module-card h2 a {
+.module-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.8rem;
+}
+.module-head h2 {
+  margin: 0;
+}
+.module-card h2 a,
+.pieces-strip h2 a {
   color: var(--ink);
 }
-.module-card h2 a:hover {
+.module-card h2 a:hover,
+.pieces-strip h2 a:hover {
   text-decoration: none;
 }
-.module-card > p {
+.module-text {
   color: var(--muted);
-  margin-top: 0;
+  margin: 0 0 1rem;
+}
+.module-meta {
+  margin-bottom: 1rem;
+}
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem;
+  margin: 0;
+}
+.facts div {
+  background: var(--surface-2);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.7rem;
+  min-width: 0;
+}
+.facts dt {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.93rem;
+  line-height: 1.3;
+}
+.facts div:first-child dd {
+  font-family: var(--font-rounded);
+  font-variant-numeric: tabular-nums;
 }
 .module-foot {
-  margin: auto 0 0;
+  align-self: end;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
+  padding-top: 0.9rem;
+  border-top: 0.5px solid var(--line);
   color: var(--muted);
   font-size: 0.88rem;
 }
-.module-empty {
-  color: var(--muted);
-  font-size: 0.88rem;
-  margin: 0 0 1.25rem;
+/* App-icon tiles in system colours */
+.app-tile {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  color: #fff;
+  box-shadow:
+    inset 0 0.5px 0 rgb(255 255 255 / 0.3),
+    0 1px 3px rgb(0 0 0 / 0.12);
 }
-.module-empty strong {
-  color: var(--ink);
-  font-weight: 600;
+.app-tile .nav-icon {
+  width: 22px;
+  height: 22px;
+}
+.tint-orange {
+  background: linear-gradient(180deg, #ffb340, #ff8a00);
+}
+.tint-blue {
+  background: linear-gradient(180deg, #4aa3ff, #0a6cff);
+}
+.tint-indigo {
+  background: linear-gradient(180deg, #8f8cff, #5856d6);
+}
+.tint-pink {
+  background: linear-gradient(180deg, #ff6b88, #ff2d55);
 }
 .progress-list {
   list-style: none;
@@ -546,21 +621,30 @@ main {
   margin-top: 1rem;
   padding: 1.1rem 1.25rem;
   background: var(--surface);
-  border-radius: 18px;
+  border-radius: 20px;
   box-shadow: var(--shadow-card);
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 2rem;
+  gap: 0.75rem 1rem;
 }
-.pieces-strip h2 a {
-  color: var(--ink);
+.pieces-text {
+  flex: 1 1 auto;
+  min-width: 0;
 }
-.pieces-strip p {
+.pieces-text h2 {
+  font-size: 1.15rem;
+  margin-bottom: 0.15rem;
+}
+.pieces-text p {
   margin: 0;
   color: var(--muted);
   max-width: 60ch;
+}
+@media (max-width: 600px) {
+  .pieces-strip {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 /* ---------- Level picker: capsule chips ---------- */
