@@ -120,7 +120,7 @@ Tipp: Für Phase 1, 3 und 7 zuerst den Plan-Modus nutzen (Shift+Tab), Plan prüf
 - [x] Einstellungen-Seite (Kalibrierung, Notennamen, Ton, Oktavformat, Export/Reset der Daten)
 - [x] Barrierefreiheit: Tastatur überall, Fokuszustände, Feedback nicht nur über Farbe
 - [ ] Responsiv ab 360 px, Touch getestet
-- [ ] Deployment als statische Seite (z. B. GitHub Pages, Netlify oder Vercel)
+- [x] Deployment als statische Seite: GitHub Pages, https://julianhasler.github.io/notenlese-trainer/ (Workflow .github/workflows/deploy.yml)
 
 ---
 
