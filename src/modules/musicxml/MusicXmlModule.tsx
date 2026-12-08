@@ -201,7 +201,7 @@ export default function MusicXmlModule() {
 
   return (
     <div className="page">
-      <PageHeader title="Stücke" tint="pink" icon={ScoreIcon} />
+      <PageHeader title="Stücke" tint="pieces" icon={ScoreIcon} />
       <p className="lead">
         Lade eine MusicXML-Datei (aus MuseScore, Sibelius, Finale …), hör sie an oder klopfe den
         Rhythmus einer Stimme mit.

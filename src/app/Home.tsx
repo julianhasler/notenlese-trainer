@@ -22,7 +22,7 @@ const MODULES: {
     text: 'Lies den Rhythmus und klopfe ihn mit. Die App misst, wie genau du triffst.',
     levels: RHYTHM_LEVELS,
     icon: MetronomeIcon,
-    tint: 'orange',
+    tint: 'rhythm',
   },
   {
     key: 'pitch',
@@ -31,7 +31,7 @@ const MODULES: {
     text: 'Erkenne Noten im Violin- und Bassschlüssel – Schwächen kommen öfter dran.',
     levels: PITCH_LEVELS,
     icon: NoteIcon,
-    tint: 'blue',
+    tint: 'pitch',
   },
   {
     key: 'intervals',
@@ -40,7 +40,7 @@ const MODULES: {
     text: 'Bestimme den Abstand zweier Noten, gelesen und gehört.',
     levels: INTERVAL_LEVELS,
     icon: IntervalIcon,
-    tint: 'indigo',
+    tint: 'intervals',
   },
 ];
 
@@ -70,7 +70,7 @@ export function Home() {
             const rec = recommendedLevel(prog, m.levels.length);
             const started = m.levels.some((l) => (prog?.[l.level]?.attempts ?? 0) > 0);
             return (
-              <article className="module-card" key={m.key}>
+              <article className="module-card" key={m.key} data-mod={m.key}>
                 <header className="module-head">
                   <span className={`app-tile tint-${m.tint}`} aria-hidden="true">
                     <m.icon />
@@ -123,8 +123,8 @@ export function Home() {
           })}
         </div>
       </div>
-      <section className="pieces-strip">
-        <span className="app-tile tint-pink" aria-hidden="true">
+      <section className="pieces-strip" data-mod="pieces">
+        <span className="app-tile tint-pieces" aria-hidden="true">
           <ScoreIcon />
         </span>
         <div className="pieces-text">

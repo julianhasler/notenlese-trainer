@@ -131,7 +131,7 @@ export function IntervalModule() {
       <PageHeader
         title="Intervalle"
         subtitle="Den Abstand zweier Noten bestimmen, gelesen und gehört."
-        tint="indigo"
+        tint="intervals"
         icon={IntervalIcon}
       />
       <LevelPicker

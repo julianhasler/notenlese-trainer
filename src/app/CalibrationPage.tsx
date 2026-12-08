@@ -88,7 +88,7 @@ export function CalibrationPage({ returnTo }: { returnTo: string | null }) {
       <PageHeader
         title="Latenz kalibrieren"
         subtitle="Damit deine Taps genau gemessen werden."
-        tint="orange"
+        tint="rhythm"
         icon={MetronomeIcon}
       />
       <p className="lead">

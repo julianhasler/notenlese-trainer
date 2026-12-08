@@ -20,17 +20,17 @@ const NAV: {
   icon: () => React.JSX.Element;
   tint: string;
 }[] = [
-  { route: 'home', label: 'Übersicht', short: 'Übersicht', icon: HomeIcon, tint: 'blue' },
-  { route: 'rhythmus', label: 'Rhythmus', short: 'Rhythmus', icon: MetronomeIcon, tint: 'orange' },
-  { route: 'tonhoehe', label: 'Tonhöhe', short: 'Tonhöhe', icon: NoteIcon, tint: 'blue' },
+  { route: 'home', label: 'Übersicht', short: 'Übersicht', icon: HomeIcon, tint: 'brand' },
+  { route: 'rhythmus', label: 'Rhythmus', short: 'Rhythmus', icon: MetronomeIcon, tint: 'rhythm' },
+  { route: 'tonhoehe', label: 'Tonhöhe', short: 'Tonhöhe', icon: NoteIcon, tint: 'pitch' },
   {
     route: 'intervalle',
     label: 'Intervalle',
     short: 'Intervalle',
     icon: IntervalIcon,
-    tint: 'indigo',
+    tint: 'intervals',
   },
-  { route: 'musicxml', label: 'Stücke', short: 'Stücke', icon: ScoreIcon, tint: 'pink' },
+  { route: 'musicxml', label: 'Stücke', short: 'Stücke', icon: ScoreIcon, tint: 'pieces' },
 ];
 
 const MODULE_OF: Partial<Record<Route, string>> = {

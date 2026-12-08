@@ -117,7 +117,7 @@ export function PitchModule() {
       <PageHeader
         title="Tonhöhe"
         subtitle="Noten im Violin- und Bassschlüssel erkennen."
-        tint="blue"
+        tint="pitch"
         icon={NoteIcon}
       />
       <LevelPicker levels={PITCH_LEVELS} value={level} onChange={changeLevel} recommended={rec} />

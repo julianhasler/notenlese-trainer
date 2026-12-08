@@ -161,7 +161,7 @@ export function RhythmModule() {
       <PageHeader
         title="Rhythmus"
         subtitle="Noten lesen und im Takt mitklopfen."
-        tint="orange"
+        tint="rhythm"
         icon={MetronomeIcon}
       />
       <LevelPicker levels={RHYTHM_LEVELS} value={level} onChange={changeLevel} recommended={rec} />
