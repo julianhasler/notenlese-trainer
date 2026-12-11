@@ -17,7 +17,7 @@ const note = (names: string[], duration: number, extra: Partial<Extract<ScoreEve
 });
 
 /** Hand-written scores covering grand staff, figures, naturals, extreme key signatures and ties. */
-const SCORE_SAMPLES: { title: string; spec: ScoreSpec }[] = [
+const SCORE_SAMPLES: { title: string; spec: ScoreSpec; colors?: Map<string, string> }[] = [
   {
     title: 'Kadenz I–IV–V–I, Klaviersystem',
     spec: {
@@ -45,7 +45,13 @@ const SCORE_SAMPLES: { title: string; spec: ScoreSpec }[] = [
     },
   },
   {
-    title: 'Achtel in D-Dur mit F (Auflösungszeichen) und Haltebogen',
+    title: 'Achtel in D-Dur mit F (Auflösungszeichen) und Haltebogen, eingefärbt',
+    colors: new Map([
+      ['0:treble:4', 'var(--grade-exact)'],
+      ['0:treble:5', 'var(--grade-wrong)'],
+      ['0:treble:6', 'var(--grade-wrong)'],
+      ['0:treble:7', 'var(--grade-wrong)'],
+    ]),
     spec: {
       staves: 'treble',
       key: { tonic: { step: 'D', alter: 0 }, mode: 'major' },
@@ -77,10 +83,10 @@ function ScoreDemo() {
   return (
     <section className="demo-level" data-level="scores">
       <h2>Partituren für Quizfragen</h2>
-      {SCORE_SAMPLES.map(({ title, spec }) => (
+      {SCORE_SAMPLES.map(({ title, spec, colors }) => (
         <div key={title} className="demo-item">
           <p className="muted small">{title}</p>
-          <ScoreView spec={spec} ariaLabel={title} onNoteClick={setSelected} selected={selected} />
+          <ScoreView spec={spec} colors={colors} ariaLabel={title} onNoteClick={setSelected} selected={selected} />
         </div>
       ))}
       {questions.map(({ level, q }) => (

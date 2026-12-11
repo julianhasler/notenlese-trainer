@@ -1,6 +1,7 @@
 import {
   Accidental,
   Annotation,
+  Barline,
   Beam,
   Dot,
   Formatter,
@@ -21,7 +22,7 @@ export type ScoreHit = NoteRef & { x: number; y: number; width: number; height: 
 
 export type ScoreRenderOptions = {
   width: number;
-  /** Colour per note, keyed `${measure}:${staff}:${index}`. */
+  /** Colour per note, keyed `${measure}:${staff}:${index}`; plain colours or `var(--token)`. */
   colors?: Map<string, string>;
   ariaLabel: string;
 };
@@ -79,6 +80,10 @@ export function renderScore(
 ): { hits: ScoreHit[] } {
   container.innerHTML = '';
   const pal = palette(container);
+  const cs = getComputedStyle(container);
+  // SVG attributes cannot hold var(--x), so resolve custom properties here
+  const resolveColor = (c?: string) =>
+    c?.replace(/^var\((--[\w-]+)\)$/, (all, name: string) => cs.getPropertyValue(name).trim() || all);
   const staves: Staff[] = spec.staves === 'grand' ? ['treble', 'bass'] : [spec.staves];
   const time = spec.time;
 
@@ -146,7 +151,7 @@ export function renderScore(
         if (spec.key) stave.addKeySignature(vexKeySig(spec.key));
         if (time && mi === 0) stave.addTimeSignature(`${time.beats}/${time.beatUnit}`);
       }
-      if (last && spec.measures.length > 1) stave.setEndBarType(3); // BarlineType.END
+      if (last && spec.measures.length > 1) stave.setEndBarType(Barline.type.END);
       stave.setContext(ctx).draw();
       return stave;
     });
@@ -169,8 +174,14 @@ export function renderScore(
       const signs = accidentalsFor(events, spec.key);
       const notes = events.map((e, ei) => {
         const n = makeNote(e, staff, signs[ei]!);
-        const c = opts.colors?.get(`${mi}:${staff}:${ei}`);
-        if (c) n.setStyle({ fillStyle: c, strokeStyle: c });
+        const c = resolveColor(opts.colors?.get(`${mi}:${staff}:${ei}`));
+        if (c) {
+          const style = { fillStyle: c, strokeStyle: c };
+          n.setStyle(style).setStemStyle(style);
+          n.setLedgerLineStyle({ ...style, lineWidth: 1.4 });
+          // accidentals, dots and figures are modifiers, not style children
+          n.getModifiers().forEach((mod) => mod.setStyle(style));
+        }
         return n;
       });
       const total = events.reduce((a, e) => a + e.duration, 0);
@@ -183,15 +194,23 @@ export function renderScore(
       drawn.push({ staff, stave: row[si]!, events, notes, voice });
     });
 
+    // both staves of a system start their notes at the same x
+    const start = Math.max(...row.map((st) => st.getNoteStartX()));
+    row.forEach((st) => st.setNoteStartX(start));
     if (voices.length) {
       const formatter = new Formatter();
       voices.forEach((v) => formatter.joinVoices([v]));
-      const start = row[0]!.getNoteStartX();
       formatter.format(voices, Math.max(30, x + w - start - 18));
     }
     for (const { staff, stave, events, notes, voice } of drawn) {
       const groups = time?.beatUnit === 8 ? [new Fraction(3, 8)] : [new Fraction(1, 4)];
       const beams = Beam.generateBeams(notes, { groups });
+      // a beam takes the colour only when all its notes share it
+      for (const b of beams) {
+        const styles = new Set(b.getNotes().map((n) => n.getStyle()?.fillStyle));
+        const [only] = styles;
+        if (styles.size === 1 && only) b.setStyle({ fillStyle: only, strokeStyle: only });
+      }
       voice.draw(ctx, stave);
       beams.forEach((b) => b.setContext(ctx).draw());
       events.forEach((e, ei) => {

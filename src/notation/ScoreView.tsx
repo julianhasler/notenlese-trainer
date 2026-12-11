@@ -33,6 +33,7 @@ export function ScoreView({ spec, colors, ariaLabel, maxWidth, onNoteClick, sele
       setHits(r.hits);
       setError(null);
     } catch (e) {
+      setHits([]);
       setError(e instanceof Error ? e.message : String(e));
     }
   }, [specKey, colorKey, ariaLabel, width, maxWidth, themeKey, ready]);
