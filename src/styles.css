@@ -816,6 +816,27 @@ main {
   will-change: transform;
 }
 
+.score-inner {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+}
+.score-hit {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  cursor: pointer;
+}
+.score-hit:hover,
+.score-hit:focus-visible,
+.score-hit.selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 /* ---------- Tap pad ---------- */
 .tap-pad {
   width: 100%;

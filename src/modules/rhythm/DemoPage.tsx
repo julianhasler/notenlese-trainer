@@ -4,6 +4,101 @@ import { RHYTHM_LEVELS } from '../../core/rhythm/cells';
 import { generateExercise } from '../../core/rhythm/generator';
 import { parsePitch } from '../../core/model/pitch';
 import { ExerciseView, NotesView } from '../../notation/NotationView';
+import { ScoreView } from '../../notation/ScoreView';
+import { DUR } from '../../core/model/types';
+import { KEY_LEVELS } from '../../core/theory/keyQuestions';
+import type { NoteRef, ScoreEvent, ScoreSpec } from '../../core/theory/quiz';
+
+const note = (names: string[], duration: number, extra: Partial<Extract<ScoreEvent, { kind: 'note' }>> = {}): ScoreEvent => ({
+  kind: 'note',
+  pitches: names.map(parsePitch),
+  duration,
+  ...extra,
+});
+
+/** Hand-written scores covering grand staff, figures, naturals, extreme key signatures and ties. */
+const SCORE_SAMPLES: { title: string; spec: ScoreSpec }[] = [
+  {
+    title: 'Kadenz I–IV–V–I, Klaviersystem',
+    spec: {
+      staves: 'grand',
+      key: { tonic: { step: 'C', alter: 0 }, mode: 'major' },
+      time: { beats: 4, beatUnit: 4 },
+      measures: [
+        {
+          treble: [note(['E4', 'G4', 'C5'], DUR.half), note(['F4', 'A4', 'C5'], DUR.half)],
+          bass: [note(['C3'], DUR.half), note(['F3'], DUR.half)],
+        },
+        {
+          treble: [note(['D4', 'G4', 'B4'], DUR.half), note(['E4', 'G4', 'C5'], DUR.half)],
+          bass: [note(['G2'], DUR.half), note(['C3'], DUR.half)],
+        },
+      ],
+    },
+  },
+  {
+    title: 'Bassnote mit Bezifferung 6/4',
+    spec: {
+      staves: 'bass',
+      key: { tonic: { step: 'G', alter: 0 }, mode: 'major' },
+      measures: [{ bass: [note(['D3'], DUR.whole, { annotation: '6/4' })] }],
+    },
+  },
+  {
+    title: 'Achtel in D-Dur mit F (Auflösungszeichen) und Haltebogen',
+    spec: {
+      staves: 'treble',
+      key: { tonic: { step: 'D', alter: 0 }, mode: 'major' },
+      time: { beats: 4, beatUnit: 4 },
+      measures: [
+        {
+          treble: ['D4', 'E4', 'F#4', 'G4', 'A4', 'F4', 'E4', 'F#4'].map((p) => note([p], DUR.eighth)),
+        },
+        { treble: [note(['D5'], DUR.half), note(['D5'], DUR.half, { tiedFromPrevious: true })] },
+      ],
+    },
+  },
+  {
+    title: 'Ces-Dur (nur Vorzeichen)',
+    spec: { staves: 'grand', key: { tonic: { step: 'C', alter: -1 }, mode: 'major' }, measures: [{}] },
+  },
+  {
+    title: 'Cis-Dur (nur Vorzeichen)',
+    spec: { staves: 'treble', key: { tonic: { step: 'C', alter: 1 }, mode: 'major' }, measures: [{}] },
+  },
+];
+
+function ScoreDemo() {
+  const [selected, setSelected] = useState<NoteRef | null>(null);
+  const questions = useMemo(() => {
+    const rng = createRng(1);
+    return KEY_LEVELS.map((l) => ({ level: l, q: l.generate(rng, {}) }));
+  }, []);
+  return (
+    <section className="demo-level" data-level="scores">
+      <h2>Partituren für Quizfragen</h2>
+      {SCORE_SAMPLES.map(({ title, spec }) => (
+        <div key={title} className="demo-item">
+          <p className="muted small">{title}</p>
+          <ScoreView spec={spec} ariaLabel={title} onNoteClick={setSelected} selected={selected} />
+        </div>
+      ))}
+      {questions.map(({ level, q }) => (
+        <div key={level.level} className="demo-item">
+          <p className="muted small">
+            Tonarten {level.level}: {q.prompt}
+          </p>
+          {q.score ? (
+            <ScoreView spec={q.score} ariaLabel={q.prompt} maxWidth={480} />
+          ) : (
+            <p className="muted small">(nur Audio)</p>
+          )}
+        </div>
+      ))}
+    </section>
+  );
+}
+
 
 /** Visual check page: 5 generated exercises per level, plus single notes and intervals. */
 export function DemoPage() {
@@ -38,6 +133,7 @@ export function DemoPage() {
           ))}
         </section>
       ))}
+      {import.meta.env.DEV && <ScoreDemo />}
       <section className="demo-level" data-level="notes">
         <h2>Einzelnoten und Intervalle</h2>
         <div className="demo-notes">

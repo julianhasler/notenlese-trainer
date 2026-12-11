@@ -41,7 +41,7 @@ type Palette = {
   wrong: string;
 };
 
-function palette(el: HTMLElement): Palette {
+export function palette(el: HTMLElement): Palette {
   const cs = getComputedStyle(el);
   const v = (name: string, fallback: string) => cs.getPropertyValue(name).trim() || fallback;
   return {
@@ -54,7 +54,7 @@ function palette(el: HTMLElement): Palette {
   };
 }
 
-const DURATIONS: Record<number, { d: string; dots: number }> = {
+export const DURATIONS: Record<number, { d: string; dots: number }> = {
   1920: { d: 'w', dots: 0 },
   1440: { d: 'h', dots: 1 },
   960: { d: 'h', dots: 0 },
