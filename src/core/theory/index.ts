@@ -4,3 +4,4 @@ export * from './harmony';
 export * from './quiz';
 export * from './keyQuestions';
 export * from './readingQuestions';
+export * from './scoreQuestions';

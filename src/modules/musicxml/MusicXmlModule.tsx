@@ -1,4 +1,4 @@
-import { PlayIcon, ScoreIcon } from '../../app/icons';
+import { CheckIcon, CrossIcon, PlayIcon, ScoreIcon } from '../../app/icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { OpenSheetMusicDisplay } from 'opensheetmusicdisplay';
 import { correctedTapTime, ensureAudio, tapSound, waitForPiano } from '../../audio';
@@ -6,13 +6,24 @@ import { scoreOnsets, wholeNotesToTicks } from '../../core/rhythm/musicxml';
 import { scoreTaps, tendencyText, type RhythmScore } from '../../core/rhythm/scoring';
 import { useSpaceTap } from '../../input/tapInput';
 import { useStore } from '../../app/store';
-import { PageHeader, Segmented, Stat, Toggle } from '../../app/ui';
+import { PageHeader, RoundDots, RoundSummary, Segmented, Stat, Toggle } from '../../app/ui';
+import { createRng } from '../../core/model/rng';
+import {
+  addAnswer,
+  emptyRound,
+  roundStats,
+  roundVerdict,
+  type Round,
+} from '../../core/progress/round';
+import { buildPieceQuestions, type PieceQuestion } from '../../core/theory';
 import { startPlayback, type Playback } from '../shared/playback';
 import {
   createOsmd,
   extract,
+  extractSlices,
   fileTempo,
   loadFile,
+  moveCursorTo,
   voiceOptions,
   type ExtractedScore,
   type VoiceOption,
@@ -36,7 +47,7 @@ const EXAMPLES = [
   },
 ];
 
-type Mode = 'listen' | 'tap';
+type Mode = 'listen' | 'tap' | 'quiz';
 type Phase = 'idle' | 'countin' | 'running';
 
 export default function MusicXmlModule() {
@@ -57,6 +68,10 @@ export default function MusicXmlModule() {
   const [result, setResult] = useState<{ score: RhythmScore; missedMeasures: number[] } | null>(
     null,
   );
+  const [questions, setQuestions] = useState<PieceQuestion[]>([]);
+  const [qIndex, setQIndex] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [round, setRound] = useState<Round>(emptyRound);
   const pb = useRef<Playback | null>(null);
   const taps = useRef<number[]>([]);
   const loopRef = useRef(loop);
@@ -89,6 +104,7 @@ export default function MusicXmlModule() {
       if (t)
         setSettings({ bpm: { ...data.settings.bpm, musicxml: Math.min(200, Math.max(30, t)) } });
       selectVoice(vs[0]!, o);
+      if (mode === 'quiz') newRound(o);
     } catch (e) {
       setScore(null);
       setVoices([]);
@@ -126,6 +142,34 @@ export default function MusicXmlModule() {
       .filter((s) => s.measure >= from && s.measure <= to);
     return { from, to, onsets, totalTicks, firstStep: Math.max(0, firstStep), steps };
   }, [score, range]);
+
+  function showQuestion(q: PieceQuestion | undefined, o = osmd()) {
+    if (q?.cursorStep === undefined) o.cursor.hide();
+    else moveCursorTo(o, q.cursorStep);
+  }
+
+  function newRound(o = osmd()) {
+    const qs = buildPieceQuestions(extractSlices(o), createRng());
+    setQuestions(qs);
+    setQIndex(0);
+    setPicked(null);
+    setRound(emptyRound());
+    showQuestion(qs[0], o);
+  }
+
+  function pick(id: string) {
+    const q = questions[qIndex];
+    if (!q || picked || q.answer.kind !== 'choice') return;
+    setPicked(id);
+    setRound((r) => addAnswer(r, id === q.answer.correct));
+  }
+
+  function advance() {
+    const next = qIndex + 1;
+    setQIndex(next);
+    setPicked(null);
+    showQuestion(questions[next]);
+  }
 
   function stop() {
     pb.current?.stop();
@@ -183,6 +227,10 @@ export default function MusicXmlModule() {
     ];
     setResult({ score: s, missedMeasures: missed });
   }
+
+  const current = questions[qIndex];
+  const question =
+    current?.answer.kind === 'choice' ? { ...current, answer: current.answer } : null;
 
   const tapping = mode === 'tap' && phase !== 'idle';
   const onTap = (ts: number) => {
@@ -285,113 +333,182 @@ export default function MusicXmlModule() {
 
       {score && plan && (
         <div className="mx-controls">
-          <label className="field">
-            <span>Stimme</span>
-            <select
-              value={voiceId}
-              disabled={phase !== 'idle'}
-              onChange={(e) => {
-                const v = voices.find((x) => x.id === e.target.value);
-                if (v) selectVoice(v);
-              }}
-            >
-              {voices.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="field">
-            <span>Takte</span>
-            <div className="row tight">
-              <input
-                type="number"
-                min={1}
-                max={range[1]}
-                value={range[0]}
-                aria-label="Von Takt"
-                disabled={phase !== 'idle'}
-                onChange={(e) =>
-                  setRange([Math.min(Math.max(1, Number(e.target.value) || 1), range[1]), range[1]])
-                }
-              />
-              <span>bis</span>
-              <input
-                type="number"
-                min={range[0]}
-                max={score.measureCount}
-                value={range[1]}
-                aria-label="Bis Takt"
-                disabled={phase !== 'idle'}
-                onChange={(e) =>
-                  setRange([
-                    range[0],
-                    Math.max(
-                      range[0],
-                      Math.min(score.measureCount, Number(e.target.value) || range[0]),
-                    ),
-                  ])
-                }
-              />
-            </div>
-          </div>
-          <label className="field">
-            <span>
-              Tempo <strong>{bpm} BPM</strong>
-            </span>
-            <input
-              type="range"
-              min={30}
-              max={200}
-              step={2}
-              value={bpm}
-              disabled={phase !== 'idle'}
-              onChange={(e) =>
-                setSettings({ bpm: { ...data.settings.bpm, musicxml: Number(e.target.value) } })
-              }
-            />
-          </label>
+          {mode !== 'quiz' && (
+            <>
+              <label className="field">
+                <span>Stimme</span>
+                <select
+                  value={voiceId}
+                  disabled={phase !== 'idle'}
+                  onChange={(e) => {
+                    const v = voices.find((x) => x.id === e.target.value);
+                    if (v) selectVoice(v);
+                  }}
+                >
+                  {voices.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="field">
+                <span>Takte</span>
+                <div className="row tight">
+                  <input
+                    type="number"
+                    min={1}
+                    max={range[1]}
+                    value={range[0]}
+                    aria-label="Von Takt"
+                    disabled={phase !== 'idle'}
+                    onChange={(e) =>
+                      setRange([
+                        Math.min(Math.max(1, Number(e.target.value) || 1), range[1]),
+                        range[1],
+                      ])
+                    }
+                  />
+                  <span>bis</span>
+                  <input
+                    type="number"
+                    min={range[0]}
+                    max={score.measureCount}
+                    value={range[1]}
+                    aria-label="Bis Takt"
+                    disabled={phase !== 'idle'}
+                    onChange={(e) =>
+                      setRange([
+                        range[0],
+                        Math.max(
+                          range[0],
+                          Math.min(score.measureCount, Number(e.target.value) || range[0]),
+                        ),
+                      ])
+                    }
+                  />
+                </div>
+              </div>
+              <label className="field">
+                <span>
+                  Tempo <strong>{bpm} BPM</strong>
+                </span>
+                <input
+                  type="range"
+                  min={30}
+                  max={200}
+                  step={2}
+                  value={bpm}
+                  disabled={phase !== 'idle'}
+                  onChange={(e) =>
+                    setSettings({ bpm: { ...data.settings.bpm, musicxml: Number(e.target.value) } })
+                  }
+                />
+              </label>
+            </>
+          )}
           <Segmented
             label="Modus"
             value={mode}
             options={[
               { value: 'listen', label: 'Anhören' },
               { value: 'tap', label: 'Mitklopfen' },
+              { value: 'quiz', label: 'Fragen' },
             ]}
             onChange={(m) => {
               stop();
               setMode(m);
+              if (m === 'quiz') newRound();
             }}
           />
           {mode === 'listen' && <Toggle label="Schleife" checked={loop} onChange={setLoop} />}
-          <div className="row">
-            {phase === 'idle' ? (
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => void start()}
-                disabled={plan.onsets.length === 0}
-              >
-                {mode === 'listen' ? (
-                  <>
-                    <PlayIcon /> Abspielen
-                  </>
-                ) : (
-                  'Start'
-                )}
-              </button>
-            ) : (
-              <button type="button" className="btn" onClick={stop}>
-                Stopp
-              </button>
-            )}
-            <span className="countdown" aria-live="assertive">
-              {countdown ?? ''}
-            </span>
-          </div>
+          {mode !== 'quiz' && (
+            <div className="row">
+              {phase === 'idle' ? (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => void start()}
+                  disabled={plan.onsets.length === 0}
+                >
+                  {mode === 'listen' ? (
+                    <>
+                      <PlayIcon /> Abspielen
+                    </>
+                  ) : (
+                    'Start'
+                  )}
+                </button>
+              ) : (
+                <button type="button" className="btn" onClick={stop}>
+                  Stopp
+                </button>
+              )}
+              <span className="countdown" aria-live="assertive">
+                {countdown ?? ''}
+              </span>
+            </div>
+          )}
         </div>
       )}
+
+      {mode === 'quiz' &&
+        score &&
+        (questions.length === 0 ? (
+          <p className="muted">Zu diesem Stück kann ich keine Fragen stellen.</p>
+        ) : qIndex >= questions.length ? (
+          <RoundSummary
+            right={roundStats(round, questions.length).right}
+            length={questions.length}
+            verdict={roundVerdict(round, questions.length)}
+            onAgain={() => newRound()}
+          />
+        ) : (
+          question && (
+            <section aria-label="Fragen zum Stück">
+              <RoundDots results={round.results} length={questions.length} />
+              <h2>{question.prompt}</h2>
+              <div className="feedback-line" aria-live="assertive">
+                {picked &&
+                  (picked === question.answer.correct ? (
+                    <span className="ok-text">
+                      <CheckIcon /> {question.solution}
+                    </span>
+                  ) : (
+                    <span className="bad-text">
+                      <CrossIcon /> {question.solution}
+                    </span>
+                  ))}
+              </div>
+              <div className="answer-grid quality" role="group" aria-label="Antworten">
+                {question.answer.options.map((o) => {
+                  const isRight = picked && o.id === question.answer.correct;
+                  const isWrong = picked && picked !== question.answer.correct && o.id === picked;
+                  return (
+                    <button
+                      key={o.id}
+                      type="button"
+                      className={`answer${isRight ? ' is-correct' : ''}${isWrong ? ' is-wrong' : ''}`}
+                      onClick={() => pick(o.id)}
+                    >
+                      {o.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="row">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={!picked}
+                  onClick={advance}
+                >
+                  Weiter
+                </button>
+              </div>
+            </section>
+          )
+        ))}
 
       {mode === 'tap' && score && (
         <button
