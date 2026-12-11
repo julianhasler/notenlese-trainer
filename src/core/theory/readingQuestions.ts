@@ -44,7 +44,7 @@ function rhythmBar(rng: Rng, level: number): { rest: boolean; duration: number }
 export function melodyBar(rng: Rng, { key, rhythmLevel, low, high }: Opts): ScoreEvent[] {
   const lo = dia(low);
   const hi = dia(high);
-  for (;;) {
+  for (let attempt = 0; attempt < 2000; attempt++) {
     const rhythm = rhythmBar(rng, rhythmLevel);
     const count = rhythm.filter((r) => !r.rest).length;
     if (count < 3 || count > 8) continue;
@@ -57,6 +57,7 @@ export function melodyBar(rng: Rng, { key, rhythmLevel, low, high }: Opts): Scor
       return noteEvent(fromDia(cur, key), r.duration);
     });
   }
+  throw new Error('melodyBar: no bar with 3 to 8 notes found');
 }
 
 const LETTERS = (key: Key): QuizOption[] =>
@@ -235,7 +236,7 @@ const level4: QuizLevel = {
     const hi = dia(TREBLE.high);
     const flat = spots.map(({ m, i }) => ({ m, i, p: (measures[m]![i] as { pitches: Pitch[] }).pitches[0]! }));
     const type = pickWeighted(rng, ['step', 'third'] as const, (t) => `read:4:${t}`, weights);
-    for (;;) {
+    for (let attempt = 0; attempt < 2000; attempt++) {
       const at = rng.int(flat.length);
       const { m, i, p } = flat[at]!;
       const size = type === 'step' ? 1 : 2;
@@ -257,6 +258,7 @@ const level4: QuizLevel = {
         solution: `Notiert ${German(p)}, gespielt ${German(newP)}.`,
       };
     }
+    throw new Error('level 4: no changeable note found');
   },
 };
 
