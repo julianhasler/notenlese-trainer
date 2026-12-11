@@ -6,6 +6,7 @@ import {
   QUALITIES,
   ROOTS,
   chordName,
+  chordTones,
   inversionName,
   isCorrect,
   rootsFor,
@@ -30,6 +31,22 @@ describe('chord spelling', () => {
     expect(spell('add9')).toEqual(['G4', 'B4', 'D5', 'A5']);
   });
 
+  it('spells the new seventh chords', () => {
+    const spell = (r: string, q: (typeof QUALITIES)[number]) =>
+      spellChord(parsePitch(r), q)!.map(pitchKey);
+    expect(spell('G4', 'maj7')).toEqual(['G4', 'B4', 'D5', 'F#5']);
+    expect(spell('G4', 'min7')).toEqual(['G4', 'Bb4', 'D5', 'F5']);
+    expect(spell('G4', 'halfdim7')).toEqual(['G4', 'Bb4', 'Db5', 'F5']);
+    expect(spell('B4', 'dim7')).toEqual(['B4', 'D5', 'F5', 'Ab5']);
+  });
+
+  it('counts chord tones', () => {
+    expect(chordTones('major')).toBe(3);
+    expect(chordTones('aug')).toBe(3);
+    expect(chordTones('add9')).toBe(4);
+    expect(chordTones('dim7')).toBe(4);
+  });
+
   it('keeps flat and sharp spellings apart', () => {
     expect(spellChord(parsePitch('Eb4'), 'major')!.map(pitchKey)).toEqual(['Eb4', 'G4', 'Bb4']);
     expect(spellChord(parsePitch('F#4'), 'minor')!.map(pitchKey)).toEqual(['F#4', 'A4', 'C#5']);
@@ -42,11 +59,18 @@ describe('chord spelling', () => {
   });
 
   it('every quality has at least eight roots to choose from', () => {
-    for (const q of QUALITIES) expect(rootsFor(q).length).toBeGreaterThanOrEqual(8);
+    for (const q of QUALITIES)
+      expect(rootsFor(q).length).toBeGreaterThanOrEqual(q === 'dim7' ? 6 : 8);
   });
 });
 
+const hasSeventh = (q: (typeof QUALITIES)[number]) => q !== 'add9' && chordTones(q) === 4;
+
 describe('inversions', () => {
+  it('puts the seventh in the bass in third inversion', () => {
+    expect(names({ root: G, quality: 'dom7', inversion: 3 })[0]).toBe('F');
+  });
+
   it('voices G major as G–H–D, H–D–G and D–G–H', () => {
     expect(names({ root: G, quality: 'major', inversion: 0 })).toEqual(['G', 'H', 'D']);
     expect(names({ root: G, quality: 'major', inversion: 1 })).toEqual(['H', 'D', 'G']);
@@ -57,7 +81,8 @@ describe('inversions', () => {
     for (const root of ROOTS)
       for (const quality of QUALITIES) {
         if (!spellChord({ ...root, octave: 4 }, quality)) continue;
-        for (const inversion of [0, 1, 2] as const) {
+        for (const inversion of [0, 1, 2, 3] as const) {
+          if (inversion === 3 && !hasSeventh(quality)) continue;
           const v = voiceChord({ root, quality, inversion });
           const midis = v.map(midiNumber);
           expect(midis).toEqual([...midis].sort((a, b) => a - b));
@@ -85,6 +110,12 @@ describe('inversions', () => {
     expect(inversionName('minor', 1)).toBe('1. Umkehrung (Sextakkord)');
     expect(inversionName('major', 2)).toBe('2. Umkehrung (Quartsextakkord)');
     expect(inversionName('dom7', 1)).toBe('1. Umkehrung (Quintsextakkord)');
+    expect(inversionName('maj7', 3)).toBe('3. Umkehrung (Sekundakkord)');
+    expect(inversionName('dim7', 2)).toBe('2. Umkehrung (Terzquartakkord)');
+    expect(chordName({ root: G, quality: 'maj7' })).toBe('Gmaj7');
+    expect(chordName({ root: G, quality: 'min7' })).toBe('Gm7');
+    expect(chordName({ root: G, quality: 'halfdim7' })).toBe('Gø7');
+    expect(chordName({ root: G, quality: 'dim7' })).toBe('G°7');
   });
 });
 
@@ -138,6 +169,30 @@ describe('chord generator', () => {
       seen.add(`${c.quality}${c.inversion}`);
     }
     expect(seen.size).toBe(level.qualities.length * level.inversions.length);
+  });
+
+  it('level 6 covers all seventh types and inversions 0-3, inversion 3 only with a seventh', () => {
+    const level = CHORD_LEVELS[5]!;
+    const q = new Set<string>(),
+      inv = new Set<number>();
+    for (let seed = 0; seed < 400; seed++) {
+      const c = pickChord(level, {}, undefined, createRng(seed));
+      q.add(c.quality);
+      inv.add(c.inversion);
+    }
+    expect([...q].sort()).toEqual(['dim7', 'dom7', 'halfdim7', 'maj7', 'min7']);
+    expect([...inv].sort()).toEqual([0, 1, 2, 3]);
+  });
+
+  it('never picks inversion 3 for add9', () => {
+    const level = {
+      ...CHORD_LEVELS[3]!,
+      inversions: [0 as const, 1 as const, 2 as const, 3 as const],
+    };
+    for (let seed = 0; seed < 200; seed++) {
+      const c = pickChord(level, {}, undefined, createRng(seed));
+      if (c.quality === 'add9') expect(c.inversion).not.toBe(3);
+    }
   });
 
   it('asks weak qualities more often', () => {

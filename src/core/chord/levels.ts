@@ -1,5 +1,5 @@
 import { createRng, weightedIndex, type Rng } from '../model/rng';
-import { rootsFor, type Chord, type ChordQuality, type Inversion } from './chord';
+import { maxInversion, rootsFor, type Chord, type ChordQuality, type Inversion } from './chord';
 
 export type ChordLevel = {
   level: number;
@@ -55,6 +55,14 @@ export const CHORD_LEVELS: readonly ChordLevel[] = [
     inversions: [0, 1, 2],
     hidden: true,
   },
+  {
+    level: 6,
+    title: 'Weitere Septakkorde',
+    concept:
+      'Fünf Septakkorde, unterschieden nach ihren Intervallen: Dominantsept (Dur-Dreiklang + kleine Septime), Maj7 (Dur-Dreiklang + grosse Septime), Moll7 (Moll-Dreiklang + kleine Septime), halbvermindert (verminderter Dreiklang + kleine Septime) und vermindert7 (verminderter Dreiklang + verminderte Septime). Dritte Umkehrung: die Septime liegt im Bass (Sekundakkord).',
+    qualities: ['dom7', 'maj7', 'min7', 'halfdim7', 'dim7'],
+    inversions: [0, 1, 2, 3],
+  },
 ];
 
 export const chordSrsKey = (q: ChordQuality) => `chord:${q}`;
@@ -79,7 +87,7 @@ export function pickChord(
     const chord: Chord = {
       root: rng.pick(rootsFor(quality)),
       quality,
-      inversion: rng.pick(level.inversions),
+      inversion: rng.pick(level.inversions.filter((i) => i <= maxInversion(quality))),
     };
     const same =
       prev &&
