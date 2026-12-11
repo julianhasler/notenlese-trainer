@@ -174,6 +174,13 @@ export function SettingsPage() {
         )}
       </section>
 
+      <p className="list-footer">
+        Klavierklang: Salamander Grand Piano von Alexander Holm,{' '}
+        <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">
+          CC BY 3.0
+        </a>
+        .
+      </p>
       {import.meta.env.DEV && (
         <p className="list-footer">
           <a href="#/demo">Notations-Demo</a> (alle Rhythmus-Stufen zur Sichtkontrolle)

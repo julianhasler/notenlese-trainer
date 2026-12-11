@@ -88,9 +88,8 @@ export function rhythmHit(time: number): void {
   woodblock?.triggerAttackRelease(0.03, time);
 }
 
-// Salamander Grand Piano (Alexander Holm, CC BY 3.0), hosted by the Tone.js project.
-// shortcut: loaded from tonejs.github.io at runtime, bundle into public/ if the app must work offline.
-const PIANO_BASE = 'https://tonejs.github.io/audio/salamander/';
+// Salamander Grand Piano (Alexander Holm, CC BY 3.0), bundled in public/piano (see LICENSE.txt there).
+const PIANO_BASE = `${import.meta.env.BASE_URL}piano/`;
 
 /** Samples every minor third from A1 to C7; the sampler repitches the notes in between. */
 function createPiano(): Tone.Sampler {
@@ -113,7 +112,7 @@ function createPiano(): Tone.Sampler {
     onload: () => {
       pianoReady = true;
     },
-    // Offline or blocked: keep the synth fallback.
+    // Files missing or undecodable: keep the synth fallback.
     onerror: (e) => console.warn('piano samples unavailable, using synth', e),
   }).toDestination();
   sampler.volume.value = -4;
