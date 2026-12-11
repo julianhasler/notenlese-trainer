@@ -18,7 +18,7 @@ import {
 } from './render';
 
 /** Re-render trigger on container width and colour-scheme changes. */
-function useWidthAndTheme(ref: React.RefObject<HTMLElement | null>): {
+export function useWidthAndTheme(ref: React.RefObject<HTMLElement | null>): {
   width: number;
   themeKey: number;
   ready: boolean;
