@@ -5,6 +5,7 @@ export type Route =
   | 'rhythmus'
   | 'tonhoehe'
   | 'intervalle'
+  | 'akkorde'
   | 'musicxml'
   | 'einstellungen'
   | 'kalibrierung'
@@ -15,6 +16,7 @@ const ROUTES: Route[] = [
   'rhythmus',
   'tonhoehe',
   'intervalle',
+  'akkorde',
   'musicxml',
   'einstellungen',
   'kalibrierung',

@@ -2,9 +2,10 @@ import { averageQuality, recommendedLevel } from '../core/progress/progress';
 import { RHYTHM_LEVELS } from '../core/rhythm/cells';
 import { PITCH_LEVELS } from '../core/pitch/pools';
 import { INTERVAL_LEVELS } from '../core/interval/levels';
+import { CHORD_LEVELS } from '../core/chord/levels';
 import { useStore } from './store';
 import type { Route } from './router';
-import { IntervalIcon, MetronomeIcon, NoteIcon, ScoreIcon } from './icons';
+import { ChordIcon, IntervalIcon, MetronomeIcon, NoteIcon, ScoreIcon } from './icons';
 
 const MODULES: {
   key: string;
@@ -41,6 +42,15 @@ const MODULES: {
     levels: INTERVAL_LEVELS,
     icon: IntervalIcon,
     tint: 'intervals',
+  },
+  {
+    key: 'chords',
+    route: 'akkorde',
+    title: 'Akkorde',
+    text: 'Benenne Dur, Moll und mehr, auch in Umkehrungen, gelesen und gehört.',
+    levels: CHORD_LEVELS,
+    icon: ChordIcon,
+    tint: 'chords',
   },
 ];
 

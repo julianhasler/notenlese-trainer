@@ -102,6 +102,14 @@ export const IntervalIcon = () => (
   </NavSvg>
 );
 
+export const ChordIcon = () => (
+  <NavSvg>
+    <ellipse cx="12" cy="18" rx="2.6" ry="1.9" fill="currentColor" />
+    <ellipse cx="12" cy="12" rx="2.6" ry="1.9" fill="currentColor" />
+    <ellipse cx="12" cy="6" rx="2.6" ry="1.9" fill="currentColor" />
+  </NavSvg>
+);
+
 export const ScoreIcon = () => (
   <NavSvg>
     <rect x="5" y="3.5" width="14" height="17" rx="2" />

@@ -7,8 +7,17 @@ import { CalibrationPage } from './CalibrationPage';
 import { RhythmModule } from '../modules/rhythm/RhythmModule';
 import { PitchModule } from '../modules/pitch/PitchModule';
 import { IntervalModule } from '../modules/intervals/IntervalModule';
+import { ChordModule } from '../modules/chords/ChordModule';
 import { DemoPage } from '../modules/rhythm/DemoPage';
-import { GearIcon, HomeIcon, IntervalIcon, MetronomeIcon, NoteIcon, ScoreIcon } from './icons';
+import {
+  ChordIcon,
+  GearIcon,
+  HomeIcon,
+  IntervalIcon,
+  MetronomeIcon,
+  NoteIcon,
+  ScoreIcon,
+} from './icons';
 
 // OSMD is large: load the MusicXML module only when needed.
 const MusicXmlModule = lazy(() => import('../modules/musicxml/MusicXmlModule'));
@@ -30,6 +39,7 @@ const NAV: {
     icon: IntervalIcon,
     tint: 'intervals',
   },
+  { route: 'akkorde', label: 'Akkorde', short: 'Akkorde', icon: ChordIcon, tint: 'chords' },
   { route: 'musicxml', label: 'Stücke', short: 'Stücke', icon: ScoreIcon, tint: 'pieces' },
 ];
 
@@ -38,6 +48,7 @@ const MODULE_OF: Partial<Record<Route, string>> = {
   kalibrierung: 'rhythm',
   tonhoehe: 'pitch',
   intervalle: 'intervals',
+  akkorde: 'chords',
   musicxml: 'pieces',
 };
 
@@ -99,6 +110,7 @@ function Shell() {
         {route === 'rhythmus' && <RhythmModule />}
         {route === 'tonhoehe' && <PitchModule />}
         {route === 'intervalle' && <IntervalModule />}
+        {route === 'akkorde' && <ChordModule />}
         {route === 'musicxml' && (
           <Suspense fallback={<p className="muted">Lade Notenleser …</p>}>
             <MusicXmlModule />
