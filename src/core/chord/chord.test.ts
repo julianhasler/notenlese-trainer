@@ -12,6 +12,8 @@ import {
   rootsFor,
   spellChord,
   voiceChord,
+  voiceGrandStaff,
+  maxInversion,
   type Chord,
 } from './chord';
 import { CHORD_LEVELS, pickChord } from './levels';
@@ -205,5 +207,45 @@ describe('chord generator', () => {
       )
         minor++;
     expect(minor).toBeGreaterThan(850);
+  });
+});
+
+describe('voiceGrandStaff', () => {
+  it('puts the bass of G major inversion 1 in the left hand', () => {
+    const v = voiceGrandStaff({ root: G, quality: 'major', inversion: 1 });
+    expect(v.bass.map((p) => p.step)).toEqual(['B']);
+    expect(v.treble.map((p) => p.step).sort()).toEqual(['D', 'G']);
+  });
+
+  it('holds the ranges for every root, quality and inversion', () => {
+    for (const quality of QUALITIES)
+      for (const root of rootsFor(quality))
+        for (let inversion = 0; inversion <= maxInversion(quality); inversion++) {
+          const chord = { root, quality, inversion: inversion as 0 | 1 | 2 | 3 };
+          const { bass, treble } = voiceGrandStaff(chord);
+          const tag = `${chordName(chord)} ${inversion}`;
+          expect(bass, tag).toHaveLength(1);
+          expect(treble, tag).toHaveLength(chordTones(quality) - 1);
+          const b = midiNumber(bass[0]!);
+          expect(b, tag).toBeGreaterThanOrEqual(40);
+          expect(b, tag).toBeLessThanOrEqual(60);
+          const t = treble.map(midiNumber);
+          expect(Math.min(...t), tag).toBeGreaterThanOrEqual(60);
+          expect(Math.max(...t), tag).toBeLessThanOrEqual(79);
+          expect(
+            [...t].sort((x, y) => x - y),
+            tag,
+          ).toEqual(t);
+        }
+  });
+});
+
+describe('level 7', () => {
+  it('is the grand-staff level with all qualities and inversions', () => {
+    const l = CHORD_LEVELS[6]!;
+    expect(l.level).toBe(7);
+    expect(l.grandStaff).toBe(true);
+    expect(l.qualities).toHaveLength(10);
+    expect(l.inversions).toEqual([0, 1, 2, 3]);
   });
 });

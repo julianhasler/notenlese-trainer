@@ -220,3 +220,37 @@ export function inversionName(quality: ChordQuality, inversion: Inversion): stri
 export function rootsFor(quality: ChordQuality): NoteName[] {
   return ROOTS.filter((r) => spellChord({ ...r, octave: 4 }, quality) !== null);
 }
+
+/**
+ * Grand-staff voicing: the inversion's bass tone alone in the left hand (E2–C4), the remaining
+ * tones (an added ninth last) in close position ascending in the right hand (C4–G5).
+ */
+export function voiceGrandStaff(chord: Chord): { bass: Pitch[]; treble: Pitch[] } {
+  const tones = spellChord({ ...chord.root, octave: 4 }, chord.quality);
+  if (!tones) throw new Error(`Chord needs a double accidental: ${chordName(chord)}`);
+  const core = tones.filter((_, i) => TONES[chord.quality][i]![0] < 7);
+  const stack = [
+    ...core.slice(chord.inversion),
+    ...core.slice(0, chord.inversion),
+    ...tones.slice(core.length),
+  ];
+  const place = (p: Pitch, min: number): Pitch => {
+    let q = raise(p, -4);
+    while (midiNumber(q) < min) q = raise(q, 1);
+    return q;
+  };
+  const bass = place(stack[0]!, 40);
+  let prev = 59;
+  let treble = stack.slice(1).map((p) => {
+    const q = place(p, prev + 1);
+    prev = midiNumber(q);
+    return q;
+  });
+  if (prev > 79) {
+    // whole voicing an octave down if it fits, else only the top tone (a high ninth) goes below
+    const low = midiNumber(treble[0]!) - 12 >= 60;
+    treble = treble.map((p, i) => (low || i === treble.length - 1 ? raise(p, -1) : p));
+    treble.sort((a, b) => midiNumber(a) - midiNumber(b));
+  }
+  return { bass: [bass], treble };
+}

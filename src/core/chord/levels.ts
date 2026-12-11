@@ -10,6 +10,8 @@ export type ChordLevel = {
   inversions: Inversion[];
   /** Ear training: notes stay hidden until the answer, enharmonic roots count. */
   hidden?: boolean;
+  /** Render on the grand staff: bass note left hand, the rest right hand. */
+  grandStaff?: boolean;
 };
 
 export const CHORD_LEVELS: readonly ChordLevel[] = [
@@ -62,6 +64,15 @@ export const CHORD_LEVELS: readonly ChordLevel[] = [
       'Fünf Septakkorde, unterschieden nach ihren Intervallen: Dominantsept (Dur-Dreiklang + kleine Septime), Maj7 (Dur-Dreiklang + grosse Septime), Moll7 (Moll-Dreiklang + kleine Septime), halbvermindert (verminderter Dreiklang + kleine Septime) und vermindert7 (verminderter Dreiklang + verminderte Septime). Dritte Umkehrung: die Septime liegt im Bass (Sekundakkord).',
     qualities: ['dom7', 'maj7', 'min7', 'halfdim7', 'dim7'],
     inversions: [0, 1, 2, 3],
+  },
+  {
+    level: 7,
+    title: 'Grosses System',
+    concept:
+      'Die linke Hand spielt den Basston im Bassschlüssel, die rechte Hand den Rest im Violinschlüssel. Lies beide Systeme zusammen: der tiefste Ton verrät die Umkehrung, alle Töne zusammen den Akkord.',
+    qualities: ['major', 'minor', 'dim', 'aug', 'dom7', 'add9', 'maj7', 'min7', 'halfdim7', 'dim7'],
+    inversions: [0, 1, 2, 3],
+    grandStaff: true,
   },
 ];
 
