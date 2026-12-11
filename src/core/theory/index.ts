@@ -1,5 +1,6 @@
 export * from './keys';
 export * from './scales';
+export * from './harmony';
 export * from './quiz';
 export * from './keyQuestions';
 export * from './readingQuestions';
