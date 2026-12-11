@@ -28,7 +28,7 @@ const MODULES: {
     key: 'pitch',
     route: 'tonhoehe',
     title: 'Tonhöhe',
-    text: 'Erkenne Noten im Violin- und Bassschlüssel – Schwächen kommen öfter dran.',
+    text: 'Erkenne Noten im Violin- und Bassschlüssel. Schwächen kommen öfter dran.',
     levels: PITCH_LEVELS,
     icon: NoteIcon,
     tint: 'pitch',
@@ -49,7 +49,7 @@ export function Home() {
   return (
     <div className="page">
       <section className="hero">
-        <h1>Noten lesen lernen&nbsp;– Schritt für Schritt</h1>
+        <h1>Schritt für Schritt Noten lesen lernen</h1>
         <p className="lead">
           Rhythmus und Tonhöhe zuerst getrennt üben, dann zusammenführen. Jede Stufe bringt genau
           ein neues Konzept.
@@ -57,8 +57,7 @@ export function Home() {
         {data.settings.calibrationOffsetMs === null && (
           <p className="notice">
             Tipp: Vor dem ersten Rhythmus-Training einmal{' '}
-            <a href="#/kalibrierung">die Latenz kalibrieren</a> – besonders mit
-            Bluetooth-Kopfhörern.
+            <a href="#/kalibrierung">die Latenz kalibrieren</a>, besonders mit Bluetooth-Kopfhörern.
           </p>
         )}
       </section>

@@ -78,7 +78,7 @@ export const INTERVAL_LEVELS: readonly IntervalLevel[] = [
   {
     level: 3,
     title: 'Rein und gross',
-    concept: 'Jetzt mit Qualität – zunächst nur reine und grosse Intervalle.',
+    concept: 'Jetzt mit Qualität, zunächst nur reine und grosse Intervalle.',
     mode: 'quality',
     numbers: [2, 3, 4, 5, 6, 7, 8],
     codes: LEVEL3_CODES,

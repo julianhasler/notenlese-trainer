@@ -169,7 +169,7 @@ export function RhythmModule() {
       {showCalibPrompt && (
         <div className="notice calib-prompt">
           <p>
-            <strong>Erstes Mal hier?</strong> Kalibriere zuerst die Latenz deines Geräts – sonst
+            <strong>Erstes Mal hier?</strong> Kalibriere zuerst die Latenz deines Geräts, sonst
             wirkt jeder Tap gleichmässig zu spät, besonders mit Bluetooth-Kopfhörern.
           </p>
           <div className="row">
@@ -246,7 +246,7 @@ export function RhythmModule() {
             }}
             aria-label="Tap-Fläche: hier oder mit der Leertaste klopfen"
           >
-            {tapping ? 'Hier tippen · Leertaste' : 'Tap-Fläche – aktiv nach dem Start'}
+            {tapping ? 'Hier tippen · Leertaste' : 'Tap-Fläche, aktiv nach dem Start'}
           </button>
 
           {score && (

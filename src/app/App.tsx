@@ -52,14 +52,6 @@ function Shell() {
       </a>
       <aside className="sidebar">
         <a className="brand" href="#/">
-          <span className="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16">
-              <path
-                d="M9 18.5a2.5 2.5 0 1 1-2.5-2.5c.5 0 1 .1 1.5.4V5l11-2v12.5a2.5 2.5 0 1 1-2.5-2.5c.5 0 1 .1 1.5.4V7.2l-9 1.7z"
-                fill="currentColor"
-              />
-            </svg>
-          </span>
           Notenlese-Trainer
         </a>
         <nav aria-label="Hauptnavigation" className="side-nav">
@@ -85,14 +77,11 @@ function Shell() {
           </a>
         </nav>
       </aside>
-      <a
-        className="settings-fab"
-        href="#/einstellungen"
-        aria-label="Einstellungen"
-        aria-current={route === 'einstellungen' ? 'page' : undefined}
-      >
-        <GearIcon />
-      </a>
+      {route !== 'einstellungen' && (
+        <a className="settings-fab" href="#/einstellungen" aria-label="Einstellungen">
+          <GearIcon />
+        </a>
+      )}
       <nav aria-label="Tab-Leiste" className="tabbar">
         {NAV.map((n) => (
           <a
@@ -117,7 +106,7 @@ function Shell() {
         )}
         {route === 'einstellungen' && <SettingsPage />}
         {route === 'kalibrierung' && <CalibrationPage returnTo={query.get('zurueck')} />}
-        {route === 'demo' && <DemoPage />}
+        {import.meta.env.DEV && route === 'demo' && <DemoPage />}
       </main>
     </div>
   );

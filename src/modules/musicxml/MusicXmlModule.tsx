@@ -1,7 +1,7 @@
 import { PlayIcon, ScoreIcon } from '../../app/icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { OpenSheetMusicDisplay } from 'opensheetmusicdisplay';
-import { correctedTapTime, ensureAudio, tapSound } from '../../audio';
+import { correctedTapTime, ensureAudio, tapSound, waitForPiano } from '../../audio';
 import { scoreOnsets, wholeNotesToTicks } from '../../core/rhythm/musicxml';
 import { scoreTaps, tendencyText, type RhythmScore } from '../../core/rhythm/scoring';
 import { useSpaceTap } from '../../input/tapInput';
@@ -137,6 +137,7 @@ export default function MusicXmlModule() {
   async function start() {
     if (!plan || !score || plan.onsets.length === 0) return;
     await ensureAudio();
+    await waitForPiano();
     pb.current?.stop();
     setResult(null);
     taps.current = [];
@@ -402,7 +403,7 @@ export default function MusicXmlModule() {
             onTap(e.timeStamp);
           }}
         >
-          {tapping ? 'Hier tippen · Leertaste' : 'Tap-Fläche – aktiv nach dem Start'}
+          {tapping ? 'Hier tippen · Leertaste' : 'Tap-Fläche, aktiv nach dem Start'}
         </button>
       )}
 
@@ -430,7 +431,7 @@ export default function MusicXmlModule() {
           </div>
           {result.missedMeasures.length > 0 && (
             <p className="muted">
-              Verpasste Noten in Takt {result.missedMeasures.join(', ')} – diese Takte gezielt
+              Verpasste Noten in Takt {result.missedMeasures.join(', ')}. Diese Takte gezielt
               loopen.
             </p>
           )}

@@ -1,20 +1,35 @@
 import { useEffect, useRef, useState } from 'react';
-import { ensureAudio, playNotes } from '../../audio';
+import { ensureAudio, playNotes, waitForPiano } from '../../audio';
 import { frequency } from '../../core/model/pitch';
 import { formatGerman } from '../../core/pitch/format';
 import { formatInterval } from '../../core/interval/interval';
 import { INTERVAL_LEVELS, pickTask, type IntervalTask } from '../../core/interval/levels';
 import { applyOutcome } from '../../core/srs';
 import { recommendedLevel, recordAttempt } from '../../core/progress/progress';
+import {
+  ROUND_LENGTH,
+  addAnswer,
+  emptyRound,
+  roundStats,
+  roundVerdict,
+} from '../../core/progress/round';
 import { NotesView } from '../../notation/NotationView';
 import { useStore } from '../../app/store';
-import { ConceptCard, LevelPicker, PageHeader, Segmented, Stat, Toggle } from '../../app/ui';
+import {
+  ConceptCard,
+  LevelPicker,
+  PageHeader,
+  RoundDots,
+  RoundSummary,
+  Segmented,
+  Stat,
+  Toggle,
+} from '../../app/ui';
 import { CheckIcon, CrossIcon, IntervalIcon, SpeakerIcon } from '../../app/icons';
 import { useGuardedKeydown } from '../../input/tapInput';
 
 type Mode = 'harmonic' | 'melodic';
 type Direction = 'up' | 'down';
-const BLOCK = 10;
 
 const MNEMONIC =
   'Prime: gleicher Ton · Sekunde: Nachbarton · Terz: überspringt einen Ton (Linie–Linie oder Zwischenraum–Zwischenraum) · Quarte: zwei · Quinte: drei (wieder Linie–Linie) · Oktave: gleicher Name, eine Etage höher';
@@ -30,9 +45,9 @@ export function IntervalModule() {
   const [picked, setPicked] = useState<string | null>(null);
   const [streak, setStreak] = useState(0);
   const [best, setBest] = useState(0);
-  const [stats, setStats] = useState({ right: 0, wrong: 0 });
+  const [round, setRound] = useState(emptyRound);
+  const [summary, setSummary] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
-  const block = useRef({ n: 0, right: 0 });
   const timers = useRef<number[]>([]);
   const lvl = INTERVAL_LEVELS.find((l) => l.level === level)!;
   const s = data.settings;
@@ -62,6 +77,7 @@ export function IntervalModule() {
 
   async function start() {
     await ensureAudio();
+    await waitForPiano();
     nextTask();
   }
 
@@ -69,29 +85,36 @@ export function IntervalModule() {
     timers.current.forEach(clearTimeout);
     setLevel(n);
     setStreak(0);
-    setStats({ right: 0, wrong: 0 });
-    block.current = { n: 0, right: 0 };
+    setRound(emptyRound());
+    setSummary(false);
     if (task) nextTask(n);
   }
 
+  function newRound() {
+    setRound(emptyRound());
+    setSummary(false);
+    nextTask(level, task);
+  }
+
+  /** "Weiter": the next task, or the summary once the round is full. */
+  function advance() {
+    if (!task || !picked) return;
+    if (roundStats(round).done) setSummary(true);
+    else nextTask(level, task);
+  }
+
   function answer(id: string) {
-    if (!task || picked) return;
+    if (!task || picked || summary) return;
     const correct = id === task.answerId;
     setPicked(id);
-    setStats((st) => ({
-      right: st.right + (correct ? 1 : 0),
-      wrong: st.wrong + (correct ? 0 : 1),
-    }));
+    const nextRound = addAnswer(round, correct);
+    setRound(nextRound);
     setStreak((x) => {
       const n = correct ? x + 1 : 0;
       setBest((b) => Math.max(b, n));
       return n;
     });
-    block.current.n++;
-    if (correct) block.current.right++;
-    const done = block.current.n >= BLOCK;
-    const quality = block.current.right / BLOCK;
-    if (done) block.current = { n: 0, right: 0 };
+    const { done, quality } = roundStats(nextRound);
     update((d) => {
       const next = {
         ...d,
@@ -107,9 +130,9 @@ export function IntervalModule() {
   }
 
   useGuardedKeydown((e) => {
-    if (!task) return;
+    if (!task || summary) return;
     if ((e.key === 'Enter' || e.key === 'ArrowRight') && picked) {
-      nextTask(level, task);
+      advance();
       return true;
     }
     if (e.key.toLowerCase() === 'r') {
@@ -123,7 +146,8 @@ export function IntervalModule() {
   }, !!task);
 
   const revealed = !lvl.hidden || picked !== null;
-  const total = stats.right + stats.wrong;
+  const stats = roundStats(round);
+  const total = stats.answered;
   const groups = [...new Set(lvl.answers.map((a) => a.group))];
 
   return (
@@ -146,14 +170,27 @@ export function IntervalModule() {
           {!task ? (
             <div className="start-box">
               <p>
-                Zwei Noten erscheinen. Bestimme das Intervall – Notennamen gibt es erst im Feedback.
+                Zwei Noten erscheinen. Bestimme das Intervall, die Notennamen siehst du erst im
+                Feedback. Eine Runde hat 10 Aufgaben.
               </p>
               <button type="button" className="btn btn-primary" onClick={() => void start()}>
                 Start
               </button>
             </div>
+          ) : summary ? (
+            <RoundSummary
+              right={stats.right}
+              length={ROUND_LENGTH}
+              verdict={roundVerdict(round)}
+              detail={best > 1 ? `Beste Serie: ${best} in Folge` : undefined}
+              onAgain={newRound}
+              onNextLevel={
+                level < INTERVAL_LEVELS.length ? () => changeLevel(level + 1) : undefined
+              }
+            />
           ) : (
             <>
+              <RoundDots results={round.results} length={ROUND_LENGTH} />
               <div className="note-stage">
                 {revealed ? (
                   <NotesView
@@ -165,7 +202,7 @@ export function IntervalModule() {
                 ) : (
                   <div className="hidden-notes">
                     <span aria-hidden="true">?</span>
-                    <p className="muted">Noten verdeckt – hör genau hin.</p>
+                    <p className="muted">Noten verdeckt, hör genau hin.</p>
                   </div>
                 )}
               </div>
@@ -174,13 +211,13 @@ export function IntervalModule() {
                   (picked === task.answerId ? (
                     <span className="ok-text">
                       <CheckIcon /> {formatInterval(task.interval, lvl.mode === 'quality')} (
-                      {formatGerman(task.low, s.octaveFormat)} –{' '}
+                      {formatGerman(task.low, s.octaveFormat)}–
                       {formatGerman(task.high, s.octaveFormat)})
                     </span>
                   ) : (
                     <span className="bad-text">
                       <CrossIcon /> Richtig: {formatInterval(task.interval, lvl.mode === 'quality')}{' '}
-                      ({formatGerman(task.low, s.octaveFormat)} –{' '}
+                      ({formatGerman(task.low, s.octaveFormat)}–
                       {formatGerman(task.high, s.octaveFormat)})
                     </span>
                   ))}
@@ -219,7 +256,7 @@ export function IntervalModule() {
                   type="button"
                   className="btn btn-primary"
                   disabled={!picked}
-                  onClick={() => nextTask(level, task)}
+                  onClick={advance}
                 >
                   Weiter
                 </button>
@@ -227,7 +264,7 @@ export function IntervalModule() {
             </>
           )}
           <div className="stats">
-            <Stat tone="accent" label="Serie" value={streak} />
+            <Stat tone={streak ? 'accent' : undefined} label="Serie" value={streak} />
             <Stat label="Beste Serie" value={best} />
             <Stat
               label="Quote"

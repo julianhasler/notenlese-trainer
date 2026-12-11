@@ -69,10 +69,10 @@ export function CalibrationPage({ returnTo }: { returnTo: string | null }) {
     if (r.ok) {
       setResult(r.offsetMs);
     } else if (r.reason === 'too-few-taps') {
-      setMessage('Zu wenige Taps erkannt. Tippe bei jedem Klick mit – insgesamt 16 Mal.');
+      setMessage('Zu wenige Taps erkannt. Tippe bei jedem Klick mit, insgesamt 16 Mal.');
     } else {
       setMessage(
-        `Gemessen wurden ${r.offsetMs} ms – das ist mehr als ±${CALIBRATION_LIMIT_MS} ms und vermutlich ein Fehler. Bitte wiederholen.`,
+        `Gemessen wurden ${r.offsetMs} ms. Das ist mehr als ±${CALIBRATION_LIMIT_MS} ms und vermutlich ein Fehler. Bitte wiederholen.`,
       );
     }
   }
@@ -92,7 +92,7 @@ export function CalibrationPage({ returnTo }: { returnTo: string | null }) {
         icon={MetronomeIcon}
       />
       <p className="lead">
-        Du hörst 4 Takte Klicks bei {BPM} BPM. Tippe bei jedem Klick mit – auf die Fläche unten oder
+        Du hörst 4 Takte Klicks bei {BPM} BPM. Tippe bei jedem Klick mit, auf die Fläche unten oder
         mit der Leertaste. Die ersten vier Taps zählen nicht (Einschwingen).
       </p>
       <p className="muted">

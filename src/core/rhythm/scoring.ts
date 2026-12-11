@@ -51,9 +51,9 @@ export function scoreTaps(
 
 /** Plain-language tendency, e.g. "Du bist im Schnitt 28 ms zu früh." */
 export function tendencyText(meanSignedMs: number | null): string {
-  if (meanSignedMs === null) return 'Keine Treffer – versuch es nochmal etwas langsamer.';
+  if (meanSignedMs === null) return 'Keine Treffer. Versuch es nochmal etwas langsamer.';
   const ms = Math.round(Math.abs(meanSignedMs));
-  if (ms < 10) return 'Sehr gut im Takt – im Schnitt fast genau auf dem Schlag.';
+  if (ms < 10) return 'Sehr gut im Takt, im Schnitt fast genau auf dem Schlag.';
   return `Du bist im Schnitt ${ms} ms zu ${meanSignedMs < 0 ? 'früh' : 'spät'}.`;
 }
 

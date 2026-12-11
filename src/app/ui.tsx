@@ -156,3 +156,76 @@ export function PageHeader({
     </header>
   );
 }
+
+/** One dot per question of the round: answered right, wrong, or still open. */
+export function RoundDots({ results, length }: { results: boolean[]; length: number }) {
+  return (
+    <div
+      className="round-dots"
+      aria-label={`Frage ${Math.min(results.length + 1, length)} von ${length}`}
+    >
+      {Array.from({ length }, (_, i) => (
+        <span
+          key={i}
+          className={`round-dot${i < results.length ? (results[i] ? ' is-right' : ' is-wrong') : ''}`}
+        />
+      ))}
+    </div>
+  );
+}
+
+const VERDICT_TEXT = {
+  mastered: {
+    title: 'Stark, diese Stufe sitzt.',
+    text: 'Mach weiter mit der nächsten Stufe oder festige sie mit einer weiteren Runde.',
+  },
+  good: { title: 'Gut gemacht.', text: 'Noch eine Runde, dann sitzt es.' },
+  practice: {
+    title: 'Dranbleiben.',
+    text: 'Lies das Konzept oben nochmals durch und starte eine neue Runde.',
+  },
+} as const;
+
+export function RoundSummary({
+  right,
+  length,
+  verdict,
+  detail,
+  onAgain,
+  onNextLevel,
+}: {
+  right: number;
+  length: number;
+  verdict: keyof typeof VERDICT_TEXT;
+  detail?: ReactNode;
+  onAgain: () => void;
+  onNextLevel?: () => void;
+}) {
+  const t = VERDICT_TEXT[verdict];
+  return (
+    <div className={`round-summary is-${verdict}`} role="status">
+      <p className="round-score">
+        {right}
+        <span> von {length}</span>
+      </p>
+      <h3>{t.title}</h3>
+      <p className="muted">{t.text}</p>
+      {detail && <p className="muted small">{detail}</p>}
+      <div className="row">
+        {onNextLevel && verdict === 'mastered' && (
+          <button type="button" className="btn btn-primary" onClick={onNextLevel}>
+            Nächste Stufe
+          </button>
+        )}
+        <button
+          type="button"
+          className={`btn${onNextLevel && verdict === 'mastered' ? '' : ' btn-primary'}`}
+          onClick={onAgain}
+          autoFocus
+        >
+          Neue Runde
+        </button>
+      </div>
+    </div>
+  );
+}

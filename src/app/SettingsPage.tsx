@@ -174,9 +174,11 @@ export function SettingsPage() {
         )}
       </section>
 
-      <p className="list-footer">
-        <a href="#/demo">Notations-Demo</a> (alle Rhythmus-Stufen zur Sichtkontrolle)
-      </p>
+      {import.meta.env.DEV && (
+        <p className="list-footer">
+          <a href="#/demo">Notations-Demo</a> (alle Rhythmus-Stufen zur Sichtkontrolle)
+        </p>
+      )}
     </div>
   );
 }

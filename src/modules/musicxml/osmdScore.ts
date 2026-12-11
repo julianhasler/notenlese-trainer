@@ -47,8 +47,8 @@ export function voiceOptions(osmd: OpenSheetMusicDisplay): VoiceOption[] {
     staves.forEach((_, si) => {
       const name = inst.Name || `Stimme ${ii + 1}`;
       let label = name;
-      if (staves.length === 2) label = `${name} – ${si === 0 ? 'rechte Hand' : 'linke Hand'}`;
-      else if (staves.length > 2) label = `${name} – System ${si + 1}`;
+      if (staves.length === 2) label = `${name}, ${si === 0 ? 'rechte Hand' : 'linke Hand'}`;
+      else if (staves.length > 2) label = `${name}, System ${si + 1}`;
       out.push({ id: `${ii}:${si}`, label, instrumentIndex: ii, staffIndex: si });
     });
   });

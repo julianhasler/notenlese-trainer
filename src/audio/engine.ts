@@ -8,6 +8,8 @@ import * as Tone from 'tone';
 let clickHi: Tone.MembraneSynth | null = null;
 let clickLo: Tone.MembraneSynth | null = null;
 let poly: Tone.PolySynth | null = null;
+let piano: Tone.Sampler | null = null;
+let pianoReady = false;
 let woodblock: Tone.MetalSynth | null = null;
 
 let nativeCtx: AudioContext | null = null;
@@ -38,6 +40,7 @@ export async function ensureAudio(): Promise<void> {
       envelope: { attack: 0.01, decay: 0.3, sustain: 0.4, release: 0.6 },
     }).toDestination();
     poly.volume.value = -8;
+    piano = createPiano();
     woodblock = new Tone.MetalSynth({
       envelope: { attack: 0.001, decay: 0.05, release: 0.01 },
       harmonicity: 3.1,
@@ -85,13 +88,53 @@ export function rhythmHit(time: number): void {
   woodblock?.triggerAttackRelease(0.03, time);
 }
 
+// Salamander Grand Piano (Alexander Holm, CC BY 3.0), hosted by the Tone.js project.
+// shortcut: loaded from tonejs.github.io at runtime, bundle into public/ if the app must work offline.
+const PIANO_BASE = 'https://tonejs.github.io/audio/salamander/';
+
+/** Samples every minor third from A1 to C7; the sampler repitches the notes in between. */
+function createPiano(): Tone.Sampler {
+  const urls: Record<string, string> = {};
+  for (let octave = 1; octave <= 7; octave++) {
+    for (const [note, file] of [
+      ['C', 'C'],
+      ['D#', 'Ds'],
+      ['F#', 'Fs'],
+      ['A', 'A'],
+    ] as const) {
+      if ((octave === 1 && note !== 'A') || (octave === 7 && note !== 'C')) continue;
+      urls[`${note}${octave}`] = `${file}${octave}.mp3`;
+    }
+  }
+  const sampler = new Tone.Sampler({
+    urls,
+    baseUrl: PIANO_BASE,
+    release: 1.2,
+    onload: () => {
+      pianoReady = true;
+    },
+    // Offline or blocked: keep the synth fallback.
+    onerror: (e) => console.warn('piano samples unavailable, using synth', e),
+  }).toDestination();
+  sampler.volume.value = -4;
+  return sampler;
+}
+
+/** Waits for the piano samples (call after ensureAudio), at most `timeoutMs`. */
+export async function waitForPiano(timeoutMs = 3000): Promise<void> {
+  if (pianoReady || !piano) return;
+  await Promise.race([Tone.loaded(), new Promise((r) => setTimeout(r, timeoutMs))]);
+}
+
+/** Piano once its samples are loaded; until then (or offline) the soft synth. */
 export function playNotes(freqs: number[], time: number | undefined, duration = 0.8): void {
-  if (!poly) return;
-  poly.triggerAttackRelease(freqs, duration, time);
+  if (piano && pianoReady) piano.triggerAttackRelease(freqs, duration, time);
+  else poly?.triggerAttackRelease(freqs, duration, time);
 }
 
 export function stopAllNotes(): void {
   poly?.releaseAll();
+  piano?.releaseAll();
 }
 
 /** Transport helpers. The Transport callback's `time` is absolute AudioContext time. */

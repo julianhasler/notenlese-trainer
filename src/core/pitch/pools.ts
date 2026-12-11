@@ -28,14 +28,14 @@ export const PITCH_LEVELS: readonly PitchLevel[] = [
     level: 1,
     title: 'Linien im Violinschlüssel',
     concept: 'Die fünf Linien im Violinschlüssel, von unten: E G H D F.',
-    mnemonic: 'Es Geht Hurtig Durch Felder (E-G-H-D-F)',
+    mnemonic: 'Es Geht Hurtig Durch Felder (E‑G‑H‑D‑F)',
     items: list(['E4', 'G4', 'B4', 'D5', 'F5'], 'treble'),
   },
   {
     level: 2,
     title: 'Zwischenräume im Violinschlüssel',
     concept: 'Die vier Zwischenräume, von unten: F A C E.',
-    mnemonic: 'F-A-C-E – wie das englische Wort „face“',
+    mnemonic: 'F‑A‑C‑E, wie das englische Wort „face“',
     items: list(['F4', 'A4', 'C5', 'E5'], 'treble'),
   },
   {
@@ -55,13 +55,13 @@ export const PITCH_LEVELS: readonly PitchLevel[] = [
     title: 'Bassschlüssel',
     concept:
       'Im Bassschlüssel liegt das F zwischen den beiden Punkten. Linien von unten: G H D F A.',
-    mnemonic: 'Linien: Grosse Hunde Dürfen Fast Alles (G-H-D-F-A); Zwischenräume: A-C-E-G',
+    mnemonic: 'Linien: Grosse Hunde Dürfen Fast Alles (G‑H‑D‑F‑A); Zwischenräume: A‑C‑E‑G',
     items: range('G2', 'A3', 'bass'),
   },
   {
     level: 6,
     title: 'Beide Schlüssel gemischt',
-    concept: 'Violin- und Bassschlüssel abwechselnd – erst auf den Schlüssel schauen!',
+    concept: 'Violin- und Bassschlüssel abwechselnd. Erst auf den Schlüssel schauen!',
     items: [
       ...range('E4', 'F5', 'treble'),
       ...range('G2', 'A3', 'bass'),

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ensureAudio, playNotes } from '../../audio';
+import { ensureAudio, playNotes, waitForPiano } from '../../audio';
 import { frequency } from '../../core/model/pitch';
 import type { Step } from '../../core/model/types';
 import { ANSWER_BUTTONS, keyToStep } from '../../core/pitch/answer';
@@ -7,14 +7,28 @@ import { formatGerman } from '../../core/pitch/format';
 import { PITCH_LEVELS, pitchItemKey, type PitchItem } from '../../core/pitch/pools';
 import { applyOutcome, classifyCorrect, pickWeighted } from '../../core/srs';
 import { recommendedLevel, recordAttempt } from '../../core/progress/progress';
+import {
+  ROUND_LENGTH,
+  addAnswer,
+  emptyRound,
+  roundStats,
+  roundVerdict,
+} from '../../core/progress/round';
 import { useGuardedKeydown } from '../../input/tapInput';
 import { NotesView } from '../../notation/NotationView';
 import { useStore } from '../../app/store';
-import { ConceptCard, LevelPicker, PageHeader, Stat, Toggle } from '../../app/ui';
+import {
+  ConceptCard,
+  LevelPicker,
+  PageHeader,
+  RoundDots,
+  RoundSummary,
+  Stat,
+  Toggle,
+} from '../../app/ui';
 import { CheckIcon, CrossIcon, NoteIcon, SpeakerIcon } from '../../app/icons';
 
 type Feedback = { answer: Step; correct: boolean } | null;
-const BLOCK = 10;
 
 export function PitchModule() {
   const { data, update } = useStore();
@@ -25,9 +39,9 @@ export function PitchModule() {
   const [item, setItem] = useState<PitchItem | null>(null);
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [help, setHelp] = useState(false);
-  const [stats, setStats] = useState({ right: 0, wrong: 0, times: [] as number[] });
+  const [round, setRound] = useState(emptyRound);
+  const [summary, setSummary] = useState(false);
   const shownAt = useRef(0);
-  const block = useRef({ n: 0, right: 0 });
   const timers = useRef<number[]>([]);
   const info = PITCH_LEVELS.find((l) => l.level === level)!;
   const s = data.settings;
@@ -51,6 +65,7 @@ export function PitchModule() {
 
   async function start() {
     await ensureAudio();
+    await waitForPiano();
     setStarted(true);
     nextItem();
   }
@@ -58,35 +73,34 @@ export function PitchModule() {
   function changeLevel(l: number) {
     timers.current.forEach(clearTimeout);
     setLevel(l);
-    setStats({ right: 0, wrong: 0, times: [] });
-    block.current = { n: 0, right: 0 };
+    setRound(emptyRound());
+    setSummary(false);
     if (started) nextItem(l);
   }
 
+  function newRound() {
+    setRound(emptyRound());
+    setSummary(false);
+    nextItem();
+  }
+
   function answer(step: Step) {
-    if (!item || feedback) return;
+    if (!item || feedback || summary) return;
     const ms = performance.now() - shownAt.current;
     const correct = step === item.pitch.step;
     setFeedback({ answer: step, correct });
-    setStats((st) => ({
-      right: st.right + (correct ? 1 : 0),
-      wrong: st.wrong + (correct ? 0 : 1),
-      times: [...st.times, ms],
-    }));
+    const nextRound = addAnswer(round, correct, ms);
+    setRound(nextRound);
+    const { done: roundDone, quality } = roundStats(nextRound);
     const key = pitchItemKey(item);
     const rtKey = `pitch:${level}`;
-    block.current.n++;
-    if (correct) block.current.right++;
-    const blockDone = block.current.n >= BLOCK;
-    const quality = block.current.right / BLOCK;
-    if (blockDone) block.current = { n: 0, right: 0 };
     update((d) => {
       const history = d.responseTimes?.[rtKey] ?? [];
       const outcome = help ? 'helped' : correct ? classifyCorrect(ms, history) : 'wrong';
       const next = { ...d, srs: applyOutcome(d.srs, key, outcome, Date.now()) };
       if (correct && !help)
         next.responseTimes = { ...(d.responseTimes ?? {}), [rtKey]: [...history, ms].slice(-50) };
-      if (blockDone) {
+      if (roundDone) {
         const mod = { ...(d.progress.pitch ?? {}) };
         mod[level] = recordAttempt(mod[level], quality);
         next.progress = { ...d.progress, pitch: mod };
@@ -94,7 +108,7 @@ export function PitchModule() {
       return next;
     });
     const current = item;
-    later(() => nextItem(level, current), correct ? 700 : 1500);
+    later(() => (roundDone ? setSummary(true) : nextItem(level, current)), correct ? 700 : 1500);
   }
 
   useGuardedKeydown((e) => {
@@ -106,10 +120,9 @@ export function PitchModule() {
     }
   }, started);
 
-  const total = stats.right + stats.wrong;
-  const avgMs = stats.times.length
-    ? stats.times.reduce((a, b) => a + b, 0) / stats.times.length
-    : null;
+  const stats = roundStats(round);
+  const { avgMs } = stats;
+  const total = stats.answered;
   const colors = feedback ? [feedback.correct ? 'var-exact' : 'var-missed'] : undefined;
 
   return (
@@ -132,14 +145,29 @@ export function PitchModule() {
           {!started || !item ? (
             <div className="start-box">
               <p>
-                Eine Note erscheint – nenne sie mit den Buttons oder der Tastatur (C D E F G A H).
+                Eine Note erscheint. Nenne sie mit den Buttons oder der Tastatur (C D E F G A H).
+                Eine Runde hat 10 Noten.
               </p>
               <button type="button" className="btn btn-primary" onClick={() => void start()}>
                 Start
               </button>
             </div>
+          ) : summary ? (
+            <RoundSummary
+              right={stats.right}
+              length={ROUND_LENGTH}
+              verdict={roundVerdict(round)}
+              detail={
+                avgMs === null
+                  ? undefined
+                  : `Durchschnittlich ${(avgMs / 1000).toFixed(1)} s pro Note`
+              }
+              onAgain={newRound}
+              onNextLevel={level < PITCH_LEVELS.length ? () => changeLevel(level + 1) : undefined}
+            />
           ) : (
             <>
+              <RoundDots results={round.results} length={ROUND_LENGTH} />
               <div
                 className={`note-stage ${feedback ? (feedback.correct ? 'is-right' : 'is-wrong') : ''}`}
               >
@@ -199,8 +227,8 @@ export function PitchModule() {
             </>
           )}
           <div className="stats">
-            <Stat tone="good" label="Richtig" value={stats.right} />
-            <Stat tone="bad" label="Falsch" value={stats.wrong} />
+            <Stat tone={stats.right ? 'good' : undefined} label="Richtig" value={stats.right} />
+            <Stat tone={stats.wrong ? 'bad' : undefined} label="Falsch" value={stats.wrong} />
             <Stat
               label="Quote"
               value={total ? `${Math.round((stats.right / total) * 100)} %` : '–'}
