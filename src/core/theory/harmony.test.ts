@@ -120,6 +120,23 @@ describe('voiceProgression', () => {
     });
     expect(chords[0]!.map(pitchKey)).toEqual(['C3', 'E4', 'G4', 'C5']);
   });
+  it('F# minor ii° V i: first chord whose root cannot sit on top', () => {
+    const chords = voiceProgression({ tonic: n('F#'), mode: 'minor' }, [1, 4, 0]);
+    expect(chords).toHaveLength(3);
+    chords.forEach((ch, i) => {
+      const all = ch.map(midiNumber);
+      expect(all[0]).toBeGreaterThanOrEqual(midiNumber(parsePitch('E2')));
+      expect(all[0]).toBeLessThanOrEqual(60);
+      all.slice(1).forEach((m) => expect(m).toBeGreaterThanOrEqual(60));
+      all.slice(1).forEach((m) => expect(m).toBeLessThanOrEqual(79));
+      expect([...all].sort((a, b) => a - b)).toEqual(all);
+      if (i > 0) {
+        const prev = chords[i - 1]!.map(midiNumber);
+        all.slice(1).forEach((m, v) => expect(Math.abs(m - prev[v + 1]!)).toBeLessThanOrEqual(7));
+      }
+    });
+    expect(identifyChord(chords[0]!)).toMatchObject({ root: n('G#'), quality: 'dim' });
+  });
   it('A minor uses G# in V', () => {
     const chords = voiceProgression(A_MINOR, [0, 4, 0]);
     expect(chords[1]!.some((p) => p.step === 'G' && p.alter === 1)).toBe(true);

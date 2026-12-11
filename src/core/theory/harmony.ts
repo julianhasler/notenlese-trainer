@@ -96,7 +96,10 @@ function diatonic(key: Key, size: 3 | 4): DiatonicChord[] {
   });
 }
 
-/** Major: I ii iii IV V vi vii°; minor: i ii° III iv V VI vii°. */
+/**
+ * Major: I ii iii IV V vi vii°; minor: i ii° III iv V VI vii°.
+ * @throws for G#, D# and A# minor (the leading tone would need a double sharp).
+ */
 export const diatonicTriads = (key: Key): DiatonicChord[] => diatonic(key, 3);
 
 /** Major: Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7. Minor follows the same rule as the triads (V7, vii°7). */
@@ -159,6 +162,8 @@ const movement = (a: Pitch[], b: Pitch[]) =>
  * Four-part voicing of diatonic triads (degrees 0-based: 0 = I, 4 = V): root in the bass (octave 3),
  * three upper voices in close position within C4–G5 moving to the nearest chord tones.
  * Each chord is [bass, tenor/alto..., soprano].
+ * Upper voices usually move at most 7 semitones; that follows from least total movement and is not enforced.
+ * @throws for G#, D# and A# minor (see diatonicTriads) and for degrees outside 0–6.
  */
 export function voiceProgression(key: Key, degrees: number[]): Pitch[][] {
   const triads = diatonicTriads(key);
@@ -170,8 +175,9 @@ export function voiceProgression(key: Key, degrees: number[]): Pitch[][] {
     const options = closeVoicings(tones);
     const upper: Pitch[] = prev
       ? options.reduce((a, b) => (movement(b, prev!) < movement(a, prev!) ? b : a))
-      : // first chord: root on top, lowest such placement
-        options.find((v) => sameName(v[v.length - 1]!, chord.root))!;
+      : // first chord: root on top, lowest such placement; else (e.g. G# needs G#5) the lowest voicing
+        (options.find((v) => sameName(v[v.length - 1]!, chord.root)) ??
+        options.reduce((a, b) => (midiNumber(b[0]!) < midiNumber(a[0]!) ? b : a)));
     prev = upper;
     return [{ ...chord.root, octave: 3 }, ...upper];
   });
