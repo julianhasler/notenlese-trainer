@@ -138,7 +138,7 @@ const C4 = 60;
 const G5 = 79;
 
 /** Close-position placements of the names within C4–G5, lowest note first. */
-function closeVoicings(names: NoteName[]): Pitch[][] {
+export function closeVoicings(names: NoteName[]): Pitch[][] {
   const out: Pitch[][] = [];
   for (let start = 0; start < names.length; start++) {
     for (const octave of [3, 4, 5]) {
