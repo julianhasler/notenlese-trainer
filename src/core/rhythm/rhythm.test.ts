@@ -82,6 +82,42 @@ describe('generator', () => {
   });
 });
 
+describe('levels 9-11', () => {
+  it('level 9 is 6/8 only and fills 1440 ticks', () => {
+    const rng = createRng(9);
+    for (let i = 0; i < 100; i++) {
+      const ex = generateExercise({ level: 9, rng });
+      expect(ex.timeSignature).toEqual({ beats: 6, beatUnit: 8 });
+      expect(measureTicks(ex.timeSignature)).toBe(1440);
+    }
+  });
+  it('level 10 contains ties across a beat', () => {
+    const rng = createRng(10);
+    let tied = 0;
+    for (let i = 0; i < 200; i++) {
+      const ex = generateExercise({ level: 10, rng });
+      tied += ex.measures
+        .flatMap((m) => m.events)
+        .filter((e) => e.kind === 'note' && e.tiedFromPrevious).length;
+    }
+    expect(tied).toBeGreaterThan(0);
+  });
+  it('level 11 mixes 4/4, 3/4 and 6/8', () => {
+    const rng = createRng(11);
+    const meters = new Set<number>();
+    for (let i = 0; i < 100; i++)
+      meters.add(generateExercise({ level: 11, rng }).timeSignature.beats);
+    expect(meters).toEqual(new Set([3, 4, 6]));
+  });
+  it('titles', () => {
+    expect(RHYTHM_LEVELS.slice(8).map((l) => l.title)).toEqual([
+      '6/8-Takt',
+      'Überbindungen',
+      'Alles gemischt',
+    ]);
+  });
+});
+
 describe('target onsets', () => {
   it('skips rests and tied notes', () => {
     const ex = {

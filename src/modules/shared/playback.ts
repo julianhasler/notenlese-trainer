@@ -11,7 +11,10 @@ import { PPQ } from '../../core/model/types';
 
 export type PlaybackOptions = {
   bpm: number;
+  /** Clicks per measure. */
   beatsPerMeasure: number;
+  /** Ticks between clicks (default PPQ; 6/8 = dotted quarter, 720). */
+  clickTicks?: number;
   countInBeats: number;
   totalTicks: number;
   /** Target onsets (ticks from the exercise start). */
@@ -42,8 +45,8 @@ export type Playback = {
  * Countdown runs through Tone.Draw; the cursor is a rAF loop compared against the audio clock.
  */
 export function startPlayback(o: PlaybackOptions): Playback {
-  const beatSec = 60 / o.bpm;
-  const secPerTick = beatSec / PPQ;
+  const secPerTick = 60 / o.bpm / PPQ;
+  const beatSec = (o.clickTicks ?? PPQ) * secPerTick;
   const countInSec = o.countInBeats * beatSec;
   const events: ScheduledEvent[] = [];
 
@@ -57,7 +60,7 @@ export function startPlayback(o: PlaybackOptions): Playback {
   }
   events.push({ at: countInSec, run: () => {}, draw: () => o.onCountdown?.(null) });
 
-  const totalBeats = Math.round(o.totalTicks / PPQ);
+  const totalBeats = Math.round(o.totalTicks / (o.clickTicks ?? PPQ));
   if (o.metronome) {
     for (let b = 0; b < totalBeats; b++) {
       events.push({

@@ -1,4 +1,5 @@
-import { DUR, type RhythmEvent, type TimeSignature } from '../model/types';
+import { measureTicks } from '../model/measure';
+import { DUR, PPQ, type RhythmEvent, type TimeSignature } from '../model/types';
 
 /**
  * A cell is a short, notation-correct building block that fills one or two beats
@@ -20,6 +21,7 @@ export type Cell = {
 };
 
 const n = (duration: number): RhythmEvent => ({ kind: 'note', duration });
+const tie = (duration: number): RhythmEvent => ({ kind: 'note', duration, tiedFromPrevious: true });
 const r = (duration: number): RhythmEvent => ({ kind: 'rest', duration });
 const {
   whole,
@@ -99,6 +101,66 @@ export const CELLS: readonly Cell[] = [
     level: 8,
     triplet: true,
   },
+  // Level 9 – 6/8 (positions in quarter beats: 0 and 1.5)
+  {
+    id: '6:8-8-8',
+    beats: 1.5,
+    events: [n(eighth), n(eighth), n(eighth)],
+    level: 9,
+    starts: [0, 1.5],
+    meters: [6],
+  },
+  { id: '6:q.', beats: 1.5, events: [n(dottedQuarter)], level: 9, starts: [0, 1.5], meters: [6] },
+  {
+    id: '6:q-8',
+    beats: 1.5,
+    events: [n(quarter), n(eighth)],
+    level: 9,
+    starts: [0, 1.5],
+    meters: [6],
+  },
+  {
+    id: '6:8-q',
+    beats: 1.5,
+    events: [n(eighth), n(quarter)],
+    level: 9,
+    starts: [0, 1.5],
+    meters: [6],
+  },
+  { id: '6:h.', beats: 3, events: [n(dottedHalf)], level: 9, starts: [0], meters: [6] },
+  // Level 10 – ties across a beat
+  { id: 'q~q', beats: 2, events: [n(quarter), tie(quarter)], level: 10, meters: [3, 4] },
+  {
+    id: 'q~8-8',
+    beats: 2,
+    events: [n(quarter), tie(eighth), n(eighth)],
+    level: 10,
+    meters: [3, 4],
+  },
+  // Level 11 – syncopation tied over the beat, 6/8 with rests
+  {
+    id: '8-q~8',
+    beats: 2,
+    events: [n(eighth), n(quarter), tie(eighth)],
+    level: 11,
+    meters: [3, 4],
+  },
+  {
+    id: '6:8r-8-8',
+    beats: 1.5,
+    events: [r(eighth), n(eighth), n(eighth)],
+    level: 11,
+    starts: [0, 1.5],
+    meters: [6],
+  },
+  {
+    id: '6:8-8-8r',
+    beats: 1.5,
+    events: [n(eighth), n(eighth), r(eighth)],
+    level: 11,
+    starts: [0, 1.5],
+    meters: [6],
+  },
 ];
 
 export type RhythmLevel = {
@@ -111,6 +173,7 @@ export type RhythmLevel = {
 
 const FOUR: TimeSignature = { beats: 4, beatUnit: 4 };
 const THREE: TimeSignature = { beats: 3, beatUnit: 4 };
+const SIX: TimeSignature = { beats: 6, beatUnit: 8 };
 
 export const RHYTHM_LEVELS: readonly RhythmLevel[] = [
   {
@@ -169,6 +232,27 @@ export const RHYTHM_LEVELS: readonly RhythmLevel[] = [
     mnemonic: '„Ana-nas“: drei gleiche Silben pro Schlag; 3/4: „1 2 3“',
     meters: [FOUR, THREE],
   },
+  {
+    level: 9,
+    title: '6/8-Takt',
+    concept: 'Sechs Achtel pro Takt, in zwei Gruppen zu drei. Gezählt wird in zwei Schlägen.',
+    mnemonic: '„1 la li, 2 la li“: zwei Schläge, je drei Achtel',
+    meters: [SIX],
+  },
+  {
+    level: 10,
+    title: 'Überbindungen',
+    concept: 'Ein Haltebogen verbindet zwei Noten zu einem Ton; nur die erste wird angeschlagen.',
+    mnemonic: 'Ton halten über den Schlag hinweg, nicht neu anschlagen',
+    meters: [FOUR],
+  },
+  {
+    level: 11,
+    title: 'Alles gemischt',
+    concept: 'Alle Rhythmen aus 4/4, 3/4 und 6/8 durcheinander.',
+    mnemonic: 'Erst den Takt erkennen, dann zählen',
+    meters: [FOUR, THREE, SIX],
+  },
 ];
 
 export function cellById(id: string): Cell {
@@ -186,9 +270,15 @@ export function newCellsForLevel(level: number): Cell[] {
 }
 
 export function cellFits(cell: Cell, position: number, ts: TimeSignature): boolean {
-  const total = ts.beats;
+  const total = measureTicks(ts) / PPQ; // quarter beats; 6/8 = 3
   if (position + cell.beats > total) return false;
-  if (cell.meters && !cell.meters.includes(total)) return false;
+  // Unrestricted cells are quarter-based and never used in 6/8.
+  if (
+    ts.beatUnit === 8
+      ? !cell.meters?.includes(ts.beats)
+      : cell.meters && !cell.meters.includes(ts.beats)
+  )
+    return false;
   if (cell.starts && !cell.starts.includes(position)) return false;
   return true;
 }
