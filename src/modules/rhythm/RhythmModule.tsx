@@ -114,6 +114,7 @@ export function RhythmModule() {
   }
 
   async function start(demo: boolean) {
+    const compound = exercise.timeSignature.beatUnit === 8;
     await ensureAudio();
     pb.current?.stop();
     taps.current = [];
@@ -123,8 +124,10 @@ export function RhythmModule() {
     const window = 0.3;
     pb.current = startPlayback({
       bpm,
-      beatsPerMeasure: exercise.timeSignature.beats,
-      countInBeats: exercise.timeSignature.beats,
+      // 6/8: two clicks per bar (dotted quarters)
+      beatsPerMeasure: compound ? 2 : exercise.timeSignature.beats,
+      countInBeats: compound ? 2 : exercise.timeSignature.beats,
+      clickTicks: compound ? 720 : undefined,
       totalTicks,
       onsetTicks: onsets.map((o) => o.tick),
       metronome: demo ? true : metronome,
