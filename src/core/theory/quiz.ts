@@ -100,6 +100,7 @@ export function validateQuestion(q: Question): string[] {
   }
   if (q.display === 'flash' && !((q.flashMs ?? 0) > 0)) errors.push('flash needs flashMs > 0');
   if (q.display === 'hidden' && !q.audio) errors.push('hidden needs audio');
+  if (q.display === 'hidden' && !q.score) errors.push('hidden needs score');
   const pitches: Pitch[] = [
     ...(q.score?.measures.flatMap((m) =>
       [...(m.treble ?? []), ...(m.bass ?? [])].flatMap((e) => (e.kind === 'note' ? e.pitches : [])),

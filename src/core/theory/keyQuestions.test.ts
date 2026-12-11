@@ -73,6 +73,9 @@ describe('validateQuestion', () => {
     expect(validateQuestion({ ...base, display: 'flash' })).not.toEqual([]);
     expect(validateQuestion({ ...base, display: 'flash', flashMs: 500 })).toEqual([]);
     expect(validateQuestion({ ...base, display: 'hidden' })).not.toEqual([]);
+    const audio = { bpm: 100, notes: [] };
+    expect(validateQuestion({ ...base, display: 'hidden', audio })).not.toEqual([]);
+    expect(validateQuestion({ ...base, display: 'hidden', audio, score: noteScore })).toEqual([]);
   });
   it('rejects double accidentals', () => {
     const q = { ...base, audio: { bpm: 100, notes: [{ tick: 0, pitches: [{ step: 'C', alter: 2, octave: 4 }], durationTicks: 480 }] } };
@@ -140,6 +143,12 @@ describe('KEY_LEVELS', () => {
       }
     }
     expect(seenNone).toBe(true);
+    const q = KEY_LEVELS[3]!.generate(createRng(5), { 'keyacc:0:major': 1e9 });
+    expect(q.solution).toBe('In C-Dur hat kein Ton ein Vorzeichen.');
+    const a = KEY_LEVELS[3]!.generate(createRng(5), { 'keyacc:3:major': 1e9 });
+    expect(a.solution).toBe('In A-Dur sind Fis, Cis und Gis erhöht.');
+    const es = KEY_LEVELS[3]!.generate(createRng(5), { 'keyacc:-3:major': 1e9 });
+    expect(es.solution).toBe('In Es-Dur sind B, Es und As erniedrigt.');
   });
   it('level 7 is hidden with 8 audio notes', () => {
     const rng = createRng(1);
@@ -147,6 +156,7 @@ describe('KEY_LEVELS', () => {
       const q = KEY_LEVELS[6]!.generate(rng, {});
       expect(q.display).toBe('hidden');
       expect(q.audio!.notes).toHaveLength(8);
+      expect(q.score).toBeDefined();
     }
   });
 });

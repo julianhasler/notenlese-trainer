@@ -31,6 +31,9 @@ function signatureText(key: Key): string {
   return `${COUNT[acc.length - 1]} ${word} (${acc.map(name).join(', ')})`;
 }
 
+/** "Fis", "Fis und Cis", "Fis, Cis und Gis". */
+const listNames = (n: string[]): string => (n.length < 2 ? n.join('') : `${n.slice(0, -1).join(', ')} und ${n[n.length - 1]}`);
+
 function keyLevel(
   level: number,
   title: string,
@@ -111,7 +114,10 @@ const level4: QuizLevel = {
         options: [...LETTERS, { id: 'none', label: 'Keine' }],
         correct: acc.length === 0 ? ['none'] : acc.map((a) => a.step),
       },
-      solution: `${signatureText(key)}: ${keyName(key)}.`,
+      solution:
+        acc.length === 0
+          ? `In ${keyName(key)} hat kein Ton ein Vorzeichen.`
+          : `In ${keyName(key)} ${acc.length === 1 ? 'ist' : 'sind'} ${listNames(acc.map(name))} ${kind}.`,
     };
   },
 };
@@ -158,9 +164,9 @@ function scaleLevel(
         prompt: hidden ? 'Welche Tonleiter hörst du?' : `Welche Tonleiter ist das? (Grundton ${name(root)})`,
         display: hidden ? 'hidden' : 'show',
         answer: { kind: 'choice', options, correct: type },
-        solution: `${name(root)}-${SCALE_LABELS[type]}: ${HINTS[type]}`,
+        solution: `${SCALE_LABELS[type]} auf ${name(root)}: ${HINTS[type]}`,
       };
-      return hidden ? { ...q, audio: scoreToAudio(score, 100) } : { ...q, score };
+      return hidden ? { ...q, score, audio: scoreToAudio(score, 100) } : { ...q, score };
     },
   };
 }
