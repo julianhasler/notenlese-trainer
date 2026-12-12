@@ -14,6 +14,7 @@ import { computeCalibration, CALIBRATION_LIMIT_MS } from '../core/timing';
 import { useSpaceTap } from '../input/tapInput';
 import { navigate, type Route } from './router';
 import { useStore } from './store';
+import { useT } from './i18n';
 
 const BPM = 90;
 const CLICKS = 16; // 4 measures of quarters
@@ -30,6 +31,7 @@ export function CalibrationPage({ returnTo }: { returnTo: string | null }) {
   const taps = useRef<number[]>([]);
   const clicks = useRef<number[]>([]);
   const sched = useRef<Scheduler | null>(null);
+  const t = useT();
 
   useEffect(() => () => sched.current?.stop(), []);
 
@@ -69,11 +71,9 @@ export function CalibrationPage({ returnTo }: { returnTo: string | null }) {
     if (r.ok) {
       setResult(r.offsetMs);
     } else if (r.reason === 'too-few-taps') {
-      setMessage('Zu wenige Taps erkannt. Tippe bei jedem Klick mit, insgesamt 16 Mal.');
+      setMessage(t.calibration.tooFew);
     } else {
-      setMessage(
-        `Gemessen wurden ${r.offsetMs} ms. Das ist mehr als ±${CALIBRATION_LIMIT_MS} ms und vermutlich ein Fehler. Bitte wiederholen.`,
-      );
+      setMessage(t.calibration.outOfRange(r.offsetMs ?? 0, CALIBRATION_LIMIT_MS));
     }
   }
 
@@ -86,30 +86,19 @@ export function CalibrationPage({ returnTo }: { returnTo: string | null }) {
   return (
     <div className="page narrow">
       <PageHeader
-        title="Latenz kalibrieren"
-        subtitle="Damit deine Taps genau gemessen werden."
+        title={t.calibration.title}
+        subtitle={t.calibration.subtitle}
         tint="rhythm"
         icon={MetronomeIcon}
       />
-      <p className="lead">
-        Du hörst 4 Takte Klicks bei {BPM} BPM. Tippe bei jedem Klick mit, auf die Fläche unten oder
-        mit der Leertaste. Die ersten vier Taps zählen nicht (Einschwingen).
-      </p>
-      <p className="muted">
-        Bluetooth-Kopfhörer haben meist deutlich mehr Verzögerung (oft 150–250 ms). Wenn du das
-        Gerät wechselst, kalibriere neu.
-      </p>
-      {fallback && (
-        <p className="notice">
-          Dein Browser unterstützt die genaue Zeitmessung (getOutputTimestamp) nicht. Die
-          Kalibrierung ist hier besonders wichtig.
-        </p>
-      )}
+      <p className="lead">{t.calibration.lead(BPM)}</p>
+      <p className="muted">{t.calibration.bluetooth}</p>
+      {fallback && <p className="notice">{t.calibration.fallback}</p>}
       <p>
-        Aktueller Wert:{' '}
+        {t.calibration.current}{' '}
         <strong>
           {data.settings.calibrationOffsetMs === null
-            ? 'nicht kalibriert'
+            ? t.calibration.notCalibrated
             : `${data.settings.calibrationOffsetMs} ms`}
         </strong>
       </p>
@@ -124,7 +113,7 @@ export function CalibrationPage({ returnTo }: { returnTo: string | null }) {
           }
         }}
         onClick={() => phase !== 'running' && void start()}
-        aria-label={phase === 'running' ? 'Tippen' : 'Kalibrierung starten'}
+        aria-label={phase === 'running' ? t.calibration.tap : t.calibration.startAria}
       >
         {phase === 'running' ? (
           <span className="beats" aria-live="off">
@@ -132,11 +121,11 @@ export function CalibrationPage({ returnTo }: { returnTo: string | null }) {
               <span key={i} className={`beat-dot ${beat >= 0 && beat % 4 === i ? 'on' : ''}`} />
             ))}
             <span className="tap-hint">
-              Takt {beat < 0 ? 1 : Math.floor(beat / 4) + 1} von 4 · tippen
+              {t.calibration.barOf(beat < 0 ? 1 : Math.floor(beat / 4) + 1)}
             </span>
           </span>
         ) : (
-          <span>{phase === 'done' ? 'Nochmal messen' : 'Start'}</span>
+          <span>{phase === 'done' ? t.calibration.again : t.common.start}</span>
         )}
       </button>
 
@@ -145,19 +134,15 @@ export function CalibrationPage({ returnTo }: { returnTo: string | null }) {
         {result !== null && (
           <div className="result-box">
             <p>
-              Gemessene Verzögerung: <strong>{result} ms</strong>{' '}
-              {result > 0
-                ? '(deine Taps kommen später an als der Klick)'
-                : result < 0
-                  ? '(du tippst früher)'
-                  : ''}
+              {t.calibration.measured} <strong>{result} ms</strong>{' '}
+              {result > 0 ? t.calibration.late : result < 0 ? t.calibration.early : ''}
             </p>
             <div className="row">
               <button type="button" className="btn btn-primary" onClick={accept}>
-                Übernehmen
+                {t.calibration.accept}
               </button>
               <button type="button" className="btn" onClick={() => void start()}>
-                Wiederholen
+                {t.calibration.repeat}
               </button>
             </div>
           </div>

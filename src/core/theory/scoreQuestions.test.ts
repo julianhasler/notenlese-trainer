@@ -38,12 +38,12 @@ describe('buildPieceQuestions', () => {
   it('key: major by default, minor when the final bass is the relative minor tonic', () => {
     const d = buildPieceQuestions(
       facts({ fifths: 2, finalBass: { step: 'D', alter: 0 } }),
-      createRng(1),
+      createRng(1), 'de',
     );
     expect(of(d, prompts.key).map(correctLabel)).toEqual(['D-Dur']);
     const h = buildPieceQuestions(
       facts({ fifths: 2, finalBass: { step: 'B', alter: 0 } }),
-      createRng(1),
+      createRng(1), 'de',
     );
     expect(of(h, prompts.key).map(correctLabel)).toEqual(['h-Moll']);
   });
@@ -51,7 +51,7 @@ describe('buildPieceQuestions', () => {
   it('key: no question when the final bass fits neither tonic and the file gives no mode', () => {
     const qs = buildPieceQuestions(
       facts({ fifths: 2, finalBass: { step: 'A', alter: 0 } }),
-      createRng(1),
+      createRng(1), 'de',
     );
     expect(of(qs, prompts.key)).toEqual([]);
   });
@@ -59,13 +59,13 @@ describe('buildPieceQuestions', () => {
   it('key: mode from the file wins', () => {
     const qs = buildPieceQuestions(
       facts({ fifths: 0, mode: 'minor', finalBass: { step: 'C', alter: 0 } }),
-      createRng(1),
+      createRng(1), 'de',
     );
     expect(of(qs, prompts.key).map(correctLabel)).toEqual(['a-Moll']);
   });
 
   it('no key question without a key signature', () => {
-    const qs = buildPieceQuestions(facts({ time: { beats: 3, beatUnit: 4 } }), createRng(1));
+    const qs = buildPieceQuestions(facts({ time: { beats: 3, beatUnit: 4 } }), createRng(1), 'de');
     expect(of(qs, prompts.key)).toEqual([]);
     expect(of(qs, prompts.time).map(correctLabel)).toEqual(['3/4']);
   });
@@ -73,7 +73,7 @@ describe('buildPieceQuestions', () => {
   it('chord questions only where identifyChord recognises a chord', () => {
     const qs = buildPieceQuestions(
       facts({ slices: [slice(0, 'C4', 'E4', 'G4'), slice(1, 'C4', 'D4')] }),
-      createRng(1),
+      createRng(1), 'de',
     );
     expect(qs.map(correctLabel)).toEqual(['C-Dur']);
     expect(qs[0]!.cursorStep).toBe(0);
@@ -97,6 +97,7 @@ describe('buildPieceQuestions', () => {
           slices,
         }),
         createRng(seed),
+        'de',
       );
       expect(qs.length).toBe(10);
       expect(of(qs, prompts.key)).toHaveLength(1);
@@ -113,6 +114,6 @@ describe('buildPieceQuestions', () => {
   });
 
   it('nothing to ask gives an empty list', () => {
-    expect(buildPieceQuestions(facts({}), createRng(1))).toEqual([]);
+    expect(buildPieceQuestions(facts({}), createRng(1), 'de')).toEqual([]);
   });
 });

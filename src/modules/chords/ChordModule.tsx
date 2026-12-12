@@ -3,7 +3,7 @@ import { ensureAudio, playNotes, waitForPiano } from '../../audio';
 import { frequency } from '../../core/model/pitch';
 import type { Alter, Step } from '../../core/model/types';
 import { STEPS } from '../../core/model/types';
-import { formatGerman } from '../../core/pitch/format';
+import { formatNote } from '../../core/pitch/format';
 import { keyToStep } from '../../core/pitch/answer';
 import {
   QUALITY_LABELS,
@@ -28,6 +28,7 @@ import {
 import { NotesView } from '../../notation/NotationView';
 import { ScoreView } from '../../notation/ScoreView';
 import { useStore } from '../../app/store';
+import { useLang, useT } from '../../app/i18n';
 import {
   ConceptCard,
   LevelPicker,
@@ -44,12 +45,6 @@ import { useGuardedKeydown } from '../../input/tapInput';
 type AlterKey = '0' | '1' | '-1';
 type Given = { step: Step; alter: Alter; quality: ChordQuality; correct: boolean };
 
-const ALTER_OPTIONS: { value: AlterKey; label: string }[] = [
-  { value: '0', label: '♮' },
-  { value: '1', label: '♯ -is' },
-  { value: '-1', label: '♭ -es' },
-];
-
 export function ChordModule() {
   const { data, update } = useStore();
   const progress = data.progress.chords;
@@ -65,6 +60,8 @@ export function ChordModule() {
   const timers = useRef<number[]>([]);
   const lvl = CHORD_LEVELS.find((l) => l.level === level)!;
   const s = data.settings;
+  const t = useT();
+  const lang = useLang();
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
@@ -162,7 +159,7 @@ export function ChordModule() {
       play(chord);
       return true;
     }
-    const st = keyToStep(e.key, s.englishNoteNames);
+    const st = keyToStep(e.key, s.englishNoteNames, lang);
     if (st) {
       setStep(st);
       return true;
@@ -190,15 +187,20 @@ export function ChordModule() {
   const voicing = chord ? sounding(chord) : [];
   const grand = chord && lvl.grandStaff ? voiceGrandStaff(chord) : null;
   const revealed = !lvl.hidden || given !== null;
-  const toneList = voicing.map((p) => formatGerman(p)).join('–');
-  const picked = step ? formatGerman({ step, alter: Number(alter) as Alter, octave: 4 }) : null;
-  const letter = (st: Step) => formatGerman({ step: st, alter: 0, octave: 4 });
+  const toneList = voicing.map((p) => formatNote(p, lang)).join('–');
+  const picked = step ? formatNote({ step, alter: Number(alter) as Alter, octave: 4 }, lang) : null;
+  const letter = (st: Step) => formatNote({ step: st, alter: 0, octave: 4 }, lang);
+  const alterOptions: { value: AlterKey; label: string }[] = [
+    { value: '0', label: t.chords.natural },
+    { value: '1', label: t.chords.sharp },
+    { value: '-1', label: t.chords.flat },
+  ];
 
   return (
     <div className="page">
       <PageHeader
-        title="Akkorde"
-        subtitle="Dreiklänge und Septakkorde erkennen, auch in Umkehrungen."
+        title={t.nav.chords}
+        subtitle={t.modules.chords.subtitle}
         tint="chords"
         icon={ChordIcon}
       />
@@ -210,15 +212,12 @@ export function ChordModule() {
           concept={lvl.concept}
           mnemonic={lvl.mnemonic}
         />
-        <section className="stage" aria-label="Übung">
+        <section className="stage" aria-label={t.common.exercise}>
           {!chord ? (
             <div className="start-box">
-              <p>
-                Ein Akkord erscheint. Wähle zuerst den Grundton, dann die Akkordart. Eine Runde hat
-                10 Aufgaben.
-              </p>
+              <p>{t.chords.intro}</p>
               <button type="button" className="btn btn-primary" onClick={() => void start()}>
-                Start
+                {t.common.start}
               </button>
             </div>
           ) : summary ? (
@@ -245,21 +244,21 @@ export function ChordModule() {
                           },
                         ],
                       }}
-                      ariaLabel="Akkord im grossen System"
+                      ariaLabel={t.chords.grandAria}
                       maxWidth={240}
                     />
                   ) : (
                     <NotesView
                       clef="treble"
                       columns={[voicing]}
-                      ariaLabel="Akkord im Violinschlüssel"
+                      ariaLabel={t.chords.trebleAria}
                       maxWidth={240}
                     />
                   )
                 ) : (
                   <div className="hidden-notes">
                     <span aria-hidden="true">?</span>
-                    <p className="muted">Noten verdeckt, hör genau hin.</p>
+                    <p className="muted">{t.common.notesHidden}</p>
                   </div>
                 )}
                 {names && revealed && !given && <p className="help-letter">{toneList}</p>}
@@ -268,21 +267,22 @@ export function ChordModule() {
                 {given &&
                   (given.correct ? (
                     <span className="ok-text">
-                      <CheckIcon /> {chordName(chord)},{' '}
-                      {inversionName(chord.quality, chord.inversion)}: {toneList}
+                      <CheckIcon /> {chordName(chord, lang)},{' '}
+                      {inversionName(chord.quality, chord.inversion, lang)}: {toneList}
                     </span>
                   ) : (
                     <span className="bad-text">
-                      <CrossIcon /> Richtig: {chordName(chord)},{' '}
-                      {inversionName(chord.quality, chord.inversion)}: {toneList}. Deine Antwort:{' '}
-                      {chordName({ root: given, quality: given.quality })}
+                      <CrossIcon /> {t.common.correctIs} {chordName(chord, lang)},{' '}
+                      {inversionName(chord.quality, chord.inversion, lang)}: {toneList}.{' '}
+                      {t.chords.yourAnswer} {chordName({ root: given, quality: given.quality }, lang)}
                     </span>
                   ))}
               </div>
 
               <div className="chord-answer">
                 <p className="answer-label" id="root-label">
-                  1. Grundton{picked && <strong> {picked}</strong>}
+                  {t.chords.root}
+                  {picked && <strong> {picked}</strong>}
                 </p>
                 <div className="answer-grid seven" role="group" aria-labelledby="root-label">
                   {STEPS.map((st) => {
@@ -302,13 +302,13 @@ export function ChordModule() {
                   })}
                 </div>
                 <Segmented
-                  label="Vorzeichen des Grundtons"
+                  label={t.chords.rootAccidental}
                   value={alter}
-                  options={ALTER_OPTIONS}
+                  options={alterOptions}
                   onChange={(v) => !given && setAlter(v)}
                 />
                 <p className="answer-label" id="quality-label">
-                  2. Akkordart
+                  {t.chords.quality}
                 </p>
                 <div className="answer-grid quality" role="group" aria-labelledby="quality-label">
                   {lvl.qualities.map((q, i) => {
@@ -323,7 +323,7 @@ export function ChordModule() {
                         disabled={!step && !given}
                         aria-keyshortcuts={`${i + 1}`}
                       >
-                        {QUALITY_LABELS[q]}
+                        {QUALITY_LABELS[q][lang]}
                       </button>
                     );
                   })}
@@ -332,10 +332,10 @@ export function ChordModule() {
 
               <div className="row">
                 <button type="button" className="btn" onClick={() => play(chord)}>
-                  <SpeakerIcon /> Anhören
+                  <SpeakerIcon /> {t.common.listen}
                 </button>
                 <button type="button" className="btn" onClick={() => play(chord, true)}>
-                  Gebrochen
+                  {t.chords.broken}
                 </button>
                 <button
                   type="button"
@@ -343,31 +343,28 @@ export function ChordModule() {
                   disabled={!given}
                   onClick={advance}
                 >
-                  Weiter
+                  {t.common.next}
                 </button>
               </div>
             </>
           )}
           <div className="stats">
-            <Stat tone={stats.right ? 'good' : undefined} label="Richtig" value={stats.right} />
-            <Stat tone={stats.wrong ? 'bad' : undefined} label="Falsch" value={stats.wrong} />
+            <Stat tone={stats.right ? 'good' : undefined} label={t.common.right} value={stats.right} />
+            <Stat tone={stats.wrong ? 'bad' : undefined} label={t.common.wrong} value={stats.wrong} />
             <Stat
-              label="Quote"
+              label={t.common.rate}
               value={stats.answered ? `${Math.round((stats.right / stats.answered) * 100)} %` : '–'}
             />
           </div>
         </section>
-        <aside className="options" aria-label="Optionen">
+        <aside className="options" aria-label={t.common.options}>
           <Toggle
-            label="Hilfe: Tonnamen zeigen"
-            hint="Antworten mit Hilfe zählen nicht für die Wiederholung."
+            label={t.chords.help}
+            hint={t.common.helpNoRepeat}
             checked={names}
             onChange={setNames}
           />
-          <p className="muted small">
-            Tasten: Buchstabe für den Grundton, # oder - für das Vorzeichen, 1–
-            {lvl.qualities.length} für die Akkordart, R anhören, Enter weiter.
-          </p>
+          <p className="muted small">{t.chords.keys(lvl.qualities.length)}</p>
         </aside>
       </div>
     </div>

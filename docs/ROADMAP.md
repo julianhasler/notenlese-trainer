@@ -1,4 +1,4 @@
-# Roadmap – Notenlese-Trainer
+# Roadmap – Music Coach
 
 Pro Session eine Phase. Jede Phase endet mit grünem `npm test`, `npm run typecheck`, `npm run lint` und abgehakten Checkboxen. Unter jeder Phase steht ein Start-Prompt zum Kopieren in Claude Code.
 
@@ -120,7 +120,7 @@ Tipp: Für Phase 1, 3 und 7 zuerst den Plan-Modus nutzen (Shift+Tab), Plan prüf
 - [x] Einstellungen-Seite (Kalibrierung, Notennamen, Ton, Oktavformat, Export/Reset der Daten)
 - [x] Barrierefreiheit: Tastatur überall, Fokuszustände, Feedback nicht nur über Farbe
 - [ ] Responsiv ab 360 px, Touch getestet
-- [x] Deployment als statische Seite: GitHub Pages, https://julianhasler.github.io/notenlese-trainer/ (Workflow .github/workflows/deploy.yml)
+- [x] Deployment als statische Seite: GitHub Pages, https://julianhasler.github.io/music-coach/ (Workflow .github/workflows/deploy.yml)
 
 ---
 

@@ -14,12 +14,12 @@ const pitchesOf = (ev: ScoreEvent[] = []): Pitch[] => ev.flatMap((e) => (e.kind 
 const questions = (level: number, n = 500): Question[] => {
   const rng = createRng(level * 1000 + 7);
   const l = READING_LEVELS.find((x) => x.level === level)!;
-  return Array.from({ length: n }, () => l.generate(rng, {}));
+  return Array.from({ length: n }, () => l.generate(rng, {}, 'de'));
 };
 
 describe('READING_LEVELS', () => {
   it('has the five levels', () => {
-    expect(READING_LEVELS.map((l) => l.title)).toEqual([
+    expect(READING_LEVELS.map((l) => l.title.de)).toEqual([
       'Blitz-Takt', 'Blitz-Takt Bass', 'Muster erkennen', 'Fehler finden', 'Blitz-Takt beide Hände',
     ]);
   });

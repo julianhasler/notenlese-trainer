@@ -1,4 +1,5 @@
 import { diatonicIndex, midiNumber } from '../model/pitch';
+import type { Lang, Localized } from '../i18n';
 import type { Pitch } from '../model/types';
 
 export type Quality = 'P' | 'M' | 'm' | 'd' | 'A';
@@ -31,31 +32,34 @@ export function computeInterval(a: Pitch, b: Pitch): Interval {
   return { number, simple, quality };
 }
 
-export const INTERVAL_NAMES: Record<number, string> = {
-  1: 'Prime',
-  2: 'Sekunde',
-  3: 'Terz',
-  4: 'Quarte',
-  5: 'Quinte',
-  6: 'Sexte',
-  7: 'Septime',
-  8: 'Oktave',
+export const INTERVAL_NAMES: Record<number, Localized> = {
+  1: { de: 'Prime', en: 'unison' },
+  2: { de: 'Sekunde', en: 'second' },
+  3: { de: 'Terz', en: 'third' },
+  4: { de: 'Quarte', en: 'fourth' },
+  5: { de: 'Quinte', en: 'fifth' },
+  6: { de: 'Sexte', en: 'sixth' },
+  7: { de: 'Septime', en: 'seventh' },
+  8: { de: 'Oktave', en: 'octave' },
 };
 
-const QUALITY_NAMES: Record<Quality, string> = {
-  P: 'reine',
-  M: 'grosse',
-  m: 'kleine',
-  d: 'verminderte',
-  A: 'übermässige',
+/** Adjective forms: German inflected ("grosse Terz"), English plain ("major third"). */
+const QUALITY_NAMES: Record<Quality, Localized> = {
+  P: { de: 'reine', en: 'perfect' },
+  M: { de: 'grosse', en: 'major' },
+  m: { de: 'kleine', en: 'minor' },
+  d: { de: 'verminderte', en: 'diminished' },
+  A: { de: 'übermässige', en: 'augmented' },
 };
 
+/** "grosse Terz" / "major third"; English unison and octave keep "perfect". */
 export function formatInterval(
   iv: Pick<Interval, 'simple' | 'quality'>,
   withQuality = true,
+  lang: Lang = 'de',
 ): string {
-  const name = INTERVAL_NAMES[iv.simple] ?? `${iv.simple}`;
-  return withQuality ? `${QUALITY_NAMES[iv.quality]} ${name}` : name;
+  const name = INTERVAL_NAMES[iv.simple]?.[lang] ?? `${iv.simple}`;
+  return withQuality ? `${QUALITY_NAMES[iv.quality][lang]} ${name}` : name;
 }
 
 /** Short code like "m3", "P5", "A4" – used as SRS key and answer id. */

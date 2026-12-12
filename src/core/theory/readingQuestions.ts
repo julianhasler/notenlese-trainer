@@ -1,7 +1,8 @@
 import type { Rng } from '../model/rng';
 import { DUR, STEPS, type Pitch, type TimeSignature } from '../model/types';
 import { cellFits, cellsForLevel } from '../rhythm/cells';
-import { formatGerman } from '../pitch/format';
+import { tr, type Lang, type Localized } from '../i18n';
+import { formatNote } from '../pitch/format';
 import { alterInKey, keyFifths, MAJOR_KEYS, type Key } from './keys';
 import {
   pickWeighted,
@@ -23,7 +24,6 @@ const fromDia = (d: number, key: Key): Pitch => {
   const step = STEPS[((d % 7) + 7) % 7]!;
   return { step, alter: alterInKey(step, key), octave: Math.floor(d / 7) };
 };
-const German = (p: Pitch): string => formatGerman(p, 'none');
 const noteEvent = (p: Pitch, duration: number): ScoreEvent => ({ kind: 'note', pitches: [p], duration });
 
 type Opts = { clef: Staff; key: Key; rhythmLevel: number; low: Pitch; high: Pitch };
@@ -60,8 +60,8 @@ export function melodyBar(rng: Rng, { key, rhythmLevel, low, high }: Opts): Scor
   throw new Error('melodyBar: no bar with 3 to 8 notes found');
 }
 
-const LETTERS = (key: Key): QuizOption[] =>
-  STEPS.map((step) => ({ id: step, label: German({ step, alter: alterInKey(step, key), octave: 4 }) }));
+const LETTERS = (key: Key, lang: Lang): QuizOption[] =>
+  STEPS.map((step) => ({ id: step, label: formatNote({ step, alter: alterInKey(step, key), octave: 4 }, lang) }));
 const COUNTS: QuizOption[] = [3, 4, 5, 6, 7, 8].map((n) => ({ id: String(n), label: String(n) }));
 const notesOf = (ev: ScoreEvent[]): Pitch[] => ev.flatMap((e) => (e.kind === 'note' ? [e.pitches[0]!] : []));
 const onsetCount = (ev: ScoreEvent[]): number => ev.filter((e) => e.kind === 'note' && !e.tiedFromPrevious).length;
@@ -70,14 +70,19 @@ const BASS = { low: { step: 'E', alter: 0, octave: 2 }, high: { step: 'C', alter
 const RANGES = { treble: TREBLE, bass: BASS } as const;
 
 type LetterType = 'highest' | 'lowest' | 'first' | 'last';
-const TYPE_PROMPT: Record<LetterType | 'count', string> = {
-  highest: 'Welcher Ton war der höchste?',
-  lowest: 'Welcher Ton war der tiefste?',
-  first: 'Welcher Ton war der erste?',
-  last: 'Welcher Ton war der letzte?',
-  count: 'Wie viele Noten waren es?',
+const TYPE_PROMPT: Record<LetterType | 'count', Localized> = {
+  highest: { de: 'Welcher Ton war der höchste?', en: 'Which note was the highest?' },
+  lowest: { de: 'Welcher Ton war der tiefste?', en: 'Which note was the lowest?' },
+  first: { de: 'Welcher Ton war der erste?', en: 'Which note was the first?' },
+  last: { de: 'Welcher Ton war der letzte?', en: 'Which note was the last?' },
+  count: { de: 'Wie viele Noten waren es?', en: 'How many notes were there?' },
 };
-const TYPE_WORD: Record<LetterType, string> = { highest: 'höchste', lowest: 'tiefste', first: 'erste', last: 'letzte' };
+const TYPE_WORD: Record<LetterType, Localized> = {
+  highest: { de: 'höchste', en: 'highest' },
+  lowest: { de: 'tiefste', en: 'lowest' },
+  first: { de: 'erste', en: 'first' },
+  last: { de: 'letzte', en: 'last' },
+};
 
 function pickNote(type: LetterType, notes: Pitch[]): Pitch {
   if (type === 'first') return notes[0]!;
@@ -86,28 +91,35 @@ function pickNote(type: LetterType, notes: Pitch[]): Pitch {
   return notes.reduce((a, b) => (sign * (dia(b) - dia(a)) > 0 ? b : a));
 }
 
-function flashLevel(level: number, title: string, concept: string, clef: Staff): QuizLevel {
+function flashLevel(level: number, title: Localized, concept: Localized, clef: Staff): QuizLevel {
   const types = ['highest', 'lowest', 'first', 'last', 'count'] as const;
   return {
     level,
     title,
     concept,
-    mnemonic: 'Zuerst Anfang und Ende merken, dann die Spitzen.',
-    generate(rng, weights) {
+    mnemonic: {
+      de: 'Zuerst Anfang und Ende merken, dann die Spitzen.',
+      en: 'Remember the start and the end first, then the peaks.',
+    },
+    generate(rng, weights, lang) {
       const type = pickWeighted(rng, types, (t) => `read:${level}:${t}`, weights);
       const key = rng.pick(READ_KEYS);
       const events = melodyBar(rng, { clef, key, rhythmLevel: 5, ...RANGES[clef] });
       const score: ScoreSpec = { staves: clef, key, time: FOUR_FOUR, measures: [{ [clef]: events }] };
-      const base = { srsKey: `read:${level}:${type}`, prompt: TYPE_PROMPT[type], score, display: 'flash' as const, flashMs: 3000 };
+      const base = { srsKey: `read:${level}:${type}`, prompt: TYPE_PROMPT[type][lang], score, display: 'flash' as const, flashMs: 3000 };
       if (type === 'count') {
         const n = String(onsetCount(events));
-        return { ...base, answer: { kind: 'choice', options: COUNTS, correct: n }, solution: `Es waren ${n} Noten.` };
+        return { ...base, answer: { kind: 'choice', options: COUNTS, correct: n }, solution: tr(lang, `Es waren ${n} Noten.`, `There were ${n} notes.`) };
       }
       const p = pickNote(type, notesOf(events));
       return {
         ...base,
-        answer: { kind: 'choice', options: LETTERS(key), correct: p.step },
-        solution: `Der ${TYPE_WORD[type]} Ton war ${German(p)}.`,
+        answer: { kind: 'choice', options: LETTERS(key, lang), correct: p.step },
+        solution: tr(
+          lang,
+          `Der ${TYPE_WORD[type].de} Ton war ${formatNote(p, lang)}.`,
+          `The ${TYPE_WORD[type].en} note was ${formatNote(p, lang)}.`,
+        ),
       };
     },
   };
@@ -116,12 +128,32 @@ function flashLevel(level: number, title: string, concept: string, clef: Staff):
 // ---- Level 3: patterns ----
 
 export type PatternId = 'scale' | 'arpeggio' | 'alberti' | 'block' | 'repeat';
-const PATTERNS: { id: PatternId; label: string; hint: string }[] = [
-  { id: 'scale', label: 'Tonleiterlauf', hint: 'Töne in Schritten nacheinander auf- oder abwärts.' },
-  { id: 'arpeggio', label: 'Gebrochener Dreiklang', hint: 'Terzen übereinander, nacheinander gespielt.' },
-  { id: 'alberti', label: 'Alberti-Bass', hint: 'tief - hoch - Mitte - hoch.' },
-  { id: 'block', label: 'Akkord', hint: 'Mehrere Töne gleichzeitig.' },
-  { id: 'repeat', label: 'Tonrepetition', hint: 'Derselbe Ton mehrmals hintereinander.' },
+const PATTERNS: { id: PatternId; label: Localized; hint: Localized }[] = [
+  {
+    id: 'scale',
+    label: { de: 'Tonleiterlauf', en: 'Scale run' },
+    hint: { de: 'Töne in Schritten nacheinander auf- oder abwärts.', en: 'notes moving step by step, up or down.' },
+  },
+  {
+    id: 'arpeggio',
+    label: { de: 'Gebrochener Dreiklang', en: 'Broken chord' },
+    hint: { de: 'Terzen übereinander, nacheinander gespielt.', en: 'stacked thirds played one after another.' },
+  },
+  {
+    id: 'alberti',
+    label: { de: 'Alberti-Bass', en: 'Alberti bass' },
+    hint: { de: 'tief - hoch - Mitte - hoch.', en: 'low - high - middle - high.' },
+  },
+  {
+    id: 'block',
+    label: { de: 'Akkord', en: 'Chord' },
+    hint: { de: 'Mehrere Töne gleichzeitig.', en: 'several notes at once.' },
+  },
+  {
+    id: 'repeat',
+    label: { de: 'Tonrepetition', en: 'Repeated note' },
+    hint: { de: 'Derselbe Ton mehrmals hintereinander.', en: 'the same note several times in a row.' },
+  },
 ];
 
 /** Which recognisable patterns a bar contains (canonical order, each at most once). */
@@ -201,21 +233,27 @@ function patternBar(rng: Rng, id: PatternId, key: Key, staff: Staff): ScoreEvent
 
 const level3: QuizLevel = {
   level: 3,
-  title: 'Muster erkennen',
-  concept: 'Viele Takte bestehen aus wiederkehrenden Bausteinen: Läufe, Dreiklänge, Alberti-Bässe, Akkorde und Tonwiederholungen.',
-  mnemonic: 'Schritte = Lauf, Terzen = Dreiklang, tief-hoch-Mitte-hoch = Alberti',
-  generate(rng, weights) {
+  title: { de: 'Muster erkennen', en: 'Spot patterns' },
+  concept: {
+    de: 'Viele Takte bestehen aus wiederkehrenden Bausteinen: Läufe, Dreiklänge, Alberti-Bässe, Akkorde und Tonwiederholungen.',
+    en: 'Many bars are built from familiar blocks: runs, broken chords, Alberti basses, chords and repeated notes.',
+  },
+  mnemonic: {
+    de: 'Schritte = Lauf, Terzen = Dreiklang, tief-hoch-Mitte-hoch = Alberti',
+    en: 'Steps = run, thirds = broken chord, low-high-middle-high = Alberti',
+  },
+  generate(rng, weights, lang) {
     const pattern = pickWeighted(rng, PATTERNS, (p) => `read:3:${p.id}`, weights);
     const staff = rng.pick<Staff>(['treble', 'bass']);
     const key = rng.pick(READ_KEYS);
     const events = patternBar(rng, pattern.id, key, staff);
     return {
       srsKey: `read:3:${pattern.id}`,
-      prompt: 'Welches Muster steckt in diesem Takt?',
+      prompt: tr(lang, 'Welches Muster steckt in diesem Takt?', 'Which pattern is in this bar?'),
       score: { staves: staff, key, time: FOUR_FOUR, measures: [{ [staff]: events }] },
       display: 'show',
-      answer: { kind: 'choice', options: PATTERNS.map((p) => ({ id: p.id, label: p.label })), correct: pattern.id },
-      solution: `${pattern.label}: ${pattern.hint}`,
+      answer: { kind: 'choice', options: PATTERNS.map((p) => ({ id: p.id, label: p.label[lang] })), correct: pattern.id },
+      solution: `${pattern.label[lang]}: ${pattern.hint[lang]}`,
     };
   },
 };
@@ -224,10 +262,16 @@ const level3: QuizLevel = {
 
 const level4: QuizLevel = {
   level: 4,
-  title: 'Fehler finden',
-  concept: 'Beim Hören hilft die Notenzeile als Landkarte: Wo weicht der Klang vom Notierten ab?',
-  mnemonic: 'Beim Mitlesen den Finger mitführen und beim Abweichen anhalten.',
-  generate(rng, weights) {
+  title: { de: 'Fehler finden', en: 'Spot the mistake' },
+  concept: {
+    de: 'Beim Hören hilft die Notenzeile als Landkarte: Wo weicht der Klang vom Notierten ab?',
+    en: 'While listening, use the staff as a map: where does the sound differ from the written notes?',
+  },
+  mnemonic: {
+    de: 'Beim Mitlesen den Finger mitführen und beim Abweichen anhalten.',
+    en: 'Follow along with your finger and stop where it sounds different.',
+  },
+  generate(rng, weights, lang) {
     const key = rng.pick(READ_KEYS);
     const opts = { clef: 'treble' as const, key, rhythmLevel: 3, ...TREBLE };
     const measures = [melodyBar(rng, opts), melodyBar(rng, opts)];
@@ -250,12 +294,16 @@ const level4: QuizLevel = {
       const ref: NoteRef = { measure: m, staff: 'treble', index: i };
       return {
         srsKey: `read:4:${type}`,
-        prompt: 'Eine Note klingt anders, als sie notiert ist. Welche?',
+        prompt: tr(lang, 'Eine Note klingt anders, als sie notiert ist. Welche?', 'One note sounds different from what is written. Which one?'),
         score: { staves: 'treble', key, time: FOUR_FOUR, measures: measures.map((ev) => ({ treble: ev })) },
         display: 'show',
         audio: scoreToAudio({ staves: 'treble', key, time: FOUR_FOUR, measures: played.map((ev) => ({ treble: ev })) }, 90),
         answer: { kind: 'note', correct: ref },
-        solution: `Notiert ${German(p)}, gespielt ${German(newP)}.`,
+        solution: tr(
+          lang,
+          `Notiert ${formatNote(p, lang)}, gespielt ${formatNote(newP, lang)}.`,
+          `Written ${formatNote(p, lang)}, played ${formatNote(newP, lang)}.`,
+        ),
       };
     }
     throw new Error('level 4: no changeable note found');
@@ -266,10 +314,16 @@ const level4: QuizLevel = {
 
 const level5: QuizLevel = {
   level: 5,
-  title: 'Blitz-Takt beide Hände',
-  concept: 'Im Klaviersystem liest du zwei Zeilen gleichzeitig: oben die Melodie, unten die Begleitung.',
-  mnemonic: 'Rechte Hand: Melodie. Linke Hand: Akkordtöne von Tonika oder Dominante.',
-  generate(rng, weights) {
+  title: { de: 'Blitz-Takt beide Hände', en: 'Flash bar, both hands' },
+  concept: {
+    de: 'Im Klaviersystem liest du zwei Zeilen gleichzeitig: oben die Melodie, unten die Begleitung.',
+    en: 'On the grand staff you read two lines at once: the melody on top, the accompaniment below.',
+  },
+  mnemonic: {
+    de: 'Rechte Hand: Melodie. Linke Hand: Akkordtöne von Tonika oder Dominante.',
+    en: 'Right hand: melody. Left hand: chord tones of the tonic or dominant.',
+  },
+  generate(rng, weights, lang) {
     const type = pickWeighted(rng, ['right', 'left'] as const, (t) => `read:5:${t}`, weights);
     const key = rng.pick(READ_KEYS);
     const right = melodyBar(rng, { clef: 'treble', key, rhythmLevel: 3, ...TREBLE });
@@ -281,19 +335,42 @@ const level5: QuizLevel = {
     const p = type === 'right' ? pickNote('highest', notesOf(right)) : pickNote('lowest', notesOf(left));
     return {
       srsKey: `read:5:${type}`,
-      prompt: type === 'right' ? 'Welcher Ton war der höchste der rechten Hand?' : 'Welcher Ton war der tiefste der linken Hand?',
+      prompt:
+        type === 'right'
+          ? tr(lang, 'Welcher Ton war der höchste der rechten Hand?', 'Which was the highest note in the right hand?')
+          : tr(lang, 'Welcher Ton war der tiefste der linken Hand?', 'Which was the lowest note in the left hand?'),
       score: { staves: 'grand', key, time: FOUR_FOUR, measures: [{ treble: right, bass: left }] },
       display: 'flash',
       flashMs: 4000,
-      answer: { kind: 'choice', options: LETTERS(key), correct: p.step },
-      solution: `Der ${type === 'right' ? 'höchste Ton der rechten' : 'tiefste Ton der linken'} Hand war ${German(p)}.`,
+      answer: { kind: 'choice', options: LETTERS(key, lang), correct: p.step },
+      solution: tr(
+        lang,
+        `Der ${type === 'right' ? 'höchste Ton der rechten' : 'tiefste Ton der linken'} Hand war ${formatNote(p, lang)}.`,
+        `The ${type === 'right' ? 'highest note in the right' : 'lowest note in the left'} hand was ${formatNote(p, lang)}.`,
+      ),
     };
   },
 };
 
 export const READING_LEVELS: readonly QuizLevel[] = [
-  flashLevel(1, 'Blitz-Takt', 'Ein Takt blitzt kurz auf. Erfasse die Form der Melodie, nicht jede einzelne Note.', 'treble'),
-  flashLevel(2, 'Blitz-Takt Bass', 'Dasselbe im Bassschlüssel: die Linien und Zwischenräume haben andere Namen.', 'bass'),
+  flashLevel(
+    1,
+    { de: 'Blitz-Takt', en: 'Flash bar' },
+    {
+      de: 'Ein Takt blitzt kurz auf. Erfasse die Form der Melodie, nicht jede einzelne Note.',
+      en: 'A bar flashes up briefly. Take in the shape of the melody, not every single note.',
+    },
+    'treble',
+  ),
+  flashLevel(
+    2,
+    { de: 'Blitz-Takt Bass', en: 'Flash bar, bass clef' },
+    {
+      de: 'Dasselbe im Bassschlüssel: die Linien und Zwischenräume haben andere Namen.',
+      en: 'The same in the bass clef: the lines and spaces have different names.',
+    },
+    'bass',
+  ),
   level3,
   level4,
   level5,

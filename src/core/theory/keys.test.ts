@@ -60,7 +60,7 @@ describe('keys', () => {
   it('pairs relative keys and keeps the signature size', () => {
     expect(relativeKey(major('G'))).toEqual(minor('E'));
     expect(relativeKey(minor('E'))).toEqual(major('G'));
-    expect(MAJOR_KEYS.map(keyName).slice(0, 3)).toEqual(['Ces-Dur', 'Ges-Dur', 'Des-Dur']);
+    expect(MAJOR_KEYS.map((k) => keyName(k)).slice(0, 3)).toEqual(['Ces-Dur', 'Ges-Dur', 'Des-Dur']);
     expect(MAJOR_KEYS).toHaveLength(15);
     expect(MINOR_KEYS).toHaveLength(15);
     for (const k of [...MAJOR_KEYS, ...MINOR_KEYS]) {

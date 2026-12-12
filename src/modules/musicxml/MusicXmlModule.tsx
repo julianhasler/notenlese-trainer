@@ -6,6 +6,7 @@ import { scoreOnsets, wholeNotesToTicks } from '../../core/rhythm/musicxml';
 import { scoreTaps, tendencyText, type RhythmScore } from '../../core/rhythm/scoring';
 import { useGuardedKeydown, useSpaceTap } from '../../input/tapInput';
 import { useStore } from '../../app/store';
+import { useLang, useT } from '../../app/i18n';
 import { PageHeader, RoundDots, RoundSummary, Segmented, Stat, Toggle } from '../../app/ui';
 import { createRng } from '../../core/model/rng';
 import {
@@ -29,22 +30,11 @@ import {
   type VoiceOption,
 } from './osmdScore';
 
-const EXAMPLES = [
-  {
-    file: 'alle-meine-entchen.musicxml',
-    title: 'Alle meine Entchen',
-    hint: 'Viertel, Halbe, Ganze',
-  },
-  {
-    file: 'ode-an-die-freude.musicxml',
-    title: 'Ode an die Freude',
-    hint: 'mit punktierter Viertel',
-  },
-  {
-    file: 'menuett-rhythmus.musicxml',
-    title: 'Rhythmusübung im 3/4-Takt',
-    hint: 'Pausen, Haltebogen, Sechzehntel',
-  },
+/** Titles and hints come from the dictionary, in the same order. */
+const EXAMPLE_FILES = [
+  'alle-meine-entchen.musicxml',
+  'ode-an-die-freude.musicxml',
+  'menuett-rhythmus.musicxml',
 ];
 
 type Mode = 'listen' | 'tap' | 'quiz';
@@ -77,6 +67,13 @@ export default function MusicXmlModule() {
   const loopRef = useRef(loop);
   loopRef.current = loop;
   const bpm = data.settings.bpm.musicxml;
+  const t = useT();
+  const lang = useLang();
+  const examples = EXAMPLE_FILES.map((file, i) => ({
+    file,
+    title: t.pieces.exampleTitles[i]!,
+    hint: t.pieces.exampleHints[i]!,
+  }));
 
   useEffect(() => () => pb.current?.stop(), []);
 
@@ -95,14 +92,14 @@ export default function MusicXmlModule() {
       await load(o);
       o.render();
       if (!o.cursor) o.enableOrDisableCursors(true);
-      if (!o.cursor) throw new Error('Der Noten-Cursor konnte nicht erstellt werden.');
-      const vs = voiceOptions(o);
-      if (vs.length === 0) throw new Error('Die Datei enthält keine Stimmen.');
+      if (!o.cursor) throw new Error(t.pieces.noCursor);
+      const vs = voiceOptions(o, t.pieces);
+      if (vs.length === 0) throw new Error(t.pieces.noVoices);
       setVoices(vs);
       setTitle(o.Sheet.TitleString || name);
-      const t = fileTempo(o);
-      if (t)
-        setSettings({ bpm: { ...data.settings.bpm, musicxml: Math.min(200, Math.max(30, t)) } });
+      const tempo = fileTempo(o);
+      if (tempo)
+        setSettings({ bpm: { ...data.settings.bpm, musicxml: Math.min(200, Math.max(30, tempo)) } });
       selectVoice(vs[0]!, o);
       if (mode === 'quiz') newRound(o);
     } catch (e) {
@@ -110,7 +107,7 @@ export default function MusicXmlModule() {
       setVoices([]);
       setTitle(null);
       const msg = e instanceof Error ? e.message : String(e);
-      setError(`Die Datei konnte nicht geladen werden: ${msg}`);
+      setError(t.pieces.loadFailed(msg));
     } finally {
       setLoading(false);
     }
@@ -118,9 +115,9 @@ export default function MusicXmlModule() {
 
   function selectVoice(v: VoiceOption, o = osmd()) {
     setVoiceId(v.id);
-    const ex = extract(o, v);
+    const ex = extract(o, v, t.pieces);
     if (!ex.entries.some((e) => !e.isRest)) {
-      setError('Diese Stimme enthält keine Noten. Wähle eine andere Stimme.');
+      setError(t.pieces.emptyVoice);
     } else setError(null);
     setScore(ex);
     setRange([1, ex.measureCount]);
@@ -149,7 +146,7 @@ export default function MusicXmlModule() {
   }
 
   function newRound(o = osmd()) {
-    const qs = buildPieceQuestions(extractSlices(o), createRng());
+    const qs = buildPieceQuestions(extractSlices(o), createRng(), lang);
     setQuestions(qs);
     setQIndex(0);
     setPicked(null);
@@ -260,30 +257,27 @@ export default function MusicXmlModule() {
   async function openExample(file: string, name: string) {
     await open(async (o) => {
       const res = await fetch(`${import.meta.env.BASE_URL}examples/${file}`);
-      if (!res.ok) throw new Error('Beispiel nicht gefunden.');
+      if (!res.ok) throw new Error(t.pieces.exampleMissing);
       await o.load(await res.text(), name);
     }, name);
   }
 
   return (
     <div className="page">
-      <PageHeader title="Stücke" tint="pieces" icon={ScoreIcon} />
-      <p className="lead">
-        Lade eine MusicXML-Datei (aus MuseScore, Sibelius, Finale …), hör sie an oder klopfe den
-        Rhythmus einer Stimme mit.
-      </p>
+      <PageHeader title={t.nav.pieces} tint="pieces" icon={ScoreIcon} />
+      <p className="lead">{t.pieces.lead}</p>
 
       {!score ? (
         <>
           <div className="loader">
             <label className="btn btn-primary file-btn">
-              Datei öffnen
+              {t.pieces.openFile}
               <input
                 type="file"
                 accept=".musicxml,.xml,.mxl,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml"
                 onChange={(e) => {
                   const f = e.target.files?.[0];
-                  if (f) void open((o) => loadFile(o, f), f.name);
+                  if (f) void open((o) => loadFile(o, f, t.pieces), f.name);
                   e.target.value = '';
                 }}
               />
@@ -291,10 +285,10 @@ export default function MusicXmlModule() {
           </div>
           <section className="list-section" aria-labelledby="mx-examples">
             <h2 className="list-header" id="mx-examples">
-              Beispiele
+              {t.pieces.examples}
             </h2>
             <div className="list">
-              {EXAMPLES.map((ex) => (
+              {examples.map((ex) => (
                 <button
                   key={ex.file}
                   type="button"
@@ -315,19 +309,19 @@ export default function MusicXmlModule() {
       ) : (
         <div className="loader">
           <label className="btn btn-primary file-btn">
-            Datei öffnen
+            {t.pieces.openFile}
             <input
               type="file"
               accept=".musicxml,.xml,.mxl,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml"
               onChange={(e) => {
                 const f = e.target.files?.[0];
-                if (f) void open((o) => loadFile(o, f), f.name);
+                if (f) void open((o) => loadFile(o, f, t.pieces), f.name);
                 e.target.value = '';
               }}
             />
           </label>
-          <span className="muted">oder ein Beispiel:</span>
-          {EXAMPLES.map((ex) => (
+          <span className="muted">{t.pieces.orExample}</span>
+          {examples.map((ex) => (
             <button
               key={ex.file}
               type="button"
@@ -341,7 +335,7 @@ export default function MusicXmlModule() {
         </div>
       )}
 
-      {loading && <p className="muted">Lade …</p>}
+      {loading && <p className="muted">{t.common.loading}</p>}
       {error && (
         <p className="error" role="alert">
           {error}
@@ -353,7 +347,7 @@ export default function MusicXmlModule() {
           {mode !== 'quiz' && (
             <>
               <label className="field">
-                <span>Stimme</span>
+                <span>{t.pieces.voice}</span>
                 <select
                   value={voiceId}
                   disabled={phase !== 'idle'}
@@ -370,14 +364,14 @@ export default function MusicXmlModule() {
                 </select>
               </label>
               <div className="field">
-                <span>Takte</span>
+                <span>{t.pieces.bars}</span>
                 <div className="row tight">
                   <input
                     type="number"
                     min={1}
                     max={range[1]}
                     value={range[0]}
-                    aria-label="Von Takt"
+                    aria-label={t.pieces.fromBar}
                     disabled={phase !== 'idle'}
                     onChange={(e) =>
                       setRange([
@@ -386,13 +380,13 @@ export default function MusicXmlModule() {
                       ])
                     }
                   />
-                  <span>bis</span>
+                  <span>{t.pieces.to}</span>
                   <input
                     type="number"
                     min={range[0]}
                     max={score.measureCount}
                     value={range[1]}
-                    aria-label="Bis Takt"
+                    aria-label={t.pieces.toBar}
                     disabled={phase !== 'idle'}
                     onChange={(e) =>
                       setRange([
@@ -408,7 +402,7 @@ export default function MusicXmlModule() {
               </div>
               <label className="field">
                 <span>
-                  Tempo <strong>{bpm} BPM</strong>
+                  {t.common.tempo} <strong>{bpm} BPM</strong>
                 </span>
                 <input
                   type="range"
@@ -425,12 +419,12 @@ export default function MusicXmlModule() {
             </>
           )}
           <Segmented
-            label="Modus"
+            label={t.pieces.mode}
             value={mode}
             options={[
-              { value: 'listen', label: 'Anhören' },
-              { value: 'tap', label: 'Mitklopfen' },
-              { value: 'quiz', label: 'Fragen' },
+              { value: 'listen', label: t.pieces.listen },
+              { value: 'tap', label: t.pieces.tap },
+              { value: 'quiz', label: t.pieces.quiz },
             ]}
             onChange={(m) => {
               stop();
@@ -438,7 +432,7 @@ export default function MusicXmlModule() {
               if (m === 'quiz') newRound();
             }}
           />
-          {mode === 'listen' && <Toggle label="Schleife" checked={loop} onChange={setLoop} />}
+          {mode === 'listen' && <Toggle label={t.pieces.loop} checked={loop} onChange={setLoop} />}
           {mode !== 'quiz' && (
             <div className="row">
               {phase === 'idle' ? (
@@ -450,15 +444,15 @@ export default function MusicXmlModule() {
                 >
                   {mode === 'listen' ? (
                     <>
-                      <PlayIcon /> Abspielen
+                      <PlayIcon /> {t.pieces.play}
                     </>
                   ) : (
-                    'Start'
+                    t.common.start
                   )}
                 </button>
               ) : (
                 <button type="button" className="btn" onClick={stop}>
-                  Stopp
+                  {t.common.stop}
                 </button>
               )}
               <span className="countdown" aria-live="assertive">
@@ -472,7 +466,7 @@ export default function MusicXmlModule() {
       {mode === 'quiz' &&
         score &&
         (questions.length === 0 ? (
-          <p className="muted">Zu diesem Stück kann ich keine Fragen stellen.</p>
+          <p className="muted">{t.pieces.noQuestions}</p>
         ) : qIndex >= questions.length ? (
           <RoundSummary
             right={roundStats(round, questions.length).right}
@@ -482,7 +476,7 @@ export default function MusicXmlModule() {
           />
         ) : (
           question && (
-            <section aria-label="Fragen zum Stück">
+            <section aria-label={t.pieces.questionsAria}>
               <RoundDots results={round.results} length={questions.length} />
               <h2>{question.prompt}</h2>
               <div className="feedback-line" aria-live="assertive">
@@ -493,13 +487,13 @@ export default function MusicXmlModule() {
                     </span>
                   ) : (
                     <span className="bad-text">
-                      <CrossIcon /> Richtig:{' '}
+                      <CrossIcon /> {t.common.correctIs}{' '}
                       {question.answer.options.find((o) => o.id === question.answer.correct)?.label}.{' '}
                       {question.solution}
                     </span>
                   ))}
               </div>
-              <div className="answer-grid quality" role="group" aria-label="Antworten">
+              <div className="answer-grid quality" role="group" aria-label={t.common.answers}>
                 {question.answer.options.map((o) => {
                   const isRight = picked && o.id === question.answer.correct;
                   const isWrong = picked && picked !== question.answer.correct && o.id === picked;
@@ -522,7 +516,7 @@ export default function MusicXmlModule() {
                   disabled={!picked}
                   onClick={advance}
                 >
-                  Weiter
+                  {t.common.next}
                 </button>
               </div>
             </section>
@@ -539,27 +533,27 @@ export default function MusicXmlModule() {
             onTap(e.timeStamp);
           }}
         >
-          {tapping ? 'Hier tippen · Leertaste' : 'Tap-Fläche, aktiv nach dem Start'}
+          {tapping ? t.common.tapHere : t.common.tapIdle}
         </button>
       )}
 
       {result && (
         <div className="result" aria-live="polite">
-          <p className="tendency">{tendencyText(result.score.meanSignedMs)}</p>
+          <p className="tendency">{tendencyText(result.score.meanSignedMs, lang)}</p>
           <div className="stats">
             <Stat
               tone="good"
-              label="Treffer"
+              label={t.common.hits}
               value={`${result.score.hits}/${result.score.total}`}
             />
             <Stat
               tone="accent"
-              label="Genauigkeit"
+              label={t.common.accuracy}
               value={`${Math.round(result.score.accuracy * 100)} %`}
             />
-            <Stat tone="bad" label="Falsche Taps" value={result.score.wrongTaps} />
+            <Stat tone="bad" label={t.common.wrongTaps} value={result.score.wrongTaps} />
             <Stat
-              label="Ø Abweichung"
+              label={t.common.meanDeviation}
               value={
                 result.score.meanAbsMs === null ? '–' : `${Math.round(result.score.meanAbsMs)} ms`
               }
@@ -567,8 +561,7 @@ export default function MusicXmlModule() {
           </div>
           {result.missedMeasures.length > 0 && (
             <p className="muted">
-              Verpasste Noten in Takt {result.missedMeasures.join(', ')}. Diese Takte gezielt
-              loopen.
+              {t.pieces.missedIn(result.missedMeasures.join(', '))}
             </p>
           )}
         </div>

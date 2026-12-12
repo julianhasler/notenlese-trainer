@@ -70,7 +70,7 @@ const pieces = {
   }),
   'menuett-rhythmus.musicxml': score({
     title: 'Kleine Rhythmusübung im 3/4-Takt',
-    composer: 'Notenlese-Trainer',
+    composer: 'Music Coach',
     beats: 3,
     tempo: 100,
     measures: ['G4:4 E4:2 F4:2 G4:4', 'A4:8~ ~A4:4', 'r:4 C5:2 B4:2 A4:2 G4:2', 'F4:6 E4:2 D4:4', 'E4:4 r:2 G4:2 C5:4', 'B4:3 A4:1 G4:8', 'C5:4 G4:4 E4:4', 'C4:12'],

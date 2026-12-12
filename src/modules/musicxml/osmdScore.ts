@@ -9,6 +9,9 @@ import { midiNumber } from '../../core/model/pitch';
 import type { Alter, Pitch, Step, TimeSignature } from '../../core/model/types';
 import type { ScoreEntry } from '../../core/rhythm/musicxml';
 import type { PieceFacts, ScoreSlice } from '../../core/theory';
+import type { Dict } from '../../app/i18n/de';
+
+type Texts = Dict['pieces'];
 
 export type VoiceOption = {
   id: string;
@@ -41,23 +44,22 @@ export function createOsmd(container: HTMLElement): OpenSheetMusicDisplay {
 }
 
 /** Loads a file: .mxl as Blob (zip, read by OSMD), .xml/.musicxml as text. */
-export async function loadFile(osmd: OpenSheetMusicDisplay, file: File): Promise<void> {
+export async function loadFile(osmd: OpenSheetMusicDisplay, file: File, t: Texts): Promise<void> {
   const name = file.name.toLowerCase();
-  if (!/\.(musicxml|xml|mxl)$/.test(name))
-    throw new Error('Unbekanntes Format. Erlaubt sind .musicxml, .xml und .mxl.');
+  if (!/\.(musicxml|xml|mxl)$/.test(name)) throw new Error(t.unknownFormat);
   const content: string | Blob = name.endsWith('.mxl') ? file : await file.text();
   await osmd.load(content, file.name);
 }
 
-export function voiceOptions(osmd: OpenSheetMusicDisplay): VoiceOption[] {
+export function voiceOptions(osmd: OpenSheetMusicDisplay, t: Texts): VoiceOption[] {
   const out: VoiceOption[] = [];
   osmd.Sheet.Instruments.forEach((inst, ii) => {
     const staves = inst.Staves;
     staves.forEach((_, si) => {
-      const name = inst.Name || `Stimme ${ii + 1}`;
+      const name = inst.Name || `${t.voice} ${ii + 1}`;
       let label = name;
-      if (staves.length === 2) label = `${name}, ${si === 0 ? 'rechte Hand' : 'linke Hand'}`;
-      else if (staves.length > 2) label = `${name}, System ${si + 1}`;
+      if (staves.length === 2) label = `${name}, ${si === 0 ? t.rightHand : t.leftHand}`;
+      else if (staves.length > 2) label = `${name}, ${t.staff(si + 1)}`;
       out.push({ id: `${ii}:${si}`, label, instrumentIndex: ii, staffIndex: si });
     });
   });
@@ -68,9 +70,9 @@ export function voiceOptions(osmd: OpenSheetMusicDisplay): VoiceOption[] {
  * Walks the score with the OSMD cursor iterator (first pass only, repeats are not unrolled)
  * and collects the notes of the chosen staff.
  */
-export function extract(osmd: OpenSheetMusicDisplay, voice: VoiceOption): ExtractedScore {
+export function extract(osmd: OpenSheetMusicDisplay, voice: VoiceOption, t: Texts): ExtractedScore {
   const staff = osmd.Sheet.Instruments[voice.instrumentIndex]?.Staves[voice.staffIndex];
-  if (!staff) throw new Error('Stimme nicht gefunden.');
+  if (!staff) throw new Error(t.voiceMissing);
   const cursor = osmd.cursor;
   cursor.reset();
   const it = cursor.Iterator.clone();

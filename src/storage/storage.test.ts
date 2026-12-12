@@ -20,6 +20,22 @@ describe('storage', () => {
     save(d, s);
     expect(load(s)).toEqual(d);
   });
+  it('loads old data without a language and keeps progress', () => {
+    const s = memoryStore();
+    const old = defaultData();
+    old.progress.pitch = { 1: { attempts: 3, last20: [1, 0.5, 1] } };
+    s.setItem(STORAGE_KEY, JSON.stringify(old));
+    const d = load(s);
+    expect(d.settings.language).toBeUndefined();
+    expect(d.progress.pitch?.[1]?.attempts).toBe(3);
+  });
+  it('keeps a chosen language', () => {
+    const s = memoryStore();
+    const d = defaultData();
+    d.settings.language = 'en';
+    save(d, s);
+    expect(load(s).settings.language).toBe('en');
+  });
   it('falls back to defaults on broken JSON', () => {
     const s = memoryStore();
     s.setItem(STORAGE_KEY, '{oops');

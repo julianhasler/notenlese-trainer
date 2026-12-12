@@ -1,3 +1,4 @@
+import type { Localized } from '../i18n';
 import { measureTicks } from '../model/measure';
 import { DUR, PPQ, type RhythmEvent, type TimeSignature } from '../model/types';
 
@@ -165,9 +166,9 @@ export const CELLS: readonly Cell[] = [
 
 export type RhythmLevel = {
   level: number;
-  title: string;
-  concept: string;
-  mnemonic: string;
+  title: Localized;
+  concept: Localized;
+  mnemonic: Localized;
   meters: TimeSignature[];
 };
 
@@ -178,79 +179,79 @@ const SIX: TimeSignature = { beats: 6, beatUnit: 8 };
 export const RHYTHM_LEVELS: readonly RhythmLevel[] = [
   {
     level: 1,
-    title: 'Viertel',
-    concept: 'Die Viertelnote dauert genau einen Schlag.',
-    mnemonic: 'Ein Schlag, ein Ton: „ta“',
+    title: { de: 'Viertel', en: 'Quarter notes' },
+    concept: { de: 'Die Viertelnote dauert genau einen Schlag.', en: 'A quarter note lasts exactly one beat.' },
+    mnemonic: { de: 'Ein Schlag, ein Ton: „ta“', en: 'One beat, one note: “ta”' },
     meters: [FOUR],
   },
   {
     level: 2,
-    title: 'Halbe und Ganze',
-    concept: 'Halbe dauern zwei, Ganze vier Schläge.',
-    mnemonic: 'Halbe: „ta-a“, Ganze: „ta-a-a-a“. Mitzählen!',
+    title: { de: 'Halbe und Ganze', en: 'Half and whole notes' },
+    concept: { de: 'Halbe dauern zwei, Ganze vier Schläge.', en: 'Half notes last two beats, whole notes four.' },
+    mnemonic: { de: 'Halbe: „ta-a“, Ganze: „ta-a-a-a“. Mitzählen!', en: 'Half: “ta-a”, whole: “ta-a-a-a”. Count along!' },
     meters: [FOUR],
   },
   {
     level: 3,
-    title: 'Achtel',
-    concept: 'Zwei Achtel teilen einen Schlag; sie sind mit einem Balken verbunden.',
-    mnemonic: '„1 und 2 und“: auf jedes Wort ein Achtel',
+    title: { de: 'Achtel', en: 'Eighth notes' },
+    concept: { de: 'Zwei Achtel teilen einen Schlag; sie sind mit einem Balken verbunden.', en: 'Two eighth notes split one beat; a beam joins them.' },
+    mnemonic: { de: '„1 und 2 und“: auf jedes Wort ein Achtel', en: '“1 and 2 and”: one eighth note per word' },
     meters: [FOUR],
   },
   {
     level: 4,
-    title: 'Pausen',
-    concept: 'Pausen sind Stille, die genau so lange zählt wie Noten.',
-    mnemonic: 'Pausen weiterzählen, nicht anhalten',
+    title: { de: 'Pausen', en: 'Rests' },
+    concept: { de: 'Pausen sind Stille, die genau so lange zählt wie Noten.', en: 'Rests are silence that counts exactly as long as notes.' },
+    mnemonic: { de: 'Pausen weiterzählen, nicht anhalten', en: 'Keep counting through rests, don’t stop' },
     meters: [FOUR],
   },
   {
     level: 5,
-    title: 'Punktierte Viertel',
-    concept: 'Der Punkt verlängert die Note um die Hälfte: punktierte Viertel = drei Achtel.',
-    mnemonic: '„ta-a-ti“: lang, kurz',
+    title: { de: 'Punktierte Viertel', en: 'Dotted quarter notes' },
+    concept: { de: 'Der Punkt verlängert die Note um die Hälfte: punktierte Viertel = drei Achtel.', en: 'The dot adds half the note’s value: a dotted quarter = three eighths.' },
+    mnemonic: { de: '„ta-a-ti“: lang, kurz', en: '“ta-a-ti”: long, short' },
     meters: [FOUR],
   },
   {
     level: 6,
-    title: 'Synkopen',
-    concept: 'Betonung zwischen den Schlägen: der Ton beginnt auf „und“.',
-    mnemonic: '„1 und-(2)-und“: auf der 2 nicht neu anschlagen',
+    title: { de: 'Synkopen', en: 'Syncopation' },
+    concept: { de: 'Betonung zwischen den Schlägen: der Ton beginnt auf „und“.', en: 'Accents between the beats: the note starts on “and”.' },
+    mnemonic: { de: '„1 und-(2)-und“: auf der 2 nicht neu anschlagen', en: '“1 and-(2)-and”: don’t tap again on 2' },
     meters: [FOUR],
   },
   {
     level: 7,
-    title: 'Sechzehntel',
-    concept: 'Vier Sechzehntel teilen einen Schlag.',
-    mnemonic: '„1 e und e“: vier gleiche Silben pro Schlag',
+    title: { de: 'Sechzehntel', en: 'Sixteenth notes' },
+    concept: { de: 'Vier Sechzehntel teilen einen Schlag.', en: 'Four sixteenth notes split one beat.' },
+    mnemonic: { de: '„1 e und e“: vier gleiche Silben pro Schlag', en: '“1 e and a”: four even syllables per beat' },
     meters: [FOUR],
   },
   {
     level: 8,
-    title: 'Triolen und 3/4',
-    concept: 'Drei Triolen-Achtel teilen einen Schlag in drei gleiche Teile; dazu der 3/4-Takt.',
-    mnemonic: '„Ana-nas“: drei gleiche Silben pro Schlag; 3/4: „1 2 3“',
+    title: { de: 'Triolen und 3/4', en: 'Triplets and 3/4' },
+    concept: { de: 'Drei Triolen-Achtel teilen einen Schlag in drei gleiche Teile; dazu der 3/4-Takt.', en: 'Three triplet eighths split one beat into three equal parts; plus 3/4 time.' },
+    mnemonic: { de: '„Ana-nas“: drei gleiche Silben pro Schlag; 3/4: „1 2 3“', en: '“Pine-ap-ple”: three even syllables per beat; 3/4: “1 2 3”' },
     meters: [FOUR, THREE],
   },
   {
     level: 9,
-    title: '6/8-Takt',
-    concept: 'Sechs Achtel pro Takt, in zwei Gruppen zu drei. Gezählt wird in zwei Schlägen.',
-    mnemonic: '„1 la li, 2 la li“: zwei Schläge, je drei Achtel',
+    title: { de: '6/8-Takt', en: '6/8 time' },
+    concept: { de: 'Sechs Achtel pro Takt, in zwei Gruppen zu drei. Gezählt wird in zwei Schlägen.', en: 'Six eighth notes per bar in two groups of three, counted in two beats.' },
+    mnemonic: { de: '„1 la li, 2 la li“: zwei Schläge, je drei Achtel', en: '“1-and-a, 2-and-a”: two beats, three eighths each' },
     meters: [SIX],
   },
   {
     level: 10,
-    title: 'Überbindungen',
-    concept: 'Ein Haltebogen verbindet zwei Noten zu einem Ton; nur die erste wird angeschlagen.',
-    mnemonic: 'Ton halten über den Schlag hinweg, nicht neu anschlagen',
+    title: { de: 'Überbindungen', en: 'Ties' },
+    concept: { de: 'Ein Haltebogen verbindet zwei Noten zu einem Ton; nur die erste wird angeschlagen.', en: 'A tie joins two notes into one sound; only the first is played.' },
+    mnemonic: { de: 'Ton halten über den Schlag hinweg, nicht neu anschlagen', en: 'Hold the note across the beat, don’t tap again' },
     meters: [FOUR],
   },
   {
     level: 11,
-    title: 'Alles gemischt',
-    concept: 'Alle Rhythmen aus 4/4, 3/4 und 6/8 durcheinander.',
-    mnemonic: 'Erst den Takt erkennen, dann zählen',
+    title: { de: 'Alles gemischt', en: 'Everything mixed' },
+    concept: { de: 'Alle Rhythmen aus 4/4, 3/4 und 6/8 durcheinander.', en: 'All rhythms in 4/4, 3/4 and 6/8, mixed.' },
+    mnemonic: { de: 'Erst den Takt erkennen, dann zählen', en: 'Spot the time signature first, then count' },
     meters: [FOUR, THREE, SIX],
   },
 ];

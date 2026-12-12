@@ -78,7 +78,7 @@ function ScoreDemo() {
   const [selected, setSelected] = useState<NoteRef | null>(null);
   const questions = useMemo(() => {
     const rng = createRng(1);
-    return KEY_LEVELS.map((l) => ({ level: l, q: l.generate(rng, {}) }));
+    return KEY_LEVELS.map((l) => ({ level: l, q: l.generate(rng, {}, 'de') }));
   }, []);
   return (
     <section className="demo-level" data-level="scores">
@@ -129,7 +129,7 @@ export function DemoPage() {
       {all.map(({ level, exercises }) => (
         <section key={level.level} className="demo-level" data-level={level.level}>
           <h2>
-            Stufe {level.level}: {level.title}
+            Stufe {level.level}: {level.title.de}
           </h2>
           {exercises.map((ex, i) => (
             <div key={i} className="demo-item">

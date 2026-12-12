@@ -1,5 +1,6 @@
 import type { ModuleProgress } from '../core/progress/progress';
 import type { SrsState } from '../core/srs';
+import type { Lang } from '../core/i18n';
 
 export const STORAGE_KEY = 'nlt:v1';
 export const SCHEMA_VERSION = 1;
@@ -15,6 +16,8 @@ export type Settings = {
   /** Default number of measures for rhythm exercises. */
   measures: number;
   theme: 'system' | 'light' | 'dark';
+  /** Chosen UI language; undefined follows the browser language. */
+  language?: Lang;
 };
 
 export type AppData = {

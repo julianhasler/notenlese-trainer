@@ -1,3 +1,4 @@
+import { tr, type Lang } from '../i18n';
 import { hitWindow, matchTaps, type MatchResult } from './matching';
 
 export type NoteGrade = 'exact' | 'ok' | 'missed';
@@ -49,12 +50,19 @@ export function scoreTaps(
   };
 }
 
-/** Plain-language tendency, e.g. "Du bist im Schnitt 28 ms zu früh." */
-export function tendencyText(meanSignedMs: number | null): string {
-  if (meanSignedMs === null) return 'Keine Treffer. Versuch es nochmal etwas langsamer.';
+/** Plain-language tendency, e.g. "Du bist im Schnitt 28 ms zu früh." / "On average you are 28 ms early." */
+export function tendencyText(meanSignedMs: number | null, lang: Lang = 'de'): string {
+  if (meanSignedMs === null)
+    return tr(lang, 'Keine Treffer. Versuch es nochmal etwas langsamer.', 'No hits. Try again a bit slower.');
   const ms = Math.round(Math.abs(meanSignedMs));
-  if (ms < 10) return 'Sehr gut im Takt, im Schnitt fast genau auf dem Schlag.';
-  return `Du bist im Schnitt ${ms} ms zu ${meanSignedMs < 0 ? 'früh' : 'spät'}.`;
+  if (ms < 10)
+    return tr(lang, 'Sehr gut im Takt, im Schnitt fast genau auf dem Schlag.', 'Great timing, almost exactly on the beat on average.');
+  const early = meanSignedMs < 0;
+  return tr(
+    lang,
+    `Du bist im Schnitt ${ms} ms zu ${early ? 'früh' : 'spät'}.`,
+    `On average you are ${ms} ms ${early ? 'early' : 'late'}.`,
+  );
 }
 
 /**

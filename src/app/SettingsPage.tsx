@@ -3,19 +3,22 @@ import { migrate } from '../storage/storage';
 import { PageHeader, Segmented, Toggle } from './ui';
 import { GearIcon } from './icons';
 import { useStore } from './store';
+import { useLang, useT } from './i18n';
 
 export function SettingsPage() {
   const { data, setSettings, resetAll, replaceAll } = useStore();
   const s = data.settings;
   const fileRef = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const t = useT();
+  const lang = useLang();
 
   function exportData() {
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `notenlese-trainer-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `music-coach-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -24,29 +27,50 @@ export function SettingsPage() {
     try {
       const parsed: unknown = JSON.parse(await f.text());
       replaceAll(migrate(parsed));
-      setMsg('Daten importiert.');
+      setMsg(t.settings.imported);
     } catch {
-      setMsg('Die Datei konnte nicht gelesen werden.');
+      setMsg(t.settings.importFailed);
     }
   }
 
   return (
     <div className="page narrow">
-      <PageHeader title="Einstellungen" tint="gray" icon={GearIcon} />
+      <PageHeader title={t.nav.settings} tint="gray" icon={GearIcon} />
+
+      <section className="list-section" aria-labelledby="set-lang">
+        <h2 className="list-header" id="set-lang">
+          {t.settings.language}
+        </h2>
+        <div className="list">
+          <div className="list-row list-row-stack">
+            <Segmented
+              label={t.settings.language}
+              value={lang}
+              options={[
+                { value: 'de', label: 'Deutsch' },
+                { value: 'en', label: 'English' },
+              ]}
+              onChange={(v) => setSettings({ language: v })}
+            />
+          </div>
+        </div>
+      </section>
 
       <section className="list-section" aria-labelledby="set-timing">
         <h2 className="list-header" id="set-timing">
-          Timing
+          {t.settings.timing}
         </h2>
         <div className="list">
           <div className="list-row">
-            <span>Latenz-Kalibrierung</span>
+            <span>{t.settings.calibration}</span>
             <span className="list-value">
-              {s.calibrationOffsetMs === null ? 'Nicht kalibriert' : `${s.calibrationOffsetMs} ms`}
+              {s.calibrationOffsetMs === null ? t.settings.notCalibrated : `${s.calibrationOffsetMs} ms`}
             </span>
           </div>
           <a className="list-row list-link" href="#/kalibrierung">
-            <span>{s.calibrationOffsetMs === null ? 'Jetzt kalibrieren' : 'Neu kalibrieren'}</span>
+            <span>
+              {s.calibrationOffsetMs === null ? t.settings.calibrateNow : t.settings.recalibrate}
+            </span>
             <span className="chevron" aria-hidden="true" />
           </a>
           {s.calibrationOffsetMs !== null && (
@@ -55,13 +79,13 @@ export function SettingsPage() {
               className="list-row list-button"
               onClick={() => setSettings({ calibrationOffsetMs: null })}
             >
-              Kalibrierung zurücksetzen
+              {t.settings.resetCalibration}
             </button>
           )}
           <div className="list-row">
             <Toggle
-              label="Tap-Geräusch"
-              hint="Kurzer Klick bei jedem Tippen"
+              label={t.settings.tapSound}
+              hint={t.settings.tapSoundHint}
               checked={s.tapSound}
               onChange={(v) => setSettings({ tapSound: v })}
             />
@@ -71,32 +95,34 @@ export function SettingsPage() {
 
       <section className="list-section" aria-labelledby="set-notes">
         <h2 className="list-header" id="set-notes">
-          Noten und Ton
+          {t.settings.notesAndSound}
         </h2>
         <div className="list">
+          {lang === 'de' && (
+            <div className="list-row">
+              <Toggle
+                label={t.settings.englishNames}
+                hint={t.settings.englishNamesHint}
+                checked={s.englishNoteNames}
+                onChange={(v) => setSettings({ englishNoteNames: v })}
+              />
+            </div>
+          )}
           <div className="list-row">
             <Toggle
-              label="Englische Benennung (Taste B = H)"
-              hint="Standard ist deutsch: H ist die Taste für h, die Taste B bleibt inaktiv (B = b)."
-              checked={s.englishNoteNames}
-              onChange={(v) => setSettings({ englishNoteNames: v })}
-            />
-          </div>
-          <div className="list-row">
-            <Toggle
-              label="Ton mitspielen"
+              label={t.settings.playSound}
               checked={s.playSound}
               onChange={(v) => setSettings({ playSound: v })}
             />
           </div>
           <div className="list-row list-row-stack">
-            <span>Oktavangabe im Feedback</span>
+            <span>{t.settings.octaveFormat}</span>
             <Segmented
-              label="Oktavangabe"
+              label={t.settings.octaveFormatAria}
               value={s.octaveFormat}
               options={[
-                { value: 'helmholtz', label: 'c¹ (Helmholtz)' },
-                { value: 'scientific', label: 'C4 (wissenschaftlich)' },
+                { value: 'helmholtz', label: t.settings.helmholtz },
+                { value: 'scientific', label: t.settings.scientific },
               ]}
               onChange={(v) => setSettings({ octaveFormat: v })}
             />
@@ -106,18 +132,18 @@ export function SettingsPage() {
 
       <section className="list-section" aria-labelledby="set-look">
         <h2 className="list-header" id="set-look">
-          Darstellung
+          {t.settings.look}
         </h2>
         <div className="list">
           <div className="list-row list-row-stack">
-            <span>Erscheinungsbild</span>
+            <span>{t.settings.appearance}</span>
             <Segmented
-              label="Farbschema"
+              label={t.settings.colorScheme}
               value={s.theme}
               options={[
-                { value: 'system', label: 'Automatisch' },
-                { value: 'light', label: 'Hell' },
-                { value: 'dark', label: 'Dunkel' },
+                { value: 'system', label: t.settings.themeSystem },
+                { value: 'light', label: t.settings.themeLight },
+                { value: 'dark', label: t.settings.themeDark },
               ]}
               onChange={(v) => setSettings({ theme: v })}
             />
@@ -127,18 +153,18 @@ export function SettingsPage() {
 
       <section className="list-section" aria-labelledby="set-data">
         <h2 className="list-header" id="set-data">
-          Daten
+          {t.settings.data}
         </h2>
         <div className="list">
           <button type="button" className="list-row list-button" onClick={exportData}>
-            Exportieren
+            {t.settings.export}
           </button>
           <button
             type="button"
             className="list-row list-button"
             onClick={() => fileRef.current?.click()}
           >
-            Importieren
+            {t.settings.import}
           </button>
           <input
             ref={fileRef}
@@ -152,20 +178,18 @@ export function SettingsPage() {
             className="list-row list-button is-destructive"
             onClick={() => {
               if (
-                window.confirm(
-                  'Alle Fortschritte und Einstellungen löschen? Das kann nicht rückgängig gemacht werden.',
-                )
+                window.confirm(t.settings.resetConfirm)
               ) {
                 resetAll();
-                setMsg('Alle Daten wurden zurückgesetzt.');
+                setMsg(t.settings.resetDone);
               }
             }}
           >
-            Alles zurücksetzen
+            {t.settings.resetAll}
           </button>
         </div>
         <p className="list-footer">
-          Fortschritt und Einstellungen werden nur in diesem Browser gespeichert.
+          {t.settings.localOnly}
         </p>
         {msg && (
           <p role="status" className="list-footer">
@@ -175,7 +199,7 @@ export function SettingsPage() {
       </section>
 
       <p className="list-footer">
-        Klavierklang: Salamander Grand Piano von Alexander Holm,{' '}
+        {t.settings.pianoCredit}
         <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">
           CC BY 3.0
         </a>
@@ -183,7 +207,8 @@ export function SettingsPage() {
       </p>
       {import.meta.env.DEV && (
         <p className="list-footer">
-          <a href="#/demo">Notations-Demo</a> (alle Rhythmus-Stufen zur Sichtkontrolle)
+          <a href="#/demo">{t.settings.demo}</a>
+          {t.settings.demoHint}
         </p>
       )}
     </div>

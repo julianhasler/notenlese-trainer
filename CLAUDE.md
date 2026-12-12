@@ -1,6 +1,6 @@
-# Notenlese-Trainer
+# Music Coach
 
-Web-App zum Lernen von Notenlesen mit Rhythmus. Module: Rhythmus-Trainer, Tonhöhen-Quiz, Intervall-Quiz, später MusicXML-Import mit echtem Repertoire.
+Web-App zum Lernen von Notenlesen mit Rhythmus, auf Deutsch und Englisch. Module: Rhythmus, Tonhöhe, Lesen, Intervalle, Akkorde, Tonarten, Harmonik und Stücke (MusicXML-Import mit echtem Repertoire).
 
 Es gibt drei Chat-Prototypen (einzelne HTML-Widgets). Sie sind **keine Codebasis**, nur Ideenquelle. Alles, was daraus übernommen werden soll, steht in `docs/SPEC.md`. Code aus den Prototypen nicht 1:1 kopieren.
 
@@ -54,13 +54,13 @@ src/
 1. **Eine Uhr.** Alle musikalischen Zeiten (geplante Klicks, Soll-Onsets, Taps) leben auf der AudioContext-Uhr in Sekunden. Taps werden über `getOutputTimestamp()` umgerechnet (SPEC §3). Nie `performance.now()` mit Audio-Zeiten mischen.
 2. **Keine Gleitkomma-Notendauern.** Dauern sind ganzzahlige Ticks, Viertel = 480 (PPQ). Triolen-Achtel = 160.
 3. **Notation nie von Hand zeichnen.** Immer VexFlow bzw. OSMD. Balken, Haltebögen, Triolenklammern und Pausen müssen korrekt sein – die App lehrt Notenlesen.
-4. **Intern englische Tonnamen** (`C D E F G A B` + `alter`, wie MusicXML). Deutsche Anzeige (H, B, Fis, Es …) ausschliesslich über `formatGerman()`.
+4. **Intern englische Tonnamen** (`C D E F G A B` + `alter`, wie MusicXML). Anzeige ausschliesslich über `formatNote(p, lang)`: deutsch (H, B, Fis, Es …) via `formatGerman()`, englisch (B, B♭, F♯, E♭ …) via `formatEnglish()`.
 5. **Audio erst nach Nutzergeste.** `Tone.start()` aus einem Klick-/Tasten-Handler.
 6. **Core zuerst testen.** Neue Logik in `core/` kommt mit Tests, bevor UI darauf aufbaut.
 
 ## Konventionen
 
-- UI-Sprache Deutsch, Schweizer Schreibweise (ss statt ß). Code, Identifier und Commits Englisch.
+- UI zweisprachig: Deutsch (Schweizer Schreibweise, ss statt ß) und Englisch (US, sentence case). UI-Texte in `src/app/i18n/de.ts` und `en.ts` (gleiche Schlüssel), Zugriff über `useT()`/`useLang()`. In `core/` statische Texte als `Localized` (`{ de, en }`), erzeugte Texte über einen `lang`-Parameter. Code, Identifier und Commits Englisch.
 - Funktionale, reine Funktionen in `core/`; React-Komponenten dünn halten.
 - Keine globalen `keydown`-Listener ohne Prüfung von `event.repeat` und fokussierten Eingabefeldern.
 - Zufall über injizierbaren Seed (`createRng(seed)`), damit Generatoren testbar sind.

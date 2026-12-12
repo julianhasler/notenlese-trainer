@@ -1,6 +1,7 @@
 import { transpose, type NoteName } from '../chord/chord';
 import type { Alter, Step } from '../model/types';
-import { formatGerman } from '../pitch/format';
+import type { Lang } from '../i18n';
+import { formatNote } from '../pitch/format';
 
 export type Mode = 'major' | 'minor';
 export type Key = { tonic: NoteName; mode: Mode };
@@ -33,9 +34,10 @@ export function relativeKey(key: Key): Key {
   return { tonic: { step: t.step, alter: t.alter }, mode: up ? 'major' : 'minor' };
 }
 
-/** "G-Dur", "e-Moll", "Ces-Dur", "es-Moll". */
-export function keyName(key: Key): string {
-  const t = formatGerman({ ...key.tonic, octave: 4 });
+/** "G-Dur", "e-Moll", "Ces-Dur", "es-Moll" / "G major", "E minor", "C♭ major", "E♭ minor". */
+export function keyName(key: Key, lang: Lang = 'de'): string {
+  const t = formatNote({ ...key.tonic, octave: 4 }, lang);
+  if (lang === 'en') return `${t} ${key.mode}`;
   return key.mode === 'major' ? `${t}-Dur` : `${t.toLowerCase()}-Moll`;
 }
 

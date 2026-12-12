@@ -9,7 +9,8 @@ import {
 } from '../chord/chord';
 import type { Rng } from '../model/rng';
 import type { Pitch, TimeSignature } from '../model/types';
-import { formatGerman } from '../pitch/format';
+import { tr, type Lang } from '../i18n';
+import { formatNote } from '../pitch/format';
 import { identifyChord } from './harmony';
 import { keyName, MAJOR_KEYS, relativeKey, type Key, type Mode } from './keys';
 import { shuffle, withDistractors, type Question, type QuizOption } from './quiz';
@@ -39,8 +40,8 @@ const TIMES: readonly TimeSignature[] = [
 ];
 const timeLabel = (t: TimeSignature): string => `${t.beats}/${t.beatUnit}`;
 const timeOption = (t: TimeSignature): QuizOption => ({ id: timeLabel(t), label: timeLabel(t) });
-const keyOption = (k: Key): QuizOption => ({ id: keyName(k), label: keyName(k) });
-const noteName = (n: NoteName): string => formatGerman({ ...n, octave: 4 });
+const keyOption = (k: Key, lang: Lang): QuizOption => ({ id: keyName(k, lang), label: keyName(k, lang) });
+const noteName = (n: NoteName, lang: Lang): string => formatNote({ ...n, octave: 4 }, lang);
 const sameName = (a: NoteName, b: NoteName): boolean => a.step === b.step && a.alter === b.alter;
 
 function choice(
@@ -59,7 +60,7 @@ function choice(
   };
 }
 
-function keyQuestion(facts: PieceFacts, rng: Rng): Question | null {
+function keyQuestion(facts: PieceFacts, rng: Rng, lang: Lang): Question | null {
   const major = facts.fifths === null ? undefined : MAJOR_KEYS[facts.fifths + 7];
   if (!major) return null;
   const minor = relativeKey(major);
@@ -69,36 +70,42 @@ function keyQuestion(facts: PieceFacts, rng: Rng): Question | null {
   const isMinor = facts.mode ? facts.mode === 'minor' : !!fb && sameName(fb, minor.tonic);
   const key = isMinor ? minor : major;
   const other = isMinor ? major : minor;
-  const pool = MAJOR_KEYS.map((k) => (isMinor ? relativeKey(k) : k)).map(keyOption);
+  const pool = MAJOR_KEYS.map((k) => (isMinor ? relativeKey(k) : k)).map((k) => keyOption(k, lang));
   const options = shuffle(rng, [
-    ...withDistractors(rng, keyOption(key), pool, 2),
-    keyOption(other),
+    ...withDistractors(rng, keyOption(key, lang), pool, 2),
+    keyOption(other, lang),
   ]);
   const n = Math.abs(facts.fifths!);
+  const sharps = facts.fifths! > 0;
   const sig =
     n === 0
-      ? 'Keine Vorzeichen'
-      : `${n} ${facts.fifths! > 0 ? (n === 1 ? 'Kreuz' : 'Kreuze') : 'b'}`;
+      ? tr(lang, 'Keine Vorzeichen', 'No sharps or flats')
+      : lang === 'en'
+        ? `${n} ${sharps ? 'sharp' : 'flat'}${n === 1 ? '' : 's'}`
+        : `${n} ${sharps ? (n === 1 ? 'Kreuz' : 'Kreuze') : 'b'}`;
   const bass =
-    facts.finalBass && !facts.mode ? `, Schlusston im Bass ${noteName(facts.finalBass)}` : '';
+    facts.finalBass && !facts.mode
+      ? tr(lang, `, Schlusston im Bass ${noteName(facts.finalBass, lang)}`, `, final bass note ${noteName(facts.finalBass, lang)}`)
+      : '';
   return choice(
     'piece:key',
-    'Welche Tonart hat das Stück?',
+    tr(lang, 'Welche Tonart hat das Stück?', 'What key is the piece in?'),
     options,
-    keyName(key),
-    `${sig}${bass}: ${keyName(key)}.`,
+    keyName(key, lang),
+    `${sig}${bass}: ${keyName(key, lang)}.`,
   );
 }
 
-function timeQuestion(t: TimeSignature, rng: Rng): Question {
+function timeQuestion(t: TimeSignature, rng: Rng, lang: Lang): Question {
   const options = withDistractors(rng, timeOption(t), TIMES.map(timeOption), 3);
-  const unit = t.beatUnit === 4 ? 'Viertel' : 'Achtel';
+  const unit =
+    lang === 'en' ? (t.beatUnit === 4 ? 'quarter' : 'eighth') + ' notes' : t.beatUnit === 4 ? 'Viertel' : 'Achtel';
   return choice(
     'piece:time',
-    'Welche Taktart hat das Stück?',
+    tr(lang, 'Welche Taktart hat das Stück?', 'What is the time signature of the piece?'),
     options,
     timeLabel(t),
-    `${timeLabel(t)}: ${t.beats} ${unit} pro Takt.`,
+    tr(lang, `${timeLabel(t)}: ${t.beats} ${unit} pro Takt.`, `${timeLabel(t)}: ${t.beats} ${unit} per bar.`),
   );
 }
 
@@ -108,7 +115,7 @@ type Found = {
   label: string;
 };
 
-function chordQuestion(f: Found, rng: Rng): PieceQuestion {
+function chordQuestion(f: Found, rng: Rng, lang: Lang): PieceQuestion {
   const { root, quality, inversion } = f.chord;
   const size = chordTones(quality);
   const pool = [
@@ -117,15 +124,15 @@ function chordQuestion(f: Found, rng: Rng): PieceQuestion {
       quality: q,
     })),
     ...ROOTS.map((r) => ({ root: r, quality })),
-  ].map((c) => ({ id: chordName(c), label: chordName(c) }));
+  ].map((c) => ({ id: chordName(c, lang), label: chordName(c, lang) }));
   const options = withDistractors(rng, { id: f.label, label: f.label }, pool, 3);
   return {
     ...choice(
       `piece:chord:${f.slice.step}`,
-      'Welcher Akkord erklingt hier?',
+      tr(lang, 'Welcher Akkord erklingt hier?', 'Which chord sounds here?'),
       options,
       f.label,
-      `${f.label}, ${inversionName(quality, inversion as Inversion)} (Takt ${f.slice.measure + 1}).`,
+      `${f.label}, ${inversionName(quality, inversion as Inversion, lang)} (${tr(lang, 'Takt', 'bar')} ${f.slice.measure + 1}).`,
     ),
     cursorStep: f.slice.step,
   };
@@ -135,15 +142,15 @@ function chordQuestion(f: Found, rng: Rng): PieceQuestion {
  * Up to `max` questions about a loaded piece: key and time once each (if known),
  * the rest chords at evenly spread cursor steps, never the same chord twice in a row.
  */
-export function buildPieceQuestions(facts: PieceFacts, rng: Rng, max = 10): PieceQuestion[] {
+export function buildPieceQuestions(facts: PieceFacts, rng: Rng, lang: Lang, max = 10): PieceQuestion[] {
   const out: PieceQuestion[] = [];
-  const key = keyQuestion(facts, rng);
+  const key = keyQuestion(facts, rng, lang);
   if (key) out.push(key);
-  if (facts.time) out.push(timeQuestion(facts.time, rng));
+  if (facts.time) out.push(timeQuestion(facts.time, rng, lang));
   const found: Found[] = [];
   for (const slice of facts.slices) {
     const chord = identifyChord(slice.pitches);
-    if (chord) found.push({ slice, chord, label: chordName(chord) });
+    if (chord) found.push({ slice, chord, label: chordName(chord, lang) });
   }
   const want = Math.min(max - out.length, found.length);
   let last = '';
@@ -154,7 +161,7 @@ export function buildPieceQuestions(facts: PieceFacts, rng: Rng, max = 10): Piec
     while (j < found.length && found[j]!.label === last) j++;
     const f = found[j];
     if (!f) break;
-    out.push(chordQuestion(f, rng));
+    out.push(chordQuestion(f, rng, lang));
     last = f.label;
     from = j + 1;
   }

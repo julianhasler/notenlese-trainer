@@ -1,3 +1,4 @@
+import type { Lang, Localized } from '../i18n';
 import type { Pitch, TimeSignature, Ticks } from '../model/types';
 import { weightedIndex, type Rng } from '../model/rng';
 import type { Key } from './keys';
@@ -39,10 +40,11 @@ export type Question = {
 };
 export type QuizLevel = {
   level: number;
-  title: string;
-  concept: string;
-  mnemonic?: string;
-  generate(rng: Rng, weights: Record<string, number>): Question;
+  title: Localized;
+  concept: Localized;
+  mnemonic?: Localized;
+  /** Prompt, solution and option labels come in `lang`. */
+  generate(rng: Rng, weights: Record<string, number>, lang: Lang): Question;
 };
 
 const sameRef = (a: NoteRef, b: NoteRef): boolean =>

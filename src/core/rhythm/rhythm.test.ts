@@ -110,7 +110,7 @@ describe('levels 9-11', () => {
     expect(meters).toEqual(new Set([3, 4, 6]));
   });
   it('titles', () => {
-    expect(RHYTHM_LEVELS.slice(8).map((l) => l.title)).toEqual([
+    expect(RHYTHM_LEVELS.slice(8).map((l) => l.title.de)).toEqual([
       '6/8-Takt',
       'Überbindungen',
       'Alles gemischt',

@@ -103,7 +103,7 @@ describe('KEY_LEVELS', () => {
     it(`level ${lv.level} generates valid questions`, () => {
       const rng = createRng(1);
       for (let i = 0; i < 500; i++) {
-        const q = lv.generate(rng, {});
+        const q = lv.generate(rng, {}, 'de');
         expect(validateQuestion(q), q.prompt).toEqual([]);
         expect(q.answer.kind).toBe(lv.level === 4 ? 'multi' : 'choice');
       }
@@ -112,7 +112,7 @@ describe('KEY_LEVELS', () => {
   it('level 1 only uses keys with at most 3 accidentals', () => {
     const rng = createRng(1);
     for (let i = 0; i < 500; i++) {
-      const q = KEY_LEVELS[0]!.generate(rng, {});
+      const q = KEY_LEVELS[0]!.generate(rng, {}, 'de');
       expect(Math.abs(keyFifths(q.score!.key!))).toBeLessThanOrEqual(3);
       expect(q.score!.measures[0]!.treble).toEqual([]);
     }
@@ -120,7 +120,7 @@ describe('KEY_LEVELS', () => {
   it('level 3 offers the minor key and its relative major', () => {
     const rng = createRng(1);
     for (let i = 0; i < 500; i++) {
-      const q = KEY_LEVELS[2]!.generate(rng, {});
+      const q = KEY_LEVELS[2]!.generate(rng, {}, 'de');
       if (q.answer.kind !== 'choice') throw new Error('choice expected');
       const labels = q.answer.options.map((o) => o.label);
       const minor = q.score!.key!;
@@ -134,7 +134,7 @@ describe('KEY_LEVELS', () => {
     const rng = createRng(2);
     let seenNone = false;
     for (let i = 0; i < 500; i++) {
-      const q = KEY_LEVELS[3]!.generate(rng, {});
+      const q = KEY_LEVELS[3]!.generate(rng, {}, 'de');
       if (q.answer.kind !== 'multi') throw new Error('multi expected');
       expect(q.answer.options).toHaveLength(8);
       if (q.answer.correct.includes('none')) {
@@ -143,17 +143,17 @@ describe('KEY_LEVELS', () => {
       }
     }
     expect(seenNone).toBe(true);
-    const q = KEY_LEVELS[3]!.generate(createRng(5), { 'keyacc:0:major': 1e9 });
+    const q = KEY_LEVELS[3]!.generate(createRng(5), { 'keyacc:0:major': 1e9 }, 'de');
     expect(q.solution).toBe('In C-Dur hat kein Ton ein Vorzeichen.');
-    const a = KEY_LEVELS[3]!.generate(createRng(5), { 'keyacc:3:major': 1e9 });
+    const a = KEY_LEVELS[3]!.generate(createRng(5), { 'keyacc:3:major': 1e9 }, 'de');
     expect(a.solution).toBe('In A-Dur sind Fis, Cis und Gis erhöht.');
-    const es = KEY_LEVELS[3]!.generate(createRng(5), { 'keyacc:-3:major': 1e9 });
+    const es = KEY_LEVELS[3]!.generate(createRng(5), { 'keyacc:-3:major': 1e9 }, 'de');
     expect(es.solution).toBe('In Es-Dur sind B, Es und As erniedrigt.');
   });
   it('level 7 is hidden with 8 audio notes', () => {
     const rng = createRng(1);
     for (let i = 0; i < 100; i++) {
-      const q = KEY_LEVELS[6]!.generate(rng, {});
+      const q = KEY_LEVELS[6]!.generate(rng, {}, 'de');
       expect(q.display).toBe('hidden');
       expect(q.audio!.notes).toHaveLength(8);
       expect(q.score).toBeDefined();

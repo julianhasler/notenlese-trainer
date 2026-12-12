@@ -1,6 +1,7 @@
 import { diatonicIndex, fromDiatonicIndex, midiNumber } from '../model/pitch';
 import type { Alter, Pitch, Step } from '../model/types';
-import { formatGerman } from '../pitch/format';
+import type { Lang, Localized } from '../i18n';
+import { formatNote } from '../pitch/format';
 
 export type ChordQuality =
   'major' | 'minor' | 'dom7' | 'add9' | 'dim' | 'aug' | 'maj7' | 'min7' | 'halfdim7' | 'dim7';
@@ -166,35 +167,39 @@ export function isCorrect(chord: Chord, answer: ChordAnswer, enharmonic = false)
   return answer.root.step === chord.root.step && answer.root.alter === chord.root.alter;
 }
 
-export const QUALITY_LABELS: Record<ChordQuality, string> = {
-  major: 'Dur',
-  minor: 'Moll',
-  dom7: 'Dominantsept',
-  add9: 'add9',
-  dim: 'vermindert',
-  aug: 'übermässig',
-  maj7: 'Maj7',
-  min7: 'Moll7',
-  halfdim7: 'halbvermindert',
-  dim7: 'vermindert7',
+export const QUALITY_LABELS: Record<ChordQuality, Localized> = {
+  major: { de: 'Dur', en: 'Major' },
+  minor: { de: 'Moll', en: 'Minor' },
+  dom7: { de: 'Dominantsept', en: 'Dominant 7th' },
+  add9: { de: 'add9', en: 'add9' },
+  dim: { de: 'vermindert', en: 'Diminished' },
+  aug: { de: 'übermässig', en: 'Augmented' },
+  maj7: { de: 'Maj7', en: 'Maj7' },
+  min7: { de: 'Moll7', en: 'Minor 7th' },
+  halfdim7: { de: 'halbvermindert', en: 'Half-diminished' },
+  dim7: { de: 'vermindert7', en: 'Diminished 7th' },
 };
 
-/** German chord name, e.g. "G-Dur", "g-Moll", "G7", "Gadd9", "h vermindert", "C übermässig". */
-export function chordName(c: { root: NoteName; quality: ChordQuality }): string {
-  const r = formatGerman({ ...c.root, octave: 4 });
+/**
+ * Chord name. German: "G-Dur", "g-Moll", "h vermindert", "C übermässig";
+ * English: "G major", "G minor", "B diminished", "C augmented". Symbols (G7, Gadd9, Gmaj7, Gm7, Gø7, G°7) in both.
+ */
+export function chordName(c: { root: NoteName; quality: ChordQuality }, lang: Lang = 'de'): string {
+  const r = formatNote({ ...c.root, octave: 4 }, lang);
+  const en = lang === 'en';
   switch (c.quality) {
     case 'major':
-      return `${r}-Dur`;
+      return en ? `${r} major` : `${r}-Dur`;
     case 'minor':
-      return `${r.toLowerCase()}-Moll`;
+      return en ? `${r} minor` : `${r.toLowerCase()}-Moll`;
     case 'dom7':
       return `${r}7`;
     case 'add9':
       return `${r}add9`;
     case 'dim':
-      return `${r.toLowerCase()} vermindert`;
+      return en ? `${r} diminished` : `${r.toLowerCase()} vermindert`;
     case 'aug':
-      return `${r} übermässig`;
+      return en ? `${r} augmented` : `${r} übermässig`;
     case 'maj7':
       return `${r}maj7`;
     case 'min7':
@@ -206,13 +211,18 @@ export function chordName(c: { root: NoteName; quality: ChordQuality }): string 
   }
 }
 
-/** "Grundstellung", "1. Umkehrung (Sextakkord)" … with the seventh-chord names for dom7. */
-export function inversionName(quality: ChordQuality, inversion: Inversion): string {
+/** "Grundstellung", "1. Umkehrung (Sextakkord)" … / "root position", "first inversion (6)" … */
+export function inversionName(quality: ChordQuality, inversion: Inversion, lang: Lang = 'de'): string {
+  const seventh = quality !== 'add9' && chordTones(quality) === 4;
+  if (lang === 'en') {
+    if (inversion === 0) return 'root position';
+    const figures = seventh ? ['6/5', '4/3', '4/2'] : ['6', '6/4'];
+    return `${['first', 'second', 'third'][inversion - 1]} inversion (${figures[inversion - 1]})`;
+  }
   if (inversion === 0) return 'Grundstellung';
-  const names =
-    quality !== 'add9' && chordTones(quality) === 4
-      ? ['Quintsextakkord', 'Terzquartakkord', 'Sekundakkord']
-      : ['Sextakkord', 'Quartsextakkord'];
+  const names = seventh
+    ? ['Quintsextakkord', 'Terzquartakkord', 'Sekundakkord']
+    : ['Sextakkord', 'Quartsextakkord'];
   return `${inversion}. Umkehrung (${names[inversion - 1]})`;
 }
 

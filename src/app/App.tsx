@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { StoreProvider } from './store';
+import { useLang, useT } from './i18n';
+import type { Dict } from './i18n/de';
 import { useRoute, type Route } from './router';
 import { Home } from './Home';
 import { SettingsPage } from './SettingsPage';
@@ -29,26 +31,19 @@ const MusicXmlModule = lazy(() => import('../modules/musicxml/MusicXmlModule'));
 
 const NAV: {
   route: Route;
-  label: string;
-  short: string;
+  label: keyof Dict['nav'];
   icon: () => React.JSX.Element;
   tint: string;
 }[] = [
-  { route: 'home', label: 'Übersicht', short: 'Übersicht', icon: HomeIcon, tint: 'brand' },
-  { route: 'rhythmus', label: 'Rhythmus', short: 'Rhythmus', icon: MetronomeIcon, tint: 'rhythm' },
-  { route: 'tonhoehe', label: 'Tonhöhe', short: 'Tonhöhe', icon: NoteIcon, tint: 'pitch' },
-  { route: 'lesen', label: 'Lesen', short: 'Lesen', icon: ReadingIcon, tint: 'reading' },
-  {
-    route: 'intervalle',
-    label: 'Intervalle',
-    short: 'Intervalle',
-    icon: IntervalIcon,
-    tint: 'intervals',
-  },
-  { route: 'akkorde', label: 'Akkorde', short: 'Akkorde', icon: ChordIcon, tint: 'chords' },
-  { route: 'tonarten', label: 'Tonarten', short: 'Tonarten', icon: KeysIcon, tint: 'keys' },
-  { route: 'harmonik', label: 'Harmonik', short: 'Harmonik', icon: HarmonyIcon, tint: 'harmony' },
-  { route: 'musicxml', label: 'Stücke', short: 'Stücke', icon: ScoreIcon, tint: 'pieces' },
+  { route: 'home', label: 'home', icon: HomeIcon, tint: 'brand' },
+  { route: 'rhythmus', label: 'rhythm', icon: MetronomeIcon, tint: 'rhythm' },
+  { route: 'tonhoehe', label: 'pitch', icon: NoteIcon, tint: 'pitch' },
+  { route: 'lesen', label: 'reading', icon: ReadingIcon, tint: 'reading' },
+  { route: 'intervalle', label: 'intervals', icon: IntervalIcon, tint: 'intervals' },
+  { route: 'akkorde', label: 'chords', icon: ChordIcon, tint: 'chords' },
+  { route: 'tonarten', label: 'keys', icon: KeysIcon, tint: 'keys' },
+  { route: 'harmonik', label: 'harmony', icon: HarmonyIcon, tint: 'harmony' },
+  { route: 'musicxml', label: 'pieces', icon: ScoreIcon, tint: 'pieces' },
 ];
 
 const MODULE_OF: Partial<Record<Route, string>> = {
@@ -67,6 +62,11 @@ const href = (r: Route) => `#/${r === 'home' ? '' : r}`;
 
 function Shell() {
   const { route, query } = useRoute();
+  const t = useT();
+  const lang = useLang();
+  useEffect(() => {
+    document.documentElement.lang = lang === 'de' ? 'de-CH' : 'en';
+  }, [lang]);
   // nine tabs overflow on phones: keep the active one visible
   useEffect(() => {
     document
@@ -76,13 +76,13 @@ function Shell() {
   return (
     <div className="app" data-mod={MODULE_OF[route]}>
       <a className="skip" href="#main">
-        Zum Inhalt
+        {t.nav.skip}
       </a>
       <aside className="sidebar">
         <a className="brand" href="#/">
-          Notenlese-Trainer
+          {t.appName}
         </a>
-        <nav aria-label="Hauptnavigation" className="side-nav">
+        <nav aria-label={t.nav.main} className="side-nav">
           {NAV.map((n) => (
             <a
               key={n.route}
@@ -92,25 +92,25 @@ function Shell() {
               <span className={`side-tile tint-${n.tint}`} aria-hidden="true">
                 <n.icon />
               </span>
-              {n.label}
+              {t.nav[n.label]}
             </a>
           ))}
         </nav>
-        <nav aria-label="Weitere" className="side-nav side-foot">
+        <nav aria-label={t.nav.more} className="side-nav side-foot">
           <a href="#/einstellungen" aria-current={route === 'einstellungen' ? 'page' : undefined}>
             <span className="side-tile tint-gray" aria-hidden="true">
               <GearIcon />
             </span>
-            Einstellungen
+            {t.nav.settings}
           </a>
         </nav>
       </aside>
       {route !== 'einstellungen' && (
-        <a className="settings-fab" href="#/einstellungen" aria-label="Einstellungen">
+        <a className="settings-fab" href="#/einstellungen" aria-label={t.nav.settings}>
           <GearIcon />
         </a>
       )}
-      <nav aria-label="Tab-Leiste" className="tabbar">
+      <nav aria-label={t.nav.tabBar} className="tabbar">
         {NAV.map((n) => (
           <a
             key={n.route}
@@ -118,7 +118,7 @@ function Shell() {
             aria-current={route === n.route ? 'page' : undefined}
           >
             <n.icon />
-            <span>{n.short}</span>
+            <span>{t.nav[n.label]}</span>
           </a>
         ))}
       </nav>
@@ -132,8 +132,8 @@ function Shell() {
           <QuizModule
             key="reading"
             moduleKey="reading"
-            title="Lesen"
-            subtitle="Takte auf einen Blick erfassen, Muster und Fehler erkennen."
+            title={t.nav.reading}
+            subtitle={t.modules.reading.subtitle}
             tint="reading"
             icon={ReadingIcon}
             levels={READING_LEVELS}
@@ -143,8 +143,8 @@ function Shell() {
           <QuizModule
             key="keys"
             moduleKey="keys"
-            title="Tonarten"
-            subtitle="Vorzeichen, Tonleitern und Kirchentonarten sicher erkennen."
+            title={t.nav.keys}
+            subtitle={t.modules.keys.subtitle}
             tint="keys"
             icon={KeysIcon}
             levels={KEY_LEVELS}
@@ -154,15 +154,15 @@ function Shell() {
           <QuizModule
             key="harmony"
             moduleKey="harmony"
-            title="Harmonik"
-            subtitle="Stufen, Kadenzen, Generalbass und harmoniefremde Töne."
+            title={t.nav.harmony}
+            subtitle={t.modules.harmony.subtitle}
             tint="harmony"
             icon={HarmonyIcon}
             levels={HARMONY_LEVELS}
           />
         )}
         {route === 'musicxml' && (
-          <Suspense fallback={<p className="muted">Lade Notenleser …</p>}>
+          <Suspense fallback={<p className="muted">{t.nav.loadingPieces}</p>}>
             <MusicXmlModule />
           </Suspense>
         )}
