@@ -1,3 +1,4 @@
+import { useT } from '../app/i18n';
 import { useEffect, useRef, useState } from 'react';
 import type { NoteRef, ScoreSpec } from '../core/theory/quiz';
 import { useWidthAndTheme } from './NotationView';
@@ -18,6 +19,7 @@ export function ScoreView({ spec, colors, ariaLabel, maxWidth, onNoteClick, sele
   const { width, themeKey, ready } = useWidthAndTheme(wrapRef);
   const [hits, setHits] = useState<ScoreHit[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const t = useT();
   // value keys, so callers may pass fresh objects on every render
   const specKey = JSON.stringify(spec);
   const colorKey = JSON.stringify(colors ? [...colors] : []);
@@ -59,7 +61,11 @@ export function ScoreView({ spec, colors, ariaLabel, maxWidth, onNoteClick, sele
             );
           })}
       </div>
-      {error && <p className="error">Notation konnte nicht gezeichnet werden: {error}</p>}
+      {error && (
+        <p className="error">
+          {t.common.notationError} {error}
+        </p>
+      )}
     </div>
   );
 }

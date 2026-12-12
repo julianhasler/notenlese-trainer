@@ -1,4 +1,5 @@
 import type { GivenAnswer, NoteRef, Question, QuizOption } from '../../core/theory/quiz';
+import { useT } from '../../app/i18n';
 
 type Props = {
   question: Question;
@@ -68,13 +69,14 @@ export function AnswerPanel({
   onToggle,
   onCheck,
 }: Props) {
+  const t = useT();
   const a = question.answer;
   const done = given !== null;
   if (a.kind === 'choice') {
     const id = given?.kind === 'choice' ? given.id : null;
     return (
       <Buttons
-        label="Antworten"
+        label={t.common.answers}
         options={a.options}
         isRight={(o) => done && o === a.correct}
         isWrong={(o) => done && o === id && o !== a.correct}
@@ -87,7 +89,7 @@ export function AnswerPanel({
     return (
       <div className="quiz-multi">
         <Buttons
-          label="Mehrfachauswahl"
+          label={t.quiz.multi}
           options={a.options}
           isRight={(o) => done && a.correct.includes(o)}
           isWrong={(o) => done && ids.includes(o) && !a.correct.includes(o)}
@@ -100,7 +102,7 @@ export function AnswerPanel({
           disabled={!open || !picked.length}
           onClick={onCheck}
         >
-          Prüfen
+          {t.quiz.check}
         </button>
       </div>
     );
@@ -111,10 +113,10 @@ export function AnswerPanel({
   return (
     <>
       <p className="answer-label">
-        {selected || done ? 'Welche Art?' : 'Klicke zuerst die Note an.'}
+        {selected || done ? t.quiz.whichType : t.quiz.clickNoteFirst}
       </p>
       <Buttons
-        label="Art des Tons"
+        label={t.quiz.toneType}
         options={f.options}
         isRight={(o) => done && o === f.correct}
         isWrong={(o) => done && o === id && o !== f.correct}

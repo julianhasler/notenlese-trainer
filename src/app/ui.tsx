@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import type { Localized } from '../core/i18n';
+import { useLang, useT } from './i18n';
 
 export function LevelPicker({
   levels,
@@ -6,13 +8,15 @@ export function LevelPicker({
   onChange,
   recommended,
 }: {
-  levels: readonly { level: number; title: string }[];
+  levels: readonly { level: number; title: Localized }[];
   value: number;
   onChange: (level: number) => void;
   recommended?: number;
 }) {
+  const t = useT();
+  const lang = useLang();
   return (
-    <div className="levels" role="radiogroup" aria-label="Stufe wählen">
+    <div className="levels" role="radiogroup" aria-label={t.ui.chooseLevel}>
       {levels.map((l) => (
         <button
           key={l.level}
@@ -21,12 +25,12 @@ export function LevelPicker({
           aria-checked={l.level === value}
           className={`level ${l.level === value ? 'is-active' : ''}`}
           onClick={() => onChange(l.level)}
-          title={l.title}
+          title={l.title[lang]}
         >
           <span className="level-num">{l.level}</span>
-          <span className="level-title">{l.title}</span>
+          <span className="level-title">{l.title[lang]}</span>
           {recommended === l.level && l.level !== value && (
-            <span className="level-tag">empfohlen</span>
+            <span className="level-tag">{t.ui.recommended}</span>
           )}
         </button>
       ))}
@@ -41,18 +45,20 @@ export function ConceptCard({
   mnemonic,
 }: {
   level: number;
-  title: string;
-  concept: string;
-  mnemonic?: string;
+  title: Localized;
+  concept: Localized;
+  mnemonic?: Localized;
 }) {
+  const t = useT();
+  const lang = useLang();
   return (
-    <section className="concept" aria-label={`Stufe ${level}: neues Konzept`}>
-      <h2>{title}</h2>
-      <p>{concept}</p>
+    <section className="concept" aria-label={t.ui.conceptAria(level)}>
+      <h2>{title[lang]}</h2>
+      <p>{concept[lang]}</p>
       {mnemonic && (
         <p className="mnemonic">
-          <span className="mn-label">Merksatz</span>
-          {mnemonic}
+          <span className="mn-label">{t.ui.mnemonic}</span>
+          {mnemonic[lang]}
         </p>
       )}
     </section>
@@ -159,10 +165,11 @@ export function PageHeader({
 
 /** One dot per question of the round: answered right, wrong, or still open. */
 export function RoundDots({ results, length }: { results: boolean[]; length: number }) {
+  const t = useT();
   return (
     <div
       className="round-dots"
-      aria-label={`Frage ${Math.min(results.length + 1, length)} von ${length}`}
+      aria-label={t.ui.questionOf(Math.min(results.length + 1, length), length)}
     >
       {Array.from({ length }, (_, i) => (
         <span
@@ -174,18 +181,6 @@ export function RoundDots({ results, length }: { results: boolean[]; length: num
   );
 }
 
-const VERDICT_TEXT = {
-  mastered: {
-    title: 'Stark, diese Stufe sitzt.',
-    text: 'Mach weiter mit der nächsten Stufe oder festige sie mit einer weiteren Runde.',
-  },
-  good: { title: 'Gut gemacht.', text: 'Noch eine Runde, dann sitzt es.' },
-  practice: {
-    title: 'Dranbleiben.',
-    text: 'Lies das Konzept oben nochmals durch und starte eine neue Runde.',
-  },
-} as const;
-
 export function RoundSummary({
   right,
   length,
@@ -196,25 +191,26 @@ export function RoundSummary({
 }: {
   right: number;
   length: number;
-  verdict: keyof typeof VERDICT_TEXT;
+  verdict: 'mastered' | 'good' | 'practice';
   detail?: ReactNode;
   onAgain: () => void;
   onNextLevel?: () => void;
 }) {
-  const t = VERDICT_TEXT[verdict];
+  const t = useT();
+  const v = t.ui.verdict[verdict];
   return (
     <div className={`round-summary is-${verdict}`} role="status">
       <p className="round-score">
         {right}
-        <span> von {length}</span>
+        <span>{t.ui.outOf(length)}</span>
       </p>
-      <h3>{t.title}</h3>
-      <p className="muted">{t.text}</p>
+      <h3>{v.title}</h3>
+      <p className="muted">{v.text}</p>
       {detail && <p className="muted small">{detail}</p>}
       <div className="row">
         {onNextLevel && verdict === 'mastered' && (
           <button type="button" className="btn btn-primary" onClick={onNextLevel}>
-            Nächste Stufe
+            {t.ui.nextLevel}
           </button>
         )}
         <button
@@ -223,7 +219,7 @@ export function RoundSummary({
           onClick={onAgain}
           autoFocus
         >
-          Neue Runde
+          {t.ui.newRound}
         </button>
       </div>
     </div>

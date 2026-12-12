@@ -16,14 +16,14 @@ const notes = (ev: ScoreEvent[] = []) => ev.filter((e) => e.kind === 'note');
 const questions = (level: number, n = 500): Question[] => {
   const rng = createRng(level * 1000 + 11);
   const l = HARMONY_LEVELS.find((x) => x.level === level)!;
-  return Array.from({ length: n }, () => l.generate(rng, {}));
+  return Array.from({ length: n }, () => l.generate(rng, {}, 'de'));
 };
 const inBass = (p: Pitch) => midiNumber(p) >= 40 && midiNumber(p) <= 60;
 const inTreble = (p: Pitch) => midiNumber(p) >= 60 && midiNumber(p) <= 79;
 
 describe('HARMONY_LEVELS', () => {
   it('has the seven levels', () => {
-    expect(HARMONY_LEVELS.map((l) => l.title)).toEqual([
+    expect(HARMONY_LEVELS.map((l) => l.title.de)).toEqual([
       'Stufen in Dur', 'Stufen in Moll', 'Septakkorde als Stufen', 'Kadenzen', 'Kadenzen hören', 'Generalbass', 'Harmoniefremde Töne',
     ]);
     expect(HARMONY_LEVELS.map((l) => l.level)).toEqual([1, 2, 3, 4, 5, 6, 7]);

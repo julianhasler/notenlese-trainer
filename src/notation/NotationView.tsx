@@ -1,3 +1,4 @@
+import { useT } from '../app/i18n';
 import {
   forwardRef,
   useEffect,
@@ -67,10 +68,11 @@ type ExerciseViewProps = {
   grades?: (NoteGrade | undefined)[];
   wrongTapTicks?: number[];
   onRendered?: (r: RenderResult) => void;
+  ariaLabel?: string;
 };
 
 export const ExerciseView = forwardRef<ExerciseViewHandle, ExerciseViewProps>(function ExerciseView(
-  { exercise, grades, wrongTapTicks, onRendered },
+  { exercise, grades, wrongTapTicks, onRendered, ariaLabel },
   ref,
 ) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -79,18 +81,19 @@ export const ExerciseView = forwardRef<ExerciseViewHandle, ExerciseViewProps>(fu
   const resultRef = useRef<RenderResult | null>(null);
   const { width, themeKey, ready } = useWidthAndTheme(wrapRef);
   const [error, setError] = useState<string | null>(null);
+  const t = useT();
 
   useEffect(() => {
     if (!ready || !svgRef.current || width < 50) return;
     try {
-      const r = renderExercise(svgRef.current, exercise, { width, grades, wrongTapTicks });
+      const r = renderExercise(svgRef.current, exercise, { width, grades, wrongTapTicks, ariaLabel });
       resultRef.current = r;
       setError(null);
       onRendered?.(r);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
-  }, [exercise, grades, wrongTapTicks, width, themeKey, ready, onRendered]);
+  }, [exercise, grades, wrongTapTicks, width, themeKey, ready, onRendered, ariaLabel]);
 
   useImperativeHandle(ref, () => ({
     setCursorTick(tick) {
@@ -113,7 +116,11 @@ export const ExerciseView = forwardRef<ExerciseViewHandle, ExerciseViewProps>(fu
     <div className="notation" ref={wrapRef}>
       <div ref={svgRef} />
       <div className="cursor" ref={cursorRef} aria-hidden="true" />
-      {error && <p className="error">Notation konnte nicht gezeichnet werden: {error}</p>}
+      {error && (
+        <p className="error">
+          {t.common.notationError} {error}
+        </p>
+      )}
     </div>
   );
 });

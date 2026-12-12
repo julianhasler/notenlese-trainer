@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ensureAudio, playNotes, waitForPiano } from '../../audio';
 import { frequency } from '../../core/model/pitch';
 import type { Step } from '../../core/model/types';
-import { ANSWER_BUTTONS, keyToStep } from '../../core/pitch/answer';
-import { formatGerman } from '../../core/pitch/format';
+import { answerButtons, keyToStep } from '../../core/pitch/answer';
+import { formatNote } from '../../core/pitch/format';
 import { PITCH_LEVELS, pitchItemKey, type PitchItem } from '../../core/pitch/pools';
 import { applyOutcome, classifyCorrect, pickWeighted } from '../../core/srs';
 import { recommendedLevel, recordAttempt } from '../../core/progress/progress';
@@ -17,6 +17,7 @@ import {
 import { useGuardedKeydown } from '../../input/tapInput';
 import { NotesView } from '../../notation/NotationView';
 import { useStore } from '../../app/store';
+import { useLang, useT } from '../../app/i18n';
 import {
   ConceptCard,
   LevelPicker,
@@ -45,6 +46,8 @@ export function PitchModule() {
   const timers = useRef<number[]>([]);
   const info = PITCH_LEVELS.find((l) => l.level === level)!;
   const s = data.settings;
+  const t = useT();
+  const lang = useLang();
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
@@ -113,7 +116,7 @@ export function PitchModule() {
 
   useGuardedKeydown((e) => {
     if (!started) return;
-    const step = keyToStep(e.key, s.englishNoteNames);
+    const step = keyToStep(e.key, s.englishNoteNames, lang);
     if (step) {
       answer(step);
       return true;
@@ -128,8 +131,8 @@ export function PitchModule() {
   return (
     <div className="page">
       <PageHeader
-        title="Tonhöhe"
-        subtitle="Noten im Violin- und Bassschlüssel erkennen."
+        title={t.nav.pitch}
+        subtitle={t.modules.pitch.subtitle}
         tint="pitch"
         icon={NoteIcon}
       />
@@ -141,15 +144,12 @@ export function PitchModule() {
           concept={info.concept}
           mnemonic={info.mnemonic}
         />
-        <section className="stage" aria-label="Übung">
+        <section className="stage" aria-label={t.common.exercise}>
           {!started || !item ? (
             <div className="start-box">
-              <p>
-                Eine Note erscheint. Nenne sie mit den Buttons oder der Tastatur (C D E F G A H).
-                Eine Runde hat 10 Noten.
-              </p>
+              <p>{t.pitch.intro}</p>
               <button type="button" className="btn btn-primary" onClick={() => void start()}>
-                Start
+                {t.common.start}
               </button>
             </div>
           ) : summary ? (
@@ -160,7 +160,7 @@ export function PitchModule() {
               detail={
                 avgMs === null
                   ? undefined
-                  : `Durchschnittlich ${(avgMs / 1000).toFixed(1)} s pro Note`
+                  : t.pitch.avgPerNote((avgMs / 1000).toFixed(1))
               }
               onAgain={newRound}
               onNextLevel={level < PITCH_LEVELS.length ? () => changeLevel(level + 1) : undefined}
@@ -180,25 +180,25 @@ export function PitchModule() {
                       c === 'var-exact' ? cssVar('--grade-exact') : cssVar('--grade-missed'),
                     )
                   }
-                  ariaLabel={`Note im ${item.clef === 'treble' ? 'Violin' : 'Bass'}schlüssel`}
+                  ariaLabel={t.pitch.noteAria(item.clef === 'treble')}
                   maxWidth={260}
                 />
-                {help && !feedback && <p className="help-letter">{formatGerman(item.pitch)}</p>}
+                {help && !feedback && <p className="help-letter">{formatNote(item.pitch, lang)}</p>}
               </div>
               <div className="feedback-line" aria-live="assertive">
                 {feedback &&
                   (feedback.correct ? (
                     <span className="ok-text">
-                      <CheckIcon /> Richtig: {formatGerman(item.pitch, s.octaveFormat)}
+                      <CheckIcon /> {t.common.correctIs} {formatNote(item.pitch, lang, s.octaveFormat)}
                     </span>
                   ) : (
                     <span className="bad-text">
-                      <CrossIcon /> Das war {formatGerman(item.pitch, s.octaveFormat)}
+                      <CrossIcon /> {t.pitch.wasNote} {formatNote(item.pitch, lang, s.octaveFormat)}
                     </span>
                   ))}
               </div>
-              <div className="answer-grid seven" role="group" aria-label="Antworten">
-                {ANSWER_BUTTONS.map((b) => {
+              <div className="answer-grid seven" role="group" aria-label={t.common.answers}>
+                {answerButtons(lang).map((b) => {
                   const isCorrect = feedback && b.step === item.pitch.step;
                   const isWrongPick = feedback && !feedback.correct && b.step === feedback.answer;
                   return (
@@ -210,7 +210,7 @@ export function PitchModule() {
                       aria-keyshortcuts={b.label}
                     >
                       {b.label}
-                      {isCorrect && <span className="sr-only"> (richtig)</span>}
+                      {isCorrect && <span className="sr-only">{t.common.correctSr}</span>}
                     </button>
                   );
                 })}
@@ -221,33 +221,34 @@ export function PitchModule() {
                   className="btn btn-ghost"
                   onClick={() => playNotes([frequency(item.pitch)], undefined, 0.9)}
                 >
-                  <SpeakerIcon /> Ton abspielen
+                  <SpeakerIcon /> {t.pitch.play}
                 </button>
               </div>
             </>
           )}
           <div className="stats">
-            <Stat tone={stats.right ? 'good' : undefined} label="Richtig" value={stats.right} />
-            <Stat tone={stats.wrong ? 'bad' : undefined} label="Falsch" value={stats.wrong} />
+            <Stat tone={stats.right ? 'good' : undefined} label={t.common.right} value={stats.right} />
+            <Stat tone={stats.wrong ? 'bad' : undefined} label={t.common.wrong} value={stats.wrong} />
             <Stat
-              label="Quote"
+              label={t.common.rate}
               value={total ? `${Math.round((stats.right / total) * 100)} %` : '–'}
             />
-            <Stat label="Ø Zeit" value={avgMs === null ? '–' : `${(avgMs / 1000).toFixed(1)} s`} />
+            <Stat label={t.pitch.avgTime} value={avgMs === null ? '–' : `${(avgMs / 1000).toFixed(1)} s`} />
           </div>
         </section>
-        <aside className="options" aria-label="Optionen">
+        <aside className="options" aria-label={t.common.options}>
           <Toggle
-            label="Hilfe: Buchstaben zeigen"
-            hint="Antworten mit Hilfe zählen nicht für die Wiederholung."
+            label={t.pitch.help}
+            hint={t.common.helpNoRepeat}
             checked={help}
             onChange={setHelp}
           />
-          <p className="muted small">
-            Taste B:{' '}
-            {s.englishNoteNames ? 'gilt als H (englisch)' : 'inaktiv (im Deutschen ist B = b)'} ·{' '}
-            <a href="#/einstellungen">ändern</a>
-          </p>
+          {lang === 'de' && (
+            <p className="muted small">
+              {t.pitch.keyB} {s.englishNoteNames ? t.pitch.keyBEnglish : t.pitch.keyBGerman} ·{' '}
+              <a href="#/einstellungen">{t.common.change}</a>
+            </p>
+          )}
         </aside>
       </div>
     </div>

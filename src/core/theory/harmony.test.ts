@@ -173,13 +173,13 @@ describe('realizeFigures', () => {
 
 describe('labels', () => {
   it('German labels', () => {
-    expect(CADENCE_LABELS).toEqual({
+    expect(Object.fromEntries(Object.entries(CADENCE_LABELS).map(([k, v]) => [k, v.de]))).toEqual({
       authentic: 'Ganzschluss',
       plagal: 'Plagalschluss',
       half: 'Halbschluss',
       deceptive: 'Trugschluss',
     });
-    expect(NCT_LABELS).toEqual({
+    expect(Object.fromEntries(Object.entries(NCT_LABELS).map(([k, v]) => [k, v.de]))).toEqual({
       passing: 'Durchgangston',
       neighbor: 'Wechselnote',
       suspension: 'Vorhalt',

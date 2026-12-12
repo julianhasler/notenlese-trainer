@@ -1,3 +1,4 @@
+import type { Localized } from '../i18n';
 import { ROOTS, transpose, type NoteName } from '../chord/chord';
 import type { Pitch } from '../model/types';
 
@@ -14,18 +15,18 @@ export type ScaleType =
   | 'aeolian'
   | 'locrian';
 
-export const SCALE_LABELS: Record<ScaleType, string> = {
-  major: 'Dur',
-  naturalMinor: 'natürliches Moll',
-  harmonicMinor: 'harmonisches Moll',
-  melodicMinor: 'melodisches Moll',
-  ionian: 'Ionisch',
-  dorian: 'Dorisch',
-  phrygian: 'Phrygisch',
-  lydian: 'Lydisch',
-  mixolydian: 'Mixolydisch',
-  aeolian: 'Äolisch',
-  locrian: 'Lokrisch',
+export const SCALE_LABELS: Record<ScaleType, Localized> = {
+  major: { de: 'Dur', en: 'Major' },
+  naturalMinor: { de: 'natürliches Moll', en: 'Natural minor' },
+  harmonicMinor: { de: 'harmonisches Moll', en: 'Harmonic minor' },
+  melodicMinor: { de: 'melodisches Moll', en: 'Melodic minor' },
+  ionian: { de: 'Ionisch', en: 'Ionian' },
+  dorian: { de: 'Dorisch', en: 'Dorian' },
+  phrygian: { de: 'Phrygisch', en: 'Phrygian' },
+  lydian: { de: 'Lydisch', en: 'Lydian' },
+  mixolydian: { de: 'Mixolydisch', en: 'Mixolydian' },
+  aeolian: { de: 'Äolisch', en: 'Aeolian' },
+  locrian: { de: 'Lokrisch', en: 'Locrian' },
 };
 
 const MAJOR = [0, 2, 4, 5, 7, 9, 11];

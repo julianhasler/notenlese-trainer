@@ -17,6 +17,7 @@ import { recommendedLevel, recordAttempt, shouldRecommendNext } from '../../core
 import { useSpaceTap } from '../../input/tapInput';
 import { ExerciseView, type ExerciseViewHandle } from '../../notation/NotationView';
 import { useStore } from '../../app/store';
+import { useLang, useT } from '../../app/i18n';
 import { ConceptCard, LevelPicker, PageHeader, Stat, Toggle } from '../../app/ui';
 import { ApproxIcon, CheckIcon, CrossIcon, MetronomeIcon, TriangleIcon } from '../../app/icons';
 import { startPlayback, type Playback } from '../shared/playback';
@@ -43,6 +44,8 @@ export function RhythmModule() {
   const pb = useRef<Playback | null>(null);
   const taps = useRef<number[]>([]);
   const info = RHYTHM_LEVELS.find((l) => l.level === level)!;
+  const t = useT();
+  const lang = useLang();
 
   function newExercise(lvl: number, m: number): Exercise {
     const weights: Record<string, number> = {};
@@ -162,8 +165,8 @@ export function RhythmModule() {
   return (
     <div className="page">
       <PageHeader
-        title="Rhythmus"
-        subtitle="Noten lesen und im Takt mitklopfen."
+        title={t.nav.rhythm}
+        subtitle={t.modules.rhythm.subtitle}
         tint="rhythm"
         icon={MetronomeIcon}
       />
@@ -172,15 +175,15 @@ export function RhythmModule() {
       {showCalibPrompt && (
         <div className="notice calib-prompt">
           <p>
-            <strong>Erstes Mal hier?</strong> Kalibriere zuerst die Latenz deines Geräts, sonst
-            wirkt jeder Tap gleichmässig zu spät, besonders mit Bluetooth-Kopfhörern.
+            <strong>{t.rhythm.firstTime}</strong>
+            {t.rhythm.calibPrompt}
           </p>
           <div className="row">
             <a className="btn btn-primary" href="#/kalibrierung?zurueck=rhythmus">
-              Jetzt kalibrieren
+              {t.rhythm.calibrateNow}
             </a>
             <button type="button" className="btn btn-ghost" onClick={() => setDismissedCalib(true)}>
-              Später
+              {t.rhythm.later}
             </button>
           </div>
         </div>
@@ -194,20 +197,20 @@ export function RhythmModule() {
           mnemonic={info.mnemonic}
         />
 
-        <section className="stage" aria-label="Übung">
+        <section className="stage" aria-label={t.common.exercise}>
           <div className="stage-head">
             <span className="muted">
               {exercise.timeSignature.beats}/{exercise.timeSignature.beatUnit} ·{' '}
-              {exercise.measures.length} {exercise.measures.length === 1 ? 'Takt' : 'Takte'} ·{' '}
+              {exercise.measures.length} {t.rhythm.bars(exercise.measures.length)} ·{' '}
               {exercise.timeSignature.beatUnit === 8 ? `♩. = ${Math.round(bpm / 1.5)}` : `${bpm} BPM`}
             </span>
             <span className="countdown" aria-live="assertive">
               {countdown !== null
                 ? countdown
                 : phase === 'playing'
-                  ? 'Los!'
+                  ? t.rhythm.go
                   : phase === 'demo'
-                    ? 'Hör zu …'
+                    ? t.rhythm.listening
                     : ''}
             </span>
           </div>
@@ -216,23 +219,27 @@ export function RhythmModule() {
             exercise={exercise}
             grades={score?.grades}
             wrongTapTicks={wrongTicks}
+            ariaLabel={t.rhythm.scoreAria(
+              exercise.measures.length,
+              `${exercise.timeSignature.beats}/${exercise.timeSignature.beatUnit}`,
+            )}
           />
 
           <div className="controls">
             {tapping || phase === 'demo' ? (
               <button type="button" className="btn" onClick={stop}>
-                Stopp
+                {t.common.stop}
               </button>
             ) : (
               <>
                 <button type="button" className="btn btn-primary" onClick={() => void start(false)}>
-                  {phase === 'result' ? 'Nochmal' : 'Start'}
+                  {phase === 'result' ? t.rhythm.again : t.common.start}
                 </button>
                 <button type="button" className="btn" onClick={() => void start(true)}>
-                  Vorspielen
+                  {t.rhythm.demo}
                 </button>
                 <button type="button" className="btn" onClick={next}>
-                  Neue Übung
+                  {t.rhythm.newExercise}
                 </button>
               </>
             )}
@@ -247,46 +254,46 @@ export function RhythmModule() {
               e.preventDefault();
               onTap(e.timeStamp);
             }}
-            aria-label="Tap-Fläche: hier oder mit der Leertaste klopfen"
+            aria-label={t.rhythm.tapAria}
           >
-            {tapping ? 'Hier tippen · Leertaste' : 'Tap-Fläche, aktiv nach dem Start'}
+            {tapping ? t.common.tapHere : t.common.tapIdle}
           </button>
 
           {score && (
             <div className="result" aria-live="polite">
-              <p className="tendency">{tendencyText(score.meanSignedMs)}</p>
+              <p className="tendency">{tendencyText(score.meanSignedMs, lang)}</p>
               <div className="stats">
-                <Stat tone="good" label="Treffer" value={`${score.hits}/${score.total}`} />
+                <Stat tone="good" label={t.common.hits} value={`${score.hits}/${score.total}`} />
                 <Stat
                   tone="accent"
-                  label="Genauigkeit"
+                  label={t.common.accuracy}
                   value={`${Math.round(score.accuracy * 100)} %`}
                 />
-                <Stat tone="bad" label="Falsche Taps" value={score.wrongTaps} />
+                <Stat tone="bad" label={t.common.wrongTaps} value={score.wrongTaps} />
                 <Stat
-                  label="Ø Abweichung"
+                  label={t.common.meanDeviation}
                   value={score.meanAbsMs === null ? '–' : `${Math.round(score.meanAbsMs)} ms`}
                 />
               </div>
               <p className="legend">
                 <span className="lg exact">
-                  <CheckIcon /> genau
+                  <CheckIcon /> {t.rhythm.exact}
                 </span>
                 <span className="lg ok">
-                  <ApproxIcon /> ok
+                  <ApproxIcon /> {t.rhythm.ok}
                 </span>
                 <span className="lg missed">
-                  <CrossIcon /> verpasst
+                  <CrossIcon /> {t.rhythm.missed}
                 </span>
                 <span className="lg wrong">
-                  <TriangleIcon /> falscher Tap
+                  <TriangleIcon /> {t.rhythm.wrongTap}
                 </span>
               </p>
               {recommendNext && (
                 <p className="notice">
-                  Stark! Die letzten 10 Versuche lagen über 80 %.{' '}
+                  {t.rhythm.strong}
                   <button type="button" className="link" onClick={() => changeLevel(level + 1)}>
-                    Weiter zu Stufe {level + 1}
+                    {t.rhythm.goToLevel(level + 1)}
                   </button>
                 </p>
               )}
@@ -294,10 +301,10 @@ export function RhythmModule() {
           )}
         </section>
 
-        <aside className="options" aria-label="Optionen">
+        <aside className="options" aria-label={t.common.options}>
           <label className="field">
             <span>
-              Tempo{' '}
+              {t.common.tempo}{' '}
               <strong>
                 {exercise.timeSignature.beatUnit === 8 ? `♩. = ${Math.round(bpm / 1.5)}` : `${bpm} BPM`}
               </strong>
@@ -315,7 +322,7 @@ export function RhythmModule() {
             />
           </label>
           <label className="field">
-            <span>Taktanzahl</span>
+            <span>{t.rhythm.barCount}</span>
             <select
               value={measures}
               disabled={tapping}
@@ -335,13 +342,13 @@ export function RhythmModule() {
               ))}
             </select>
           </label>
-          <Toggle label="Metronom während der Übung" checked={metronome} onChange={setMetronome} />
+          <Toggle label={t.rhythm.metronome} checked={metronome} onChange={setMetronome} />
           <p className="muted small">
-            Kalibrierung:{' '}
+            {t.rhythm.calibration}{' '}
             {data.settings.calibrationOffsetMs === null
-              ? 'keine'
+              ? t.rhythm.none
               : `${data.settings.calibrationOffsetMs} ms`}{' '}
-            · <a href="#/kalibrierung?zurueck=rhythmus">ändern</a>
+            · <a href="#/kalibrierung?zurueck=rhythmus">{t.common.change}</a>
           </p>
         </aside>
       </div>

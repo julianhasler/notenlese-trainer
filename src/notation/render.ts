@@ -97,6 +97,8 @@ export type RhythmRenderOptions = {
   /** Ticks (absolute) where wrong taps happened. */
   wrongTapTicks?: number[];
   clef?: Clef | 'percussion';
+  /** Accessible name of the SVG; defaults to a German description. */
+  ariaLabel?: string;
 };
 
 const LINE_HEIGHT = 130;
@@ -311,7 +313,7 @@ export function renderExercise(
   svg?.setAttribute('role', 'img');
   svg?.setAttribute(
     'aria-label',
-    `Rhythmus, ${ex.measures.length} Takte im ${ts.beats}/${ts.beatUnit}-Takt`,
+    opts.ariaLabel ?? `Rhythmus, ${ex.measures.length} Takte im ${ts.beats}/${ts.beatUnit}-Takt`,
   );
   return { width, height, positions, onsetPositions };
 }

@@ -15,6 +15,7 @@ import {
 } from '../../core/theory/quiz';
 import { ScoreView } from '../../notation/ScoreView';
 import { useStore } from '../../app/store';
+import { useLang, useT } from '../../app/i18n';
 import { ConceptCard, LevelPicker, PageHeader, RoundDots, RoundSummary, Stat } from '../../app/ui';
 import { CheckIcon, CrossIcon, SpeakerIcon } from '../../app/icons';
 import { useGuardedKeydown } from '../../input/tapInput';
@@ -77,6 +78,8 @@ export function QuizModule({ moduleKey, title, subtitle, tint, icon, levels }: P
   const q = state.question;
   const open = canAnswer(state);
   const answered = state.phase === 'answered';
+  const t = useT();
+  const lang = useLang();
 
   useEffect(() => {
     if (state.phase !== 'showing' || q?.display !== 'flash') return;
@@ -86,7 +89,7 @@ export function QuizModule({ moduleKey, title, subtitle, tint, icon, levels }: P
 
   function generate(levelNum: number): Question {
     const weights = Object.fromEntries(Object.entries(data.srs).map(([k, v]) => [k, v.w]));
-    const question = levels.find((l) => l.level === levelNum)!.generate(rng.current, weights);
+    const question = levels.find((l) => l.level === levelNum)!.generate(rng.current, weights, lang);
     setPicked([]);
     setSelected(null);
     if (question.audio || (data.settings.playSound && question.display === 'show')) play(question, true);
@@ -196,15 +199,15 @@ export function QuizModule({ moduleKey, title, subtitle, tint, icon, levels }: P
 
   function stage(question: Question) {
     if (state.phase === 'hidden-for-answer')
-      return <Placeholder text="Takt ausgeblendet. Was hast du gesehen?" />;
+      return <Placeholder text={t.quiz.barHidden} />;
     if (question.display === 'hidden' && !answered)
-      return <Placeholder text="Noten verdeckt, hör genau hin." />;
+      return <Placeholder text={t.common.notesHidden} />;
     if (!question.score) return null;
     return (
       <ScoreView
         spec={question.score}
         colors={colors}
-        ariaLabel="Notenbeispiel"
+        ariaLabel={t.quiz.scoreAria}
         maxWidth={560}
         onNoteClick={question.answer.kind === 'note' && open ? clickNote : undefined}
         selected={selected}
@@ -223,19 +226,17 @@ export function QuizModule({ moduleKey, title, subtitle, tint, icon, levels }: P
           concept={lvl.concept}
           mnemonic={lvl.mnemonic}
         />
-        <section className="stage" aria-label="Übung">
+        <section className="stage" aria-label={t.common.exercise}>
           {!q ? (
             <div className="start-box">
-              <p>
-                Eine Frage erscheint, du antwortest mit den Knöpfen. Eine Runde hat 10 Aufgaben.
-              </p>
+              <p>{t.quiz.intro}</p>
               <button
                 type="button"
                 className="btn btn-primary"
                 disabled={starting}
                 onClick={() => void start()}
               >
-                Start
+                {t.common.start}
               </button>
             </div>
           ) : state.phase === 'summary' ? (
@@ -249,7 +250,7 @@ export function QuizModule({ moduleKey, title, subtitle, tint, icon, levels }: P
           ) : (
             <>
               <RoundDots results={state.round.results} length={ROUND_LENGTH} />
-              <p className="quiz-prompt">{flashing ? 'Präge dir den Takt ein.' : q.prompt}</p>
+              <p className="quiz-prompt">{flashing ? t.quiz.memorize : q.prompt}</p>
               {(q.score || state.phase === 'hidden-for-answer') && (
                 <div className="note-stage">{stage(q)}</div>
               )}
@@ -261,7 +262,7 @@ export function QuizModule({ moduleKey, title, subtitle, tint, icon, levels }: P
                     </span>
                   ) : (
                     <span className="bad-text">
-                      <CrossIcon /> Richtig: {label ? `${label}. ` : ''}
+                      <CrossIcon /> {t.common.correctIs} {label ? `${label}. ` : ''}
                       {q.solution}
                     </span>
                   ))}
@@ -286,7 +287,7 @@ export function QuizModule({ moduleKey, title, subtitle, tint, icon, levels }: P
                     disabled={!canListen}
                     onClick={() => play(q)}
                   >
-                    <SpeakerIcon /> Anhören
+                    <SpeakerIcon /> {t.common.listen}
                   </button>
                 )}
                 <button
@@ -295,22 +296,22 @@ export function QuizModule({ moduleKey, title, subtitle, tint, icon, levels }: P
                   disabled={!answered}
                   onClick={advance}
                 >
-                  Weiter
+                  {t.common.next}
                 </button>
               </div>
             </>
           )}
           <div className="stats">
-            <Stat tone={stats.right ? 'good' : undefined} label="Richtig" value={stats.right} />
-            <Stat tone={stats.wrong ? 'bad' : undefined} label="Falsch" value={stats.wrong} />
+            <Stat tone={stats.right ? 'good' : undefined} label={t.common.right} value={stats.right} />
+            <Stat tone={stats.wrong ? 'bad' : undefined} label={t.common.wrong} value={stats.wrong} />
             <Stat
-              label="Quote"
+              label={t.common.rate}
               value={stats.answered ? `${Math.round((stats.right / stats.answered) * 100)} %` : '–'}
             />
           </div>
         </section>
-        <aside className="options" aria-label="Optionen">
-          <p className="muted small">Tasten: 1–9 wählen, R anhören, Enter weiter.</p>
+        <aside className="options" aria-label={t.common.options}>
+          <p className="muted small">{t.quiz.keys}</p>
         </aside>
       </div>
     </div>

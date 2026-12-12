@@ -1,3 +1,4 @@
+import type { Localized } from '../i18n';
 import { spellChord, type ChordQuality, type NoteName } from '../chord/chord';
 import { midiNumber } from '../model/pitch';
 import { STEPS, type Pitch } from '../model/types';
@@ -13,18 +14,18 @@ export type DiatonicChord = {
 export type IdentifiedChord = { root: NoteName; quality: ChordQuality; inversion: number };
 
 export type Cadence = 'authentic' | 'plagal' | 'half' | 'deceptive';
-export const CADENCE_LABELS: Record<Cadence, string> = {
-  authentic: 'Ganzschluss',
-  plagal: 'Plagalschluss',
-  half: 'Halbschluss',
-  deceptive: 'Trugschluss',
+export const CADENCE_LABELS: Record<Cadence, Localized> = {
+  authentic: { de: 'Ganzschluss', en: 'Authentic cadence' },
+  plagal: { de: 'Plagalschluss', en: 'Plagal cadence' },
+  half: { de: 'Halbschluss', en: 'Half cadence' },
+  deceptive: { de: 'Trugschluss', en: 'Deceptive cadence' },
 };
 
 export type NonChordTone = 'passing' | 'neighbor' | 'suspension';
-export const NCT_LABELS: Record<NonChordTone, string> = {
-  passing: 'Durchgangston',
-  neighbor: 'Wechselnote',
-  suspension: 'Vorhalt',
+export const NCT_LABELS: Record<NonChordTone, Localized> = {
+  passing: { de: 'Durchgangston', en: 'Passing tone' },
+  neighbor: { de: 'Wechselnote', en: 'Neighbour tone' },
+  suspension: { de: 'Vorhalt', en: 'Suspension' },
 };
 
 export type Figures = '' | '6' | '6/4' | '7' | '6/5' | '4/3' | '4/2';

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ensureAudio, playNotes, waitForPiano } from '../../audio';
 import { frequency } from '../../core/model/pitch';
-import { formatGerman } from '../../core/pitch/format';
+import { formatNote } from '../../core/pitch/format';
 import { formatInterval } from '../../core/interval/interval';
 import { INTERVAL_LEVELS, pickTask, type IntervalTask } from '../../core/interval/levels';
 import { applyOutcome } from '../../core/srs';
@@ -15,6 +15,7 @@ import {
 } from '../../core/progress/round';
 import { NotesView } from '../../notation/NotationView';
 import { useStore } from '../../app/store';
+import { useLang, useT } from '../../app/i18n';
 import {
   ConceptCard,
   LevelPicker,
@@ -30,9 +31,6 @@ import { useGuardedKeydown } from '../../input/tapInput';
 
 type Mode = 'harmonic' | 'melodic';
 type Direction = 'up' | 'down';
-
-const MNEMONIC =
-  'Prime: gleicher Ton · Sekunde: Nachbarton · Terz: überspringt einen Ton (Linie–Linie oder Zwischenraum–Zwischenraum) · Quarte: zwei · Quinte: drei (wieder Linie–Linie) · Oktave: gleicher Name, eine Etage höher';
 
 export function IntervalModule() {
   const { data, update } = useStore();
@@ -51,6 +49,8 @@ export function IntervalModule() {
   const timers = useRef<number[]>([]);
   const lvl = INTERVAL_LEVELS.find((l) => l.level === level)!;
   const s = data.settings;
+  const t = useT();
+  const lang = useLang();
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
@@ -153,8 +153,8 @@ export function IntervalModule() {
   return (
     <div className="page">
       <PageHeader
-        title="Intervalle"
-        subtitle="Den Abstand zweier Noten bestimmen, gelesen und gehört."
+        title={t.nav.intervals}
+        subtitle={t.modules.intervals.subtitle}
         tint="intervals"
         icon={IntervalIcon}
       />
@@ -166,15 +166,12 @@ export function IntervalModule() {
       />
       <div className="exercise-layout">
         <ConceptCard level={level} title={lvl.title} concept={lvl.concept} />
-        <section className="stage" aria-label="Übung">
+        <section className="stage" aria-label={t.common.exercise}>
           {!task ? (
             <div className="start-box">
-              <p>
-                Zwei Noten erscheinen. Bestimme das Intervall, die Notennamen siehst du erst im
-                Feedback. Eine Runde hat 10 Aufgaben.
-              </p>
+              <p>{t.intervals.intro}</p>
               <button type="button" className="btn btn-primary" onClick={() => void start()}>
-                Start
+                {t.common.start}
               </button>
             </div>
           ) : summary ? (
@@ -182,7 +179,7 @@ export function IntervalModule() {
               right={stats.right}
               length={ROUND_LENGTH}
               verdict={roundVerdict(round)}
-              detail={best > 1 ? `Beste Serie: ${best} in Folge` : undefined}
+              detail={best > 1 ? t.intervals.bestStreakDetail(best) : undefined}
               onAgain={newRound}
               onNextLevel={
                 level < INTERVAL_LEVELS.length ? () => changeLevel(level + 1) : undefined
@@ -196,13 +193,13 @@ export function IntervalModule() {
                   <NotesView
                     clef="treble"
                     columns={mode === 'harmonic' ? [ordered(task)] : ordered(task).map((p) => [p])}
-                    ariaLabel="Intervall im Violinschlüssel"
+                    ariaLabel={t.intervals.aria}
                     maxWidth={300}
                   />
                 ) : (
                   <div className="hidden-notes">
                     <span aria-hidden="true">?</span>
-                    <p className="muted">Noten verdeckt, hör genau hin.</p>
+                    <p className="muted">{t.common.notesHidden}</p>
                   </div>
                 )}
               </div>
@@ -210,22 +207,23 @@ export function IntervalModule() {
                 {picked &&
                   (picked === task.answerId ? (
                     <span className="ok-text">
-                      <CheckIcon /> {formatInterval(task.interval, lvl.mode === 'quality')} (
-                      {formatGerman(task.low, s.octaveFormat)}–
-                      {formatGerman(task.high, s.octaveFormat)})
+                      <CheckIcon /> {formatInterval(task.interval, lvl.mode === 'quality', lang)} (
+                      {formatNote(task.low, lang, s.octaveFormat)}–
+                      {formatNote(task.high, lang, s.octaveFormat)})
                     </span>
                   ) : (
                     <span className="bad-text">
-                      <CrossIcon /> Richtig: {formatInterval(task.interval, lvl.mode === 'quality')}{' '}
-                      ({formatGerman(task.low, s.octaveFormat)}–
-                      {formatGerman(task.high, s.octaveFormat)})
+                      <CrossIcon /> {t.common.correctIs}{' '}
+                      {formatInterval(task.interval, lvl.mode === 'quality', lang)} (
+                      {formatNote(task.low, lang, s.octaveFormat)}–
+                      {formatNote(task.high, lang, s.octaveFormat)})
                     </span>
                   ))}
               </div>
               <div
                 className={`answer-groups ${lvl.answers.length > 7 ? 'is-grouped' : ''}`}
                 role="group"
-                aria-label="Antworten"
+                aria-label={t.common.answers}
               >
                 {groups.map((g) => (
                   <div className="answer-group" key={g}>
@@ -241,7 +239,7 @@ export function IntervalModule() {
                             className={`answer ${isCorrect ? 'is-correct' : ''} ${isWrong ? 'is-wrong' : ''}`}
                             onClick={() => answer(a.id)}
                           >
-                            {a.label}
+                            {a.label[lang]}
                           </button>
                         );
                       })}
@@ -250,7 +248,7 @@ export function IntervalModule() {
               </div>
               <div className="row">
                 <button type="button" className="btn" onClick={() => play(task)}>
-                  <SpeakerIcon /> Nochmal hören
+                  <SpeakerIcon /> {t.common.listenAgain}
                 </button>
                 <button
                   type="button"
@@ -258,46 +256,44 @@ export function IntervalModule() {
                   disabled={!picked}
                   onClick={advance}
                 >
-                  Weiter
+                  {t.common.next}
                 </button>
               </div>
             </>
           )}
           <div className="stats">
-            <Stat tone={streak ? 'accent' : undefined} label="Serie" value={streak} />
-            <Stat label="Beste Serie" value={best} />
+            <Stat tone={streak ? 'accent' : undefined} label={t.intervals.streak} value={streak} />
+            <Stat label={t.intervals.bestStreak} value={best} />
             <Stat
-              label="Quote"
+              label={t.common.rate}
               value={total ? `${Math.round((stats.right / total) * 100)} %` : '–'}
             />
           </div>
         </section>
-        <aside className="options" aria-label="Optionen">
+        <aside className="options" aria-label={t.common.options}>
           <Segmented
-            label="Darstellung"
+            label={t.intervals.display}
             value={mode}
             options={[
-              { value: 'melodic', label: 'Melodisch' },
-              { value: 'harmonic', label: 'Harmonisch' },
+              { value: 'melodic', label: t.intervals.melodic },
+              { value: 'harmonic', label: t.intervals.harmonic },
             ]}
             onChange={setMode}
           />
           {mode === 'melodic' && (
             <Segmented
-              label="Richtung"
+              label={t.intervals.direction}
               value={direction}
               options={[
-                { value: 'up', label: 'Aufsteigend' },
-                { value: 'down', label: 'Absteigend' },
+                { value: 'up', label: t.intervals.up },
+                { value: 'down', label: t.intervals.down },
               ]}
               onChange={setDirection}
             />
           )}
-          <Toggle label="Eselsbrücke zeigen" checked={showHelp} onChange={setShowHelp} />
-          {showHelp && <p className="mnemonic small">{MNEMONIC}</p>}
-          <p className="muted small">
-            Tasten: 2–8 antworten (nur Zahl), R nochmal hören, Enter weiter.
-          </p>
+          <Toggle label={t.intervals.showMnemonic} checked={showHelp} onChange={setShowHelp} />
+          {showHelp && <p className="mnemonic small">{t.intervals.mnemonic}</p>}
+          <p className="muted small">{t.intervals.keys}</p>
         </aside>
       </div>
     </div>

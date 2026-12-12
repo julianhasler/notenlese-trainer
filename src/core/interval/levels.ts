@@ -1,15 +1,23 @@
 import { diatonicIndex, fromDiatonicIndex, parsePitch } from '../model/pitch';
 import { createRng, weightedIndex, type Rng } from '../model/rng';
 import type { Pitch } from '../model/types';
-import { computeInterval, intervalCode, type Interval } from './interval';
+import type { Localized } from '../i18n';
+import {
+  computeInterval,
+  formatInterval,
+  intervalCode,
+  INTERVAL_NAMES,
+  type Interval,
+  type Quality,
+} from './interval';
 
 export type AnswerMode = 'number' | 'quality';
-export type IntervalAnswer = { id: string; label: string; group: number };
+export type IntervalAnswer = { id: string; label: Localized; group: number };
 
 export type IntervalLevel = {
   level: number;
-  title: string;
-  concept: string;
+  title: Localized;
+  concept: Localized;
   mode: AnswerMode;
   /** Allowed simple numbers. */
   numbers: number[];
@@ -19,66 +27,58 @@ export type IntervalLevel = {
   answers: IntervalAnswer[];
 };
 
-const NUM_LABEL: Record<number, string> = {
-  2: 'Sekunde',
-  3: 'Terz',
-  4: 'Quarte',
-  5: 'Quinte',
-  6: 'Sexte',
-  7: 'Septime',
-  8: 'Oktave',
-};
+const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
 const numberAnswers = (nums: number[]): IntervalAnswer[] =>
-  nums.map((n) => ({ id: `${n}`, label: NUM_LABEL[n] as string, group: n }));
+  nums.map((n) => {
+    const name = INTERVAL_NAMES[n]!;
+    return { id: `${n}`, label: { de: name.de, en: cap(name.en) }, group: n };
+  });
 
 const LEVEL3_CODES = ['M2', 'M3', 'P4', 'P5', 'M6', 'M7', 'P8'];
 /** All qualities occurring between natural notes from 2nd to octave: 13 answers. */
 const LEVEL4_CODES = ['m2', 'M2', 'm3', 'M3', 'P4', 'A4', 'd5', 'P5', 'm6', 'M6', 'm7', 'M7', 'P8'];
 
-const QLABEL: Record<string, string> = {
-  P: 'rein',
-  M: 'gross',
-  m: 'klein',
-  d: 'vermindert',
-  A: 'übermässig',
-};
-const SHORT_NUM: Record<number, string> = {
-  2: 'Sekunde',
-  3: 'Terz',
-  4: 'Quarte',
-  5: 'Quinte',
-  6: 'Sexte',
-  7: 'Septime',
-  8: 'Oktave',
-};
 const codeAnswers = (codes: string[]): IntervalAnswer[] =>
   codes.map((c) => {
-    const num = Number(c.slice(1));
-    return { id: c, label: `${QLABEL[c[0] as string]}e ${SHORT_NUM[num]}`, group: num };
+    const iv = { quality: c[0] as Quality, simple: Number(c.slice(1)) };
+    return {
+      id: c,
+      label: { de: formatInterval(iv, true, 'de'), en: cap(formatInterval(iv, true, 'en')) },
+      group: iv.simple,
+    };
   });
 
 export const INTERVAL_LEVELS: readonly IntervalLevel[] = [
   {
     level: 1,
-    title: 'Sekunde bis Quinte',
-    concept: 'Abstand zählen: beide Töne mitzählen.',
+    title: { de: 'Sekunde bis Quinte', en: 'Second to fifth' },
+    concept: {
+      de: 'Abstand zählen: beide Töne mitzählen.',
+      en: 'Count the distance, including both notes.',
+    },
     mode: 'number',
     numbers: [2, 3, 4, 5],
     answers: numberAnswers([2, 3, 4, 5]),
   },
   {
     level: 2,
-    title: 'Sekunde bis Oktave',
-    concept: 'Alle Intervalle bis zur Oktave, nur die Zahl.',
+    title: { de: 'Sekunde bis Oktave', en: 'Second to octave' },
+    concept: {
+      de: 'Alle Intervalle bis zur Oktave, nur die Zahl.',
+      en: 'All intervals up to the octave, number only.',
+    },
     mode: 'number',
     numbers: [2, 3, 4, 5, 6, 7, 8],
     answers: numberAnswers([2, 3, 4, 5, 6, 7, 8]),
   },
   {
     level: 3,
-    title: 'Rein und gross',
-    concept: 'Jetzt mit Qualität, zunächst nur reine und grosse Intervalle.',
+    title: { de: 'Rein und gross', en: 'Perfect and major' },
+    concept: {
+      de: 'Jetzt mit Qualität, zunächst nur reine und grosse Intervalle.',
+      en: 'Now with quality, starting with perfect and major intervals only.',
+    },
     mode: 'quality',
     numbers: [2, 3, 4, 5, 6, 7, 8],
     codes: LEVEL3_CODES,
@@ -86,8 +86,11 @@ export const INTERVAL_LEVELS: readonly IntervalLevel[] = [
   },
   {
     level: 4,
-    title: 'Alle Qualitäten',
-    concept: 'Klein, gross, rein, vermindert, übermässig. Halbtöne E–F und H–C beachten.',
+    title: { de: 'Alle Qualitäten', en: 'All qualities' },
+    concept: {
+      de: 'Klein, gross, rein, vermindert, übermässig. Halbtöne E–F und H–C beachten.',
+      en: 'Minor, major, perfect, diminished, augmented. Watch the half steps E–F and B–C.',
+    },
     mode: 'quality',
     numbers: [2, 3, 4, 5, 6, 7, 8],
     codes: LEVEL4_CODES,
@@ -95,8 +98,11 @@ export const INTERVAL_LEVELS: readonly IntervalLevel[] = [
   },
   {
     level: 5,
-    title: 'Gehörtraining',
-    concept: 'Nur hören, Noten bleiben verdeckt. Danach aufdecken.',
+    title: { de: 'Gehörtraining', en: 'Ear training' },
+    concept: {
+      de: 'Nur hören, Noten bleiben verdeckt. Danach aufdecken.',
+      en: 'Listen only, the notes stay hidden until you answer.',
+    },
     mode: 'number',
     numbers: [2, 3, 4, 5, 6, 7, 8],
     hidden: true,
