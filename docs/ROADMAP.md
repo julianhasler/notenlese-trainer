@@ -132,7 +132,7 @@ Tipp: Für Phase 1, 3 und 7 zuerst den Plan-Modus nutzen (Shift+Tab), Plan prüf
 - [x] Tonarten an Vorzeichen erkennen (Tonarten Stufen 1–4)
 - [x] Muster erkennen (Lesen Stufe 3)
 - [x] Schwierigere Rhythmen: 6/8, Überbindungen, gemischt (Rhythmus Stufen 9–11)
-- [ ] Fragen zu echten Stücken (Stücke, Modus „Fragen“)
+- [x] Fragen zu echten Stücken (Stücke, Modus „Fragen“)
 - [x] Tonleitern und Kirchentonarten (Tonarten Stufen 5–7)
 - [x] Alle Septakkorde (Akkorde Stufe 6)
 - [x] Stufen mit römischen Ziffern (Harmonik Stufen 1–3)
