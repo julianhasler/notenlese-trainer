@@ -110,6 +110,30 @@ export const ChordIcon = () => (
   </NavSvg>
 );
 
+export const ReadingIcon = () => (
+  <NavSvg>
+    <path d="M3 9.5c2.5-3.3 5.5-5 9-5s6.5 1.7 9 5c-2.5 3.3-5.5 5-9 5s-6.5-1.7-9-5z" />
+    <circle cx="12" cy="9.5" r="2.25" fill="currentColor" />
+    <path d="M4 18h16M4 21h16" />
+  </NavSvg>
+);
+
+export const KeysIcon = () => (
+  <NavSvg>
+    <path d="M10 4v16M15 3v16" />
+    <path d="M6.5 10.5 18.5 7.5M6.5 16.5l12-3" strokeWidth="2.75" />
+  </NavSvg>
+);
+
+export const HarmonyIcon = () => (
+  <NavSvg>
+    <ellipse cx="9" cy="16" rx="2.4" ry="1.8" fill="currentColor" />
+    <ellipse cx="9" cy="11" rx="2.4" ry="1.8" fill="currentColor" />
+    <ellipse cx="9" cy="6" rx="2.4" ry="1.8" fill="currentColor" />
+    <path d="M15.5 4.5v15M18.5 4.5v15M14 4.5h6M14 19.5h6" />
+  </NavSvg>
+);
+
 export const ScoreIcon = () => (
   <NavSvg>
     <rect x="5" y="3.5" width="14" height="17" rx="2" />

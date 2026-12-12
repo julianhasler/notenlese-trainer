@@ -4,8 +4,11 @@ export type Route =
   | 'home'
   | 'rhythmus'
   | 'tonhoehe'
+  | 'lesen'
   | 'intervalle'
   | 'akkorde'
+  | 'tonarten'
+  | 'harmonik'
   | 'musicxml'
   | 'einstellungen'
   | 'kalibrierung'
@@ -15,8 +18,11 @@ const ROUTES: Route[] = [
   'home',
   'rhythmus',
   'tonhoehe',
+  'lesen',
   'intervalle',
   'akkorde',
+  'tonarten',
+  'harmonik',
   'musicxml',
   'einstellungen',
   'kalibrierung',
