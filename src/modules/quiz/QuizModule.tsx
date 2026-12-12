@@ -66,6 +66,8 @@ export function QuizModule({ moduleKey, title, subtitle, tint, icon, levels }: P
   const [picked, setPicked] = useState<string[]>([]);
   const [selected, setSelected] = useState<NoteRef | null>(null);
   const rng = useRef(createRng());
+  const answeredRef = useRef<Question | null>(null);
+  const [starting, setStarting] = useState(false);
   const lvl = levels.find((l) => l.level === level)!;
   const q = state.question;
   const open = canAnswer(state);
@@ -87,9 +89,12 @@ export function QuizModule({ moduleKey, title, subtitle, tint, icon, levels }: P
   }
 
   async function start() {
+    if (starting) return;
+    setStarting(true);
     await ensureAudio();
     await waitForPiano();
     dispatch({ type: 'start', question: generate(level) });
+    setStarting(false);
   }
 
   function changeLevel(n: number) {
@@ -102,7 +107,9 @@ export function QuizModule({ moduleKey, title, subtitle, tint, icon, levels }: P
   }
 
   function answer(given: GivenAnswer) {
-    if (!q || !open) return;
+    // the ref blocks a second answer before React re-renders with the answered state
+    if (!q || !open || answeredRef.current === q) return;
+    answeredRef.current = q;
     const correct = isCorrect(q, given);
     const { done, quality } = roundStats(addAnswer(state.round, correct));
     dispatch({ type: 'answer', given });
@@ -154,7 +161,8 @@ export function QuizModule({ moduleKey, title, subtitle, tint, icon, levels }: P
     if (!q || state.phase === 'summary') return;
     if (e.key === 'Enter' || e.key === 'ArrowRight') {
       if (answered) advance();
-      else if (q.answer.kind === 'multi') check();
+      else if (q.answer.kind === 'multi' && open && picked.length) check();
+      else return; // leave Enter to focused buttons and links
       return true;
     }
     if (e.key.toLowerCase() === 'r' && canListen) {
@@ -214,7 +222,12 @@ export function QuizModule({ moduleKey, title, subtitle, tint, icon, levels }: P
               <p>
                 Eine Frage erscheint, du antwortest mit den Knöpfen. Eine Runde hat 10 Aufgaben.
               </p>
-              <button type="button" className="btn btn-primary" onClick={() => void start()}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={starting}
+                onClick={() => void start()}
+              >
                 Start
               </button>
             </div>

@@ -145,7 +145,7 @@ Tipp: Für Phase 1, 3 und 7 zuerst den Plan-Modus nutzen (Shift+Tab), Plan prüf
 
 ## Später
 
-- Rhythmus Stufe 9 (6/8) und 10 (Haltebögen über Taktstrich)
+- Rhythmus: Haltebögen über den Taktstrich
 - Tonhöhe Stufe 7–8 (Vorzeichen, Tonarten)
 - Kombinierte Übung: Tonhöhe + Rhythmus vom Blatt
 - Web-MIDI-Eingabe (Tonhöhe + Timing), Mikrofon-Onset-Erkennung
