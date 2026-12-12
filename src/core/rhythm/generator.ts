@@ -1,5 +1,12 @@
 import { createRng, weightedIndex, type Rng } from '../model/rng';
-import type { Exercise, Measure, TimeSignature, TupletSpan } from '../model/types';
+import { measureTicks } from '../model/measure';
+import {
+  PPQ,
+  type Exercise,
+  type Measure,
+  type TimeSignature,
+  type TupletSpan,
+} from '../model/types';
 import { cellFits, cellsForLevel, RHYTHM_LEVELS, type Cell } from './cells';
 
 export type GenerateOptions = {
@@ -39,7 +46,7 @@ function fillMeasure(
 ): Cell[] {
   const out: Cell[] = [];
   let pos = 0;
-  while (pos < ts.beats) {
+  while (pos < measureTicks(ts) / PPQ) {
     let cell: Cell | undefined;
     if (forcedFirst && forcedFirst.position === pos) {
       cell = forcedFirst.cell;
@@ -88,9 +95,11 @@ export function generateExercise(opts: GenerateOptions): Exercise {
     let forced: { measure: number; cell: Cell; position: number } | undefined;
     if (forceNew && newCells.length > 0) {
       const cell = rng.pick(newCells);
-      const positions = Array.from({ length: ts.beats }, (_, i) => i).filter((p) =>
-        cellFits(cell, p, ts),
-      );
+      const step = ts.beatUnit === 8 ? 1.5 : 1;
+      const positions = Array.from(
+        { length: Math.round(measureTicks(ts) / PPQ / step) },
+        (_, i) => i * step,
+      ).filter((p) => cellFits(cell, p, ts));
       forced = { measure: rng.int(count), cell, position: rng.pick(positions) };
     }
 

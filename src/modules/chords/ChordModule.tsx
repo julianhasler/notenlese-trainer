@@ -11,6 +11,7 @@ import {
   inversionName,
   isCorrect,
   voiceChord,
+  voiceGrandStaff,
   type Chord,
   type ChordQuality,
 } from '../../core/chord/chord';
@@ -25,6 +26,7 @@ import {
   roundVerdict,
 } from '../../core/progress/round';
 import { NotesView } from '../../notation/NotationView';
+import { ScoreView } from '../../notation/ScoreView';
 import { useStore } from '../../app/store';
 import {
   ConceptCard,
@@ -66,8 +68,15 @@ export function ChordModule() {
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
+  /** All sounding pitches, lowest first (bass + treble on the grand staff). */
+  function sounding(c: Chord) {
+    if (!lvl.grandStaff) return voiceChord(c);
+    const g = voiceGrandStaff(c);
+    return [...g.bass, ...g.treble];
+  }
+
   function play(c: Chord, broken = false) {
-    const freqs = voiceChord(c).map(frequency);
+    const freqs = sounding(c).map(frequency);
     if (!broken) {
       playNotes(freqs, undefined, 1.6);
       return;
@@ -178,7 +187,8 @@ export function ChordModule() {
   }, !!chord);
 
   const stats = roundStats(round);
-  const voicing = chord ? voiceChord(chord) : [];
+  const voicing = chord ? sounding(chord) : [];
+  const grand = chord && lvl.grandStaff ? voiceGrandStaff(chord) : null;
   const revealed = !lvl.hidden || given !== null;
   const toneList = voicing.map((p) => formatGerman(p)).join('–');
   const picked = step ? formatGerman({ step, alter: Number(alter) as Alter, octave: 4 }) : null;
@@ -224,12 +234,28 @@ export function ChordModule() {
               <RoundDots results={round.results} length={ROUND_LENGTH} />
               <div className="note-stage">
                 {revealed ? (
-                  <NotesView
-                    clef="treble"
-                    columns={[voicing]}
-                    ariaLabel="Akkord im Violinschlüssel"
-                    maxWidth={240}
-                  />
+                  grand ? (
+                    <ScoreView
+                      spec={{
+                        staves: 'grand',
+                        measures: [
+                          {
+                            treble: [{ kind: 'note', pitches: grand.treble, duration: 1920 }],
+                            bass: [{ kind: 'note', pitches: grand.bass, duration: 1920 }],
+                          },
+                        ],
+                      }}
+                      ariaLabel="Akkord im grossen System"
+                      maxWidth={240}
+                    />
+                  ) : (
+                    <NotesView
+                      clef="treble"
+                      columns={[voicing]}
+                      ariaLabel="Akkord im Violinschlüssel"
+                      maxWidth={240}
+                    />
+                  )
                 ) : (
                   <div className="hidden-notes">
                     <span aria-hidden="true">?</span>

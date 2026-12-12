@@ -1,5 +1,14 @@
-import { OpenSheetMusicDisplay } from 'opensheetmusicdisplay';
+import {
+  KeyEnum,
+  KeyInstruction,
+  OpenSheetMusicDisplay,
+  Pitch as OsmdPitch,
+  RhythmInstruction,
+} from 'opensheetmusicdisplay';
+import { midiNumber } from '../../core/model/pitch';
+import type { Alter, Pitch, Step, TimeSignature } from '../../core/model/types';
 import type { ScoreEntry } from '../../core/rhythm/musicxml';
+import type { PieceFacts, ScoreSlice } from '../../core/theory';
 
 export type VoiceOption = {
   id: string;
@@ -113,4 +122,82 @@ export function extract(osmd: OpenSheetMusicDisplay, voice: VoiceOption): Extrac
 export function fileTempo(osmd: OpenSheetMusicDisplay): number | null {
   const t = osmd.Sheet.DefaultStartTempoInBpm;
   return t && t > 0 ? Math.round(t) : null;
+}
+
+const STEP_OF: Record<number, Step> = { 0: 'C', 2: 'D', 4: 'E', 5: 'F', 7: 'G', 9: 'A', 11: 'B' };
+
+function toPitch(p: OsmdPitch): Pitch | null {
+  const step = STEP_OF[p.FundamentalNote];
+  const alter = p.AccidentalHalfTones;
+  if (!step || !Number.isInteger(alter) || alter < -1 || alter > 1) return null;
+  return { step, alter: alter as Alter, octave: p.Octave + OsmdPitch.OctaveXmlDifference };
+}
+
+/**
+ * Key, time and the sounding notes per cursor step (all parts, held notes included), first
+ * pass only. Step numbers count iterator moves from the start, see moveCursorTo.
+ */
+export function extractSlices(osmd: OpenSheetMusicDisplay): PieceFacts {
+  const first = osmd.Sheet.SourceMeasures[0];
+  const instructions =
+    first?.FirstInstructionsStaffEntries.flatMap((e) => e?.Instructions ?? []) ?? [];
+  const keyIns = instructions.find((i) => i instanceof KeyInstruction);
+  const timeIns = instructions.find((i) => i instanceof RhythmInstruction);
+  const modeEnum = keyIns?.Mode;
+  const mode =
+    modeEnum === KeyEnum.major || modeEnum === KeyEnum.ionian
+      ? 'major'
+      : modeEnum === KeyEnum.minor || modeEnum === KeyEnum.aeolian
+        ? 'minor'
+        : null;
+  const unit = timeIns?.Rhythm.Denominator;
+  const time: TimeSignature | null =
+    timeIns && !timeIns.SynthesizedFromNoTimeSignature && (unit === 4 || unit === 8)
+      ? { beats: timeIns.Rhythm.Numerator, beatUnit: unit }
+      : null;
+
+  const cursor = osmd.cursor;
+  cursor.reset();
+  const it = cursor.Iterator.clone();
+  const slices: ScoreSlice[] = [];
+  let sounding: { pitch: Pitch; end: number }[] = [];
+  let last = -1;
+  for (let step = 0; !it.EndReached && step < 100000; step++) {
+    const ts = it.currentTimeStamp.RealValue;
+    if (ts < last - 1e-9) break; // a repeat jumped back: stop after the first pass
+    last = ts;
+    sounding = sounding.filter((n) => n.end > ts + 1e-9);
+    for (const ve of it.CurrentVoiceEntries) {
+      if (ve.IsGrace) continue;
+      for (const note of ve.Notes) {
+        const pitch = !note.isRest() && note.Pitch ? toPitch(note.Pitch) : null;
+        if (pitch) sounding.push({ pitch, end: ts + note.Length.RealValue });
+      }
+    }
+    if (sounding.length) {
+      slices.push({ step, measure: it.CurrentMeasureIndex, pitches: sounding.map((n) => n.pitch) });
+    }
+    it.moveToNext();
+  }
+  const lastPitches = slices[slices.length - 1]?.pitches ?? [];
+  const bass = lastPitches.reduce<Pitch | null>(
+    (a, b) => (!a || midiNumber(b) < midiNumber(a) ? b : a),
+    null,
+  );
+  return {
+    fifths: keyIns ? keyIns.Key : null,
+    mode,
+    finalBass: bass && { step: bass.step, alter: bass.alter },
+    time,
+    slices,
+  };
+}
+
+/** Puts the visible cursor on a step counted like extractSlices (plain iterator moves). */
+export function moveCursorTo(osmd: OpenSheetMusicDisplay, step: number): void {
+  const cursor = osmd.cursor;
+  cursor.reset();
+  for (let k = 0; k < step && !cursor.Iterator.EndReached; k++) cursor.Iterator.moveToNext();
+  cursor.show();
+  cursor.update();
 }

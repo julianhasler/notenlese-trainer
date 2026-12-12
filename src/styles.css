@@ -63,6 +63,21 @@
   --mod-chords-dk: #e0a274;
   --mod-chords-dk-hi: #edbd96;
   --mod-chords-dk-ink: #2e1606;
+  --mod-reading: #2f7550;
+  --mod-reading-hi: #3f9468;
+  --mod-reading-dk: #7cc59f;
+  --mod-reading-dk-hi: #a0d7ba;
+  --mod-reading-dk-ink: #0a2417;
+  --mod-keys: #8a6510;
+  --mod-keys-hi: #ad8220;
+  --mod-keys-dk: #ddb75a;
+  --mod-keys-dk-hi: #e9cd88;
+  --mod-keys-dk-ink: #261a02;
+  --mod-harmony: #45607a;
+  --mod-harmony-hi: #5e7c99;
+  --mod-harmony-dk: #9ab6d2;
+  --mod-harmony-dk-hi: #b9cde2;
+  --mod-harmony-dk-ink: #0e1a26;
   --on-tile: #ffffff;
   color-scheme: light;
 }
@@ -269,14 +284,23 @@ p {
   position: fixed;
   inset: auto 0 0 0;
   z-index: 20;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
   height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--surface);
   border-top: 1px solid var(--line);
 }
+.tabbar::-webkit-scrollbar {
+  display: none;
+}
+/* exactly five tabs per screen, so every snap position shows whole tabs */
 .tabbar a {
+  flex: 0 0 20%;
+  min-width: 64px;
+  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -300,6 +324,11 @@ p {
 }
 .tabbar a[aria-current='page'] {
   color: var(--accent);
+}
+@media (min-width: 576px) {
+  .tabbar a {
+    flex: 1 0 0;
+  }
 }
 
 .settings-fab {
@@ -474,7 +503,7 @@ main {
 .home-modules {
   container-type: inline-size;
 }
-/* Four modules: one column, then 2 × 2, never a 3 + 1 orphan. */
+/* One column, then two; an odd last card spans both. */
 .module-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -483,6 +512,9 @@ main {
 @container (min-width: 560px) {
   .module-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .module-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
 /* Cards share row lines via subgrid: title, text, facts and button align across cards. */
@@ -587,6 +619,15 @@ main {
 }
 .tint-chords {
   background: var(--mod-chords);
+}
+.tint-reading {
+  background: var(--mod-reading);
+}
+.tint-keys {
+  background: var(--mod-keys);
+}
+.tint-harmony {
+  background: var(--mod-harmony);
 }
 .progress-list {
   list-style: none;
@@ -814,6 +855,27 @@ main {
   opacity: 0;
   pointer-events: none;
   will-change: transform;
+}
+
+.score-inner {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+}
+.score-hit {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  cursor: pointer;
+}
+.score-hit:hover,
+.score-hit:focus-visible,
+.score-hit.selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 /* ---------- Tap pad ---------- */
@@ -1395,6 +1457,24 @@ input[type='number'] {
   --accent-ink: var(--on-tile);
   --staff: var(--mod-chords-hi);
 }
+[data-mod='reading'] {
+  --accent: var(--mod-reading);
+  --accent-hi: var(--mod-reading-hi);
+  --accent-ink: var(--on-tile);
+  --staff: var(--mod-reading-hi);
+}
+[data-mod='keys'] {
+  --accent: var(--mod-keys);
+  --accent-hi: var(--mod-keys-hi);
+  --accent-ink: var(--on-tile);
+  --staff: var(--mod-keys-hi);
+}
+[data-mod='harmony'] {
+  --accent: var(--mod-harmony);
+  --accent-hi: var(--mod-harmony-hi);
+  --accent-ink: var(--on-tile);
+  --staff: var(--mod-harmony-hi);
+}
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) [data-mod='rhythm'] {
     --accent: var(--mod-rhythm-dk);
@@ -1421,6 +1501,21 @@ input[type='number'] {
     --accent-hi: var(--mod-chords-dk-hi);
     --accent-ink: var(--mod-chords-dk-ink);
   }
+  :root:not([data-theme='light']) [data-mod='reading'] {
+    --accent: var(--mod-reading-dk);
+    --accent-hi: var(--mod-reading-dk-hi);
+    --accent-ink: var(--mod-reading-dk-ink);
+  }
+  :root:not([data-theme='light']) [data-mod='keys'] {
+    --accent: var(--mod-keys-dk);
+    --accent-hi: var(--mod-keys-dk-hi);
+    --accent-ink: var(--mod-keys-dk-ink);
+  }
+  :root:not([data-theme='light']) [data-mod='harmony'] {
+    --accent: var(--mod-harmony-dk);
+    --accent-hi: var(--mod-harmony-dk-hi);
+    --accent-ink: var(--mod-harmony-dk-ink);
+  }
 }
 :root[data-theme='dark'] [data-mod='rhythm'] {
   --accent: var(--mod-rhythm-dk);
@@ -1446,6 +1541,21 @@ input[type='number'] {
   --accent: var(--mod-chords-dk);
   --accent-hi: var(--mod-chords-dk-hi);
   --accent-ink: var(--mod-chords-dk-ink);
+}
+:root[data-theme='dark'] [data-mod='reading'] {
+  --accent: var(--mod-reading-dk);
+  --accent-hi: var(--mod-reading-dk-hi);
+  --accent-ink: var(--mod-reading-dk-ink);
+}
+:root[data-theme='dark'] [data-mod='keys'] {
+  --accent: var(--mod-keys-dk);
+  --accent-hi: var(--mod-keys-dk-hi);
+  --accent-ink: var(--mod-keys-dk-ink);
+}
+:root[data-theme='dark'] [data-mod='harmony'] {
+  --accent: var(--mod-harmony-dk);
+  --accent-hi: var(--mod-harmony-dk-hi);
+  --accent-ink: var(--mod-harmony-dk-ink);
 }
 
 /* ---------- Page header with a faint five-line staff ---------- */
@@ -1723,4 +1833,22 @@ input[type='number'] {
 .answer:disabled:not(.is-correct):not(.is-wrong):not(.is-selected) {
   color: var(--muted);
   cursor: default;
+}
+
+/* ---------- Quiz modules (Lesen, Tonarten, Harmonik) ---------- */
+.quiz-prompt {
+  margin: 0.75rem 0 0.25rem;
+  text-align: center;
+  font-weight: 600;
+}
+.quiz-multi {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.quiz-multi .answer-grid {
+  margin-bottom: 0;
+}
+.quiz-multi .btn {
+  justify-self: center;
 }

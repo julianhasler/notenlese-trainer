@@ -2,9 +2,10 @@ import { diatonicIndex, fromDiatonicIndex, midiNumber } from '../model/pitch';
 import type { Alter, Pitch, Step } from '../model/types';
 import { formatGerman } from '../pitch/format';
 
-export type ChordQuality = 'major' | 'minor' | 'dom7' | 'add9' | 'dim' | 'aug';
-/** 0 = root position, 1 = first inversion (third in the bass), 2 = second (fifth in the bass). */
-export type Inversion = 0 | 1 | 2;
+export type ChordQuality =
+  'major' | 'minor' | 'dom7' | 'add9' | 'dim' | 'aug' | 'maj7' | 'min7' | 'halfdim7' | 'dim7';
+/** 0 = root position, 1 = third in the bass, 2 = fifth in the bass, 3 = seventh in the bass (seventh chords only). */
+export type Inversion = 0 | 1 | 2 | 3;
 /** A note name without octave (pitch class with spelling). */
 export type NoteName = { step: Step; alter: Alter };
 export type Chord = { root: NoteName; quality: ChordQuality; inversion: Inversion };
@@ -43,9 +44,51 @@ const TONES: Record<ChordQuality, readonly (readonly [number, number])[]> = {
     [4, 7],
     [8, 14],
   ],
+  maj7: [
+    [0, 0],
+    [2, 4],
+    [4, 7],
+    [6, 11],
+  ],
+  min7: [
+    [0, 0],
+    [2, 3],
+    [4, 7],
+    [6, 10],
+  ],
+  halfdim7: [
+    [0, 0],
+    [2, 3],
+    [4, 6],
+    [6, 10],
+  ],
+  dim7: [
+    [0, 0],
+    [2, 3],
+    [4, 6],
+    [6, 9],
+  ],
 };
 
-export const QUALITIES: readonly ChordQuality[] = ['major', 'minor', 'dom7', 'add9', 'dim', 'aug'];
+/** Number of tones: 3 for triads, 4 for seventh chords and add9. */
+export const chordTones = (q: ChordQuality): number => TONES[q].length;
+
+/** Inversion 3 (seventh in the bass) exists only for real seventh chords, not add9. */
+export const maxInversion = (q: ChordQuality): Inversion =>
+  q === 'add9' ? 2 : chordTones(q) === 4 ? 3 : 2;
+
+export const QUALITIES: readonly ChordQuality[] = [
+  'major',
+  'minor',
+  'dom7',
+  'add9',
+  'dim',
+  'aug',
+  'maj7',
+  'min7',
+  'halfdim7',
+  'dim7',
+];
 
 /** Roots offered as answers and used by the generator: every key a learner meets. */
 export const ROOTS: readonly NoteName[] = [
@@ -130,6 +173,10 @@ export const QUALITY_LABELS: Record<ChordQuality, string> = {
   add9: 'add9',
   dim: 'vermindert',
   aug: 'übermässig',
+  maj7: 'Maj7',
+  min7: 'Moll7',
+  halfdim7: 'halbvermindert',
+  dim7: 'vermindert7',
 };
 
 /** German chord name, e.g. "G-Dur", "g-Moll", "G7", "Gadd9", "h vermindert", "C übermässig". */
@@ -148,6 +195,14 @@ export function chordName(c: { root: NoteName; quality: ChordQuality }): string 
       return `${r.toLowerCase()} vermindert`;
     case 'aug':
       return `${r} übermässig`;
+    case 'maj7':
+      return `${r}maj7`;
+    case 'min7':
+      return `${r}m7`;
+    case 'halfdim7':
+      return `${r}ø7`;
+    case 'dim7':
+      return `${r}°7`;
   }
 }
 
@@ -155,11 +210,47 @@ export function chordName(c: { root: NoteName; quality: ChordQuality }): string 
 export function inversionName(quality: ChordQuality, inversion: Inversion): string {
   if (inversion === 0) return 'Grundstellung';
   const names =
-    quality === 'dom7' ? ['Quintsextakkord', 'Terzquartakkord'] : ['Sextakkord', 'Quartsextakkord'];
+    quality !== 'add9' && chordTones(quality) === 4
+      ? ['Quintsextakkord', 'Terzquartakkord', 'Sekundakkord']
+      : ['Sextakkord', 'Quartsextakkord'];
   return `${inversion}. Umkehrung (${names[inversion - 1]})`;
 }
 
 /** Root positions this quality can be spelled on without double accidentals. */
 export function rootsFor(quality: ChordQuality): NoteName[] {
   return ROOTS.filter((r) => spellChord({ ...r, octave: 4 }, quality) !== null);
+}
+
+/**
+ * Grand-staff voicing: the inversion's bass tone alone in the left hand (E2–C4), the remaining
+ * tones (an added ninth last) in close position ascending in the right hand (C4–G5).
+ */
+export function voiceGrandStaff(chord: Chord): { bass: Pitch[]; treble: Pitch[] } {
+  const tones = spellChord({ ...chord.root, octave: 4 }, chord.quality);
+  if (!tones) throw new Error(`Chord needs a double accidental: ${chordName(chord)}`);
+  const core = tones.filter((_, i) => TONES[chord.quality][i]![0] < 7);
+  const stack = [
+    ...core.slice(chord.inversion),
+    ...core.slice(0, chord.inversion),
+    ...tones.slice(core.length),
+  ];
+  const place = (p: Pitch, min: number): Pitch => {
+    let q = raise(p, -4);
+    while (midiNumber(q) < min) q = raise(q, 1);
+    return q;
+  };
+  const bass = place(stack[0]!, 40);
+  let prev = 59;
+  let treble = stack.slice(1).map((p) => {
+    const q = place(p, prev + 1);
+    prev = midiNumber(q);
+    return q;
+  });
+  if (prev > 79) {
+    // whole voicing an octave down if it fits, else only the top tone (a high ninth) goes below
+    const low = midiNumber(treble[0]!) - 12 >= 60;
+    treble = treble.map((p, i) => (low || i === treble.length - 1 ? raise(p, -1) : p));
+    treble.sort((a, b) => midiNumber(a) - midiNumber(b));
+  }
+  return { bass: [bass], treble };
 }

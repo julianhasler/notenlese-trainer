@@ -3,9 +3,19 @@ import { RHYTHM_LEVELS } from '../core/rhythm/cells';
 import { PITCH_LEVELS } from '../core/pitch/pools';
 import { INTERVAL_LEVELS } from '../core/interval/levels';
 import { CHORD_LEVELS } from '../core/chord/levels';
+import { HARMONY_LEVELS, KEY_LEVELS, READING_LEVELS } from '../core/theory';
 import { useStore } from './store';
 import type { Route } from './router';
-import { ChordIcon, IntervalIcon, MetronomeIcon, NoteIcon, ScoreIcon } from './icons';
+import {
+  ChordIcon,
+  HarmonyIcon,
+  IntervalIcon,
+  KeysIcon,
+  MetronomeIcon,
+  NoteIcon,
+  ReadingIcon,
+  ScoreIcon,
+} from './icons';
 
 const MODULES: {
   key: string;
@@ -35,6 +45,15 @@ const MODULES: {
     tint: 'pitch',
   },
   {
+    key: 'reading',
+    route: 'lesen',
+    title: 'Lesen',
+    text: 'Erfasse einen Takt in wenigen Sekunden, finde Muster und falsch gespielte Noten.',
+    levels: READING_LEVELS,
+    icon: ReadingIcon,
+    tint: 'reading',
+  },
+  {
     key: 'intervals',
     route: 'intervalle',
     title: 'Intervalle',
@@ -51,6 +70,24 @@ const MODULES: {
     levels: CHORD_LEVELS,
     icon: ChordIcon,
     tint: 'chords',
+  },
+  {
+    key: 'keys',
+    route: 'tonarten',
+    title: 'Tonarten',
+    text: 'Erkenne Tonarten an den Vorzeichen, Tonleitern und Kirchentonarten, auch nach Gehör.',
+    levels: KEY_LEVELS,
+    icon: KeysIcon,
+    tint: 'keys',
+  },
+  {
+    key: 'harmony',
+    route: 'harmonik',
+    title: 'Harmonik',
+    text: 'Bestimme Stufen und Schlüsse, lies Generalbass und finde harmoniefremde Töne.',
+    levels: HARMONY_LEVELS,
+    icon: HarmonyIcon,
+    tint: 'harmony',
   },
 ];
 
