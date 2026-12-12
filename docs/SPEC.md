@@ -246,3 +246,30 @@ Hinweis: OSMD bringt intern eine eigene, gepatchte VexFlow-Version mit. Prüfen,
 - Tastaturbedienung für alle Übungen; sichtbare Fokuszustände.
 - Feedback nie nur über Farbe (zusätzlich Symbol oder Text).
 - Jede Übung zeigt Stufe, Kurzbeschreibung des neuen Konzepts und einen Merksatz.
+
+## 12. Lesen
+
+Gemeinsame Quiz-Oberfläche (`modules/quiz/QuizModule`, Zustand in `quizState.ts`) für Lesen, Tonarten und Harmonik: Runden zu 10 Fragen, SRS pro `srsKey`, Fortschritt am Rundenende. Fragen kommen aus `core/theory` (`Question`: Notenbild, Anzeige `show`/`flash`/`hidden`, Antwort als Auswahl, Mehrfachauswahl oder Klick auf eine Note). Blitz-Fragen: Notenbild für `flashMs` sichtbar, danach ausgeblendet; erst dann erscheinen Frage und Knöpfe. Gehörfragen: Noten verdeckt bis zur Antwort, Audio spielt automatisch.
+
+1. Blitz-Takt: ein 4/4-Takt im Violinschlüssel (C-, G- oder F-Dur, C4–G5), 3 s sichtbar → höchster, tiefster, erster, letzter Ton oder Anzahl Noten.
+2. Blitz-Takt Bass: dasselbe im Bassschlüssel (E2–C4).
+3. Muster erkennen: Tonleiterlauf, gebrochener Dreiklang, Alberti-Bass, Akkord oder Tonrepetition.
+4. Fehler finden: zwei Takte, gespielt wird eine Note anders (Sekunde oder Terz) → Note anklicken.
+5. Blitz-Takt beide Hände: grosses System, 4 s → höchster Ton rechts oder tiefster links.
+
+## 13. Tonarten
+
+1. Dur bis 3 Vorzeichen, 2. alle Dur-Tonarten: Vorzeichen → Tonart.
+3. Moll-Tonarten: Vorzeichen plus Tonika-Dreiklang; die Paralleltonart ist immer eine Option.
+4. Vorzeichen einer Tonart: Mehrfachauswahl der erhöhten/erniedrigten Töne, „Keine“ schliesst die Buchstaben aus.
+5. Tonleitern: Dur, natürliches, harmonisches, melodisches Moll.
+6. Kirchentonarten: die sieben Modi.
+7. Tonleitern nach Gehör: verdeckt, nur gehört.
+
+## 14. Harmonik
+
+1. Stufen in Dur, 2. Stufen in Moll (harmonisches Moll, III als Durakkord), 3. Septakkorde als Stufen: Akkord in einer Tonart → römische Ziffer.
+4. Kadenzen: 2–4 Akkorde im grossen System (Bass links, drei Stimmen rechts, keine Stimmkreuzung) → Ganz-, Plagal-, Halb- oder Trugschluss.
+5. Kadenzen hören: wie 4, verdeckt.
+6. Generalbass: Bass mit Ziffern (keine, 6, 6/4, 7, 6/5, 4/3, 4/2) → Akkord, leitereigen gedeutet.
+7. Harmoniefremde Töne: genau ein fremder Ton über einem gehaltenen Akkord → anklicken, dann Durchgangston, Wechselnote oder Vorhalt.
