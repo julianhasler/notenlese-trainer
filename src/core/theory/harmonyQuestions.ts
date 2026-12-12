@@ -219,7 +219,7 @@ const nctLevel: QuizLevel = {
   title: { de: 'Harmoniefremde Töne', en: 'Non-chord tones' },
   concept: {
     de: 'Töne, die nicht zum Akkord gehören: der Durchgangston verbindet zwei Akkordtöne, die Wechselnote pendelt um einen Akkordton, der Vorhalt verzögert einen Akkordton auf der betonten Zeit.',
-    en: 'Notes that are not part of the chord: a passing tone connects two chord tones, a neighbour tone swings around a chord tone, a suspension delays a chord tone on the strong beat.',
+    en: 'Notes that are not part of the chord: a passing tone connects two chord tones, a neighbor tone swings around a chord tone, a suspension delays a chord tone on the strong beat.',
   },
   generate(rng, weights, lang) {
     const type = pickWeighted(rng, NCTS, (t) => `nct:${t}`, weights);
@@ -239,7 +239,7 @@ const nctLevel: QuizLevel = {
     const ct = new Set(cts);
 
     const rhythm = rng.pick(type === 'suspension' ? RHYTHMS.filter((r) => r[0] === Q) : RHYTHMS);
-    // passing and neighbour notes stay off beats 1 and 3, where the level defines a suspension
+    // passing and neighbor notes stay off beats 1 and 3, where the level defines a suspension
     const onset = (i: number) => rhythm.slice(0, i).reduce((a, b) => a + b, 0);
     const k = type === 'suspension' ? 0 : rng.pick(rhythm.slice(1, -1).map((_, i) => i + 1).filter((i) => onset(i) % 960 !== 0));
     // fixed notes around the non-chord tone: [first index, diatonic positions]

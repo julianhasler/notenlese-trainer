@@ -24,7 +24,7 @@ export const CADENCE_LABELS: Record<Cadence, Localized> = {
 export type NonChordTone = 'passing' | 'neighbor' | 'suspension';
 export const NCT_LABELS: Record<NonChordTone, Localized> = {
   passing: { de: 'Durchgangston', en: 'Passing tone' },
-  neighbor: { de: 'Wechselnote', en: 'Neighbour tone' },
+  neighbor: { de: 'Wechselnote', en: 'Neighbor tone' },
   suspension: { de: 'Vorhalt', en: 'Suspension' },
 };
 

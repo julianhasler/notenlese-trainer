@@ -134,7 +134,7 @@ describe('HARMONY_LEVELS', () => {
     expect(minor).toBeGreaterThan(50);
   });
 
-  it('level 7: passing and neighbour notes never fall on beat 1 or 3', () => {
+  it('level 7: passing and neighbor notes never fall on beat 1 or 3', () => {
     for (const q of questions(7, 2000)) {
       if (q.answer.kind !== 'note' || q.answer.followUp!.correct === 'suspension') continue;
       const tre = q.score!.measures[0]!.treble!;
