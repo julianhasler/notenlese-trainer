@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
-import { audioNow, ensureAudio, playNotes, waitForPiano } from '../../audio';
+import { audioNow, ensureAudio, playNotes, stopAllNotes, waitForPiano } from '../../audio';
 import { frequency } from '../../core/model/pitch';
 import { createRng } from '../../core/model/rng';
 import { applyOutcome } from '../../core/srs';
@@ -45,6 +45,7 @@ let soundingUntil = 0;
 function play(q: Question, force = false) {
   const a = audioOf(q);
   if (!a || (!force && audioNow() < soundingUntil)) return;
+  if (force) stopAllNotes(); // a new question cuts off the previous one
   const secPerTick = 60 / a.bpm / 480;
   const t0 = audioNow() + 0.05;
   for (const n of a.notes)

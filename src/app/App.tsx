@@ -3,6 +3,7 @@ import { StoreProvider } from './store';
 import { useLang, useT } from './i18n';
 import type { Dict } from './i18n/de';
 import { useRoute, type Route } from './router';
+import { stopAllNotes } from '../audio';
 import { Home } from './Home';
 import { SettingsPage } from './SettingsPage';
 import { CalibrationPage } from './CalibrationPage';
@@ -67,6 +68,8 @@ function Shell() {
   useEffect(() => {
     document.documentElement.lang = lang === 'de' ? 'de-CH' : 'en';
   }, [lang]);
+  // leaving a module silences whatever it scheduled
+  useEffect(() => () => stopAllNotes(), [route]);
   // nine tabs overflow on phones: keep the active one visible
   useEffect(() => {
     document

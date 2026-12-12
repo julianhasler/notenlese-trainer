@@ -125,13 +125,33 @@ export async function waitForPiano(timeoutMs = 3000): Promise<void> {
   await Promise.race([Tone.loaded(), new Promise((r) => setTimeout(r, timeoutMs))]);
 }
 
-/** Piano once its samples are loaded; until then (or offline) the soft synth. */
-export function playNotes(freqs: number[], time: number | undefined, duration = 0.8): void {
+function trigger(freqs: number[], duration: number, time: number | undefined): void {
   if (piano && pianoReady) piano.triggerAttackRelease(freqs, duration, time);
   else poly?.triggerAttackRelease(freqs, duration, time);
 }
 
+// Notes more than this far ahead wait on the audio clock instead of being handed to the
+// instrument, so stopAllNotes() can still cancel them (an instrument can't unschedule a note).
+const HANDOFF = 0.1;
+const pending = new Set<number>();
+
+/** Piano once its samples are loaded; until then (or offline) the soft synth. */
+export function playNotes(freqs: number[], time: number | undefined, duration = 0.8): void {
+  const wait = time === undefined ? 0 : time - audioNow() - HANDOFF;
+  if (wait <= 0) return trigger(freqs, duration, time);
+  const ctx = Tone.getContext();
+  const id = ctx.setTimeout(() => {
+    pending.delete(id);
+    trigger(freqs, duration, time);
+  }, wait);
+  pending.add(id);
+}
+
+/** Cancels every scheduled note and lets sounding notes fade out. */
 export function stopAllNotes(): void {
+  const ctx = Tone.getContext();
+  for (const id of pending) ctx.clearTimeout(id);
+  pending.clear();
   poly?.releaseAll();
   piano?.releaseAll();
 }
