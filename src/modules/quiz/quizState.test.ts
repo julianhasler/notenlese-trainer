@@ -56,6 +56,8 @@ describe('quizReducer', () => {
     }
     expect(s.phase).toBe('summary');
     expect(s.round.results).toHaveLength(10);
+    // the question passed with the final `next` is discarded, so the caller may pass the current one
+    expect(s.question).not.toBeNull();
   });
 
   it('newRound resets counts', () => {

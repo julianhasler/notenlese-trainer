@@ -48,6 +48,14 @@ describe('buildPieceQuestions', () => {
     expect(of(h, prompts.key).map(correctLabel)).toEqual(['h-Moll']);
   });
 
+  it('key: no question when the final bass fits neither tonic and the file gives no mode', () => {
+    const qs = buildPieceQuestions(
+      facts({ fifths: 2, finalBass: { step: 'A', alter: 0 } }),
+      createRng(1),
+    );
+    expect(of(qs, prompts.key)).toEqual([]);
+  });
+
   it('key: mode from the file wins', () => {
     const qs = buildPieceQuestions(
       facts({ fifths: 0, mode: 'minor', finalBass: { step: 'C', alter: 0 } }),

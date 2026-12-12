@@ -5,7 +5,8 @@ import { STEPS, type Pitch } from '../model/types';
 import { chordName } from '../chord/chord';
 import { diatonicSevenths, diatonicTriads, identifyChord, isChordTone, realizeFigures, type Figures } from './harmony';
 import { HARMONY_LEVELS } from './harmonyQuestions';
-import { keyFifths } from './keys';
+import { alterInKey, keyFifths } from './keys';
+import { spellChord } from '../chord/chord';
 import { validateQuestion, type Question, type ScoreEvent } from './quiz';
 
 const dia = (p: Pitch): number => p.octave * 7 + STEPS.indexOf(p.step);
@@ -94,7 +95,10 @@ describe('HARMONY_LEVELS', () => {
         for (const d of degrees.slice(0, -2)) expect([0, 3, 1, 5]).toContain(d);
         expect(q.answer.options.map((o) => o.label).sort()).toEqual(['Ganzschluss', 'Halbschluss', 'Plagalschluss', 'Trugschluss']);
         expect(q.display).toBe(level === 5 ? 'hidden' : 'show');
-        if (level === 5) expect(q.audio!.notes.length).toBeGreaterThan(0);
+        if (level === 5) {
+          expect(q.audio!.notes.length).toBeGreaterThan(0);
+          expect(degrees[0]).toBe(0); // hidden progressions start on the tonic
+        }
       }
       expect(seen.size).toBe(4);
     });
@@ -110,6 +114,32 @@ describe('HARMONY_LEVELS', () => {
       const fig = q.srsKey.replace('figures:', '');
       expect(e.annotation ?? '').toBe(fig);
       expect(q.answer.correct).toBe(chordName(realizeFigures(q.score!.key!, e.pitches[0]!, fig as Figures)));
+    }
+  });
+
+  it('level 6: in minor a bare bass or figure means the diatonic chord, raised tone only in the bass', () => {
+    let minor = 0;
+    for (const q of questions(6)) {
+      const key = q.score!.key!;
+      if (key.mode !== 'minor' || q.answer.kind !== 'choice') continue;
+      minor++;
+      const bass = (q.score!.measures[0]!.bass![0] as { pitches: Pitch[] }).pitches[0]!;
+      const chord = [...diatonicTriads(key), ...diatonicSevenths(key)].find((c) => chordName(c) === q.answer.correct)!;
+      expect(chord).toBeDefined();
+      for (const t of spellChord({ ...chord.root, octave: 4 }, chord.quality)!) {
+        if (t.step === bass.step) continue;
+        expect(t.alter).toBe(alterInKey(t.step, key));
+      }
+    }
+    expect(minor).toBeGreaterThan(50);
+  });
+
+  it('level 7: passing and neighbour notes never fall on beat 1 or 3', () => {
+    for (const q of questions(7, 2000)) {
+      if (q.answer.kind !== 'note' || q.answer.followUp!.correct === 'suspension') continue;
+      const tre = q.score!.measures[0]!.treble!;
+      const onset = sum(tre.slice(0, q.answer.correct.index));
+      expect(onset % 960).not.toBe(0);
     }
   });
 

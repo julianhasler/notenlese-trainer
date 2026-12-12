@@ -41,8 +41,8 @@ const German = (n: NoteName): string => formatGerman({ ...n, octave: 4 });
 const note = (pitches: Pitch[], duration: number): ScoreEvent => ({ kind: 'note', pitches, duration });
 const tonesOf = (c: Pick<DiatonicChord, 'root' | 'quality'>): NoteName[] =>
   spellChord({ ...c.root, octave: 4 }, c.quality)!.map(({ step, alter }) => ({ step, alter }));
-/** Bass pitch in E2–C4: octave 3 where it fits, else 2. */
-const bassPitch = (n: NoteName): Pitch => ({ ...n, octave: midiNumber({ ...n, octave: 3 }) <= 60 ? 3 : 2 });
+/** Bass pitch in octave 3 (Cb3–B#3 = B2–C4), inside the bass staff range. */
+const bassPitch = (n: NoteName): Pitch => ({ ...n, octave: 3 });
 
 function numeralLevel(level: number, title: string, concept: string, sevenths: boolean, keys: readonly Key[]): QuizLevel {
   return {
@@ -86,10 +86,13 @@ function cadenceLevel(level: number, title: string, concept: string, hidden: boo
     generate(rng, weights) {
       const type = pickWeighted(rng, CADENCES, (c) => `cadence:${c}`, weights);
       const key = rng.pick(ALL);
+      // hidden progressions start on I as a tonal anchor, so I is kept out of the rest
+      const pre = hidden ? PRE.filter((d) => d !== 0) : PRE;
       const degrees =
-        type === 'authentic' ? [4, 0] : type === 'plagal' ? [3, 0] : type === 'deceptive' ? [4, 5] : [rng.pick(PRE), 4];
+        type === 'authentic' ? [4, 0] : type === 'plagal' ? [3, 0] : type === 'deceptive' ? [4, 5] : [rng.pick(pre), 4];
       const count = 3 + rng.int(2);
-      while (degrees.length < count) degrees.unshift(rng.pick(PRE.filter((d) => d !== degrees[0])));
+      while (degrees.length < count - (hidden ? 1 : 0)) degrees.unshift(rng.pick(pre.filter((d) => d !== degrees[0])));
+      if (hidden) degrees.unshift(0);
       const chords = voiceProgression(key, degrees);
       // half notes, two per bar; an odd last chord fills its bar as a whole note
       const measures: ScoreMeasure[] = [];
@@ -132,7 +135,13 @@ const figuredBass: QuizLevel = {
     const key = rng.pick(ALL);
     const seventh = SEVENTH_FIGURES.includes(figures);
     const inversion = (seventh ? SEVENTH_FIGURES : TRIAD_FIGURES).indexOf(figures);
-    const source = rng.pick(seventh ? diatonicSevenths(key) : diatonicTriads(key));
+    // A bare bass means the chord of the key signature; a raised minor leading tone would need an
+    // accidental figure, so it may only appear in the bass itself.
+    const source = rng.pick(
+      (seventh ? diatonicSevenths(key) : diatonicTriads(key)).filter((c) =>
+        tonesOf(c).every((t, i) => i === inversion || t.alter === alterInKey(t.step, key)),
+      ),
+    );
     const bass = tonesOf(source)[inversion]!;
     const chord = realizeFigures(key, bass, figures);
     const option = (c: Pick<DiatonicChord, 'root' | 'quality'>): QuizOption => ({ id: chordName(c), label: chordName(c) });
@@ -200,7 +209,9 @@ const nctLevel: QuizLevel = {
     const ct = new Set(cts);
 
     const rhythm = rng.pick(type === 'suspension' ? RHYTHMS.filter((r) => r[0] === Q) : RHYTHMS);
-    const k = type === 'suspension' ? 0 : 1 + rng.int(rhythm.length - 2);
+    // passing and neighbour notes stay off beats 1 and 3, where the level defines a suspension
+    const onset = (i: number) => rhythm.slice(0, i).reduce((a, b) => a + b, 0);
+    const k = type === 'suspension' ? 0 : rng.pick(rhythm.slice(1, -1).map((_, i) => i + 1).filter((i) => onset(i) % 960 !== 0));
     // fixed notes around the non-chord tone: [first index, diatonic positions]
     let fixed: number[];
     if (type === 'suspension') {

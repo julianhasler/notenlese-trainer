@@ -198,8 +198,8 @@ export function RhythmModule() {
           <div className="stage-head">
             <span className="muted">
               {exercise.timeSignature.beats}/{exercise.timeSignature.beatUnit} ·{' '}
-              {exercise.measures.length} {exercise.measures.length === 1 ? 'Takt' : 'Takte'} · {bpm}{' '}
-              BPM
+              {exercise.measures.length} {exercise.measures.length === 1 ? 'Takt' : 'Takte'} ·{' '}
+              {exercise.timeSignature.beatUnit === 8 ? `♩. = ${Math.round(bpm / 1.5)}` : `${bpm} BPM`}
             </span>
             <span className="countdown" aria-live="assertive">
               {countdown !== null
@@ -297,7 +297,10 @@ export function RhythmModule() {
         <aside className="options" aria-label="Optionen">
           <label className="field">
             <span>
-              Tempo <strong>{bpm} BPM</strong>
+              Tempo{' '}
+              <strong>
+                {exercise.timeSignature.beatUnit === 8 ? `♩. = ${Math.round(bpm / 1.5)}` : `${bpm} BPM`}
+              </strong>
             </span>
             <input
               type="range"

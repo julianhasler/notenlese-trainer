@@ -177,7 +177,7 @@ export const KEY_LEVELS: readonly QuizLevel[] = [
     'Dur bis 3 Vorzeichen',
     'Die Vorzeichen am Zeilenanfang verraten die Dur-Tonart: das letzte Kreuz ist die Leitton-Stufe, bei b ist das zweitletzte b der Grundton.',
     MAJOR_KEYS.filter((k) => Math.abs(keyFifths(k)) <= 3),
-    'Kreuz: letztes Kreuz einen Halbton höher = Grundton. b: vorletztes b = Grundton.',
+    'Kreuz: letztes Kreuz einen Halbton höher = Grundton. b: vorletztes b = Grundton (F-Dur: ein b).',
   ),
   keyLevel(2, 'Alle Dur-Tonarten', 'Alle 15 Dur-Tonarten am Quintenzirkel, bis zu 7 Vorzeichen.', MAJOR_KEYS),
   level3,

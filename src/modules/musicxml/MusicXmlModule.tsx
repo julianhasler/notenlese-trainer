@@ -4,7 +4,7 @@ import type { OpenSheetMusicDisplay } from 'opensheetmusicdisplay';
 import { correctedTapTime, ensureAudio, tapSound, waitForPiano } from '../../audio';
 import { scoreOnsets, wholeNotesToTicks } from '../../core/rhythm/musicxml';
 import { scoreTaps, tendencyText, type RhythmScore } from '../../core/rhythm/scoring';
-import { useSpaceTap } from '../../input/tapInput';
+import { useGuardedKeydown, useSpaceTap } from '../../input/tapInput';
 import { useStore } from '../../app/store';
 import { PageHeader, RoundDots, RoundSummary, Segmented, Stat, Toggle } from '../../app/ui';
 import { createRng } from '../../core/model/rng';
@@ -231,6 +231,23 @@ export default function MusicXmlModule() {
   const current = questions[qIndex];
   const question =
     current?.answer.kind === 'choice' ? { ...current, answer: current.answer } : null;
+
+  useGuardedKeydown(
+    (e) => {
+      if (!question) return;
+      if (e.key === 'Enter' || e.key === 'ArrowRight') {
+        if (!picked) return; // leave Enter to focused buttons
+        advance();
+        return true;
+      }
+      const opt = question.answer.options[Number(e.key) - 1];
+      if (!picked && opt && /^[1-9]$/.test(e.key)) {
+        pick(opt.id);
+        return true;
+      }
+    },
+    mode === 'quiz' && !!question,
+  );
 
   const tapping = mode === 'tap' && phase !== 'idle';
   const onTap = (ts: number) => {
@@ -476,7 +493,9 @@ export default function MusicXmlModule() {
                     </span>
                   ) : (
                     <span className="bad-text">
-                      <CrossIcon /> {question.solution}
+                      <CrossIcon /> Richtig:{' '}
+                      {question.answer.options.find((o) => o.id === question.answer.correct)?.label}.{' '}
+                      {question.solution}
                     </span>
                   ))}
               </div>

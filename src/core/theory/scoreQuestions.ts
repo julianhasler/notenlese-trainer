@@ -63,9 +63,10 @@ function keyQuestion(facts: PieceFacts, rng: Rng): Question | null {
   const major = facts.fifths === null ? undefined : MAJOR_KEYS[facts.fifths + 7];
   if (!major) return null;
   const minor = relativeKey(major);
-  const isMinor = facts.mode
-    ? facts.mode === 'minor'
-    : !!facts.finalBass && sameName(facts.finalBass, minor.tonic);
+  const fb = facts.finalBass;
+  // without a mode, a final bass on neither tonic leaves the key open: better no question than a guess
+  if (!facts.mode && fb && !sameName(fb, major.tonic) && !sameName(fb, minor.tonic)) return null;
+  const isMinor = facts.mode ? facts.mode === 'minor' : !!fb && sameName(fb, minor.tonic);
   const key = isMinor ? minor : major;
   const other = isMinor ? major : minor;
   const pool = MAJOR_KEYS.map((k) => (isMinor ? relativeKey(k) : k)).map(keyOption);

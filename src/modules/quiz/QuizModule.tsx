@@ -37,13 +37,18 @@ function audioOf(q: Question) {
   return a?.notes.length ? a : null;
 }
 
-function play(q: Question) {
+// end of the last scheduled playback on the audio clock
+let soundingUntil = 0;
+
+/** Plays a question; a replay (`force` false) is ignored while earlier playback still sounds. */
+function play(q: Question, force = false) {
   const a = audioOf(q);
-  if (!a) return;
+  if (!a || (!force && audioNow() < soundingUntil)) return;
   const secPerTick = 60 / a.bpm / 480;
   const t0 = audioNow() + 0.05;
   for (const n of a.notes)
     playNotes(n.pitches.map(frequency), t0 + n.tick * secPerTick, n.durationTicks * secPerTick);
+  soundingUntil = Math.max(...a.notes.map((n) => t0 + (n.tick + n.durationTicks) * secPerTick));
 }
 
 /** Wrong answers name the correct option before the explanation. */
@@ -84,7 +89,7 @@ export function QuizModule({ moduleKey, title, subtitle, tint, icon, levels }: P
     const question = levels.find((l) => l.level === levelNum)!.generate(rng.current, weights);
     setPicked([]);
     setSelected(null);
-    if (question.audio || (data.settings.playSound && question.display === 'show')) play(question);
+    if (question.audio || (data.settings.playSound && question.display === 'show')) play(question, true);
     return question;
   }
 
@@ -103,7 +108,9 @@ export function QuizModule({ moduleKey, title, subtitle, tint, icon, levels }: P
   }
 
   function advance() {
-    if (answered) dispatch({ type: 'next', question: generate(level) });
+    if (!answered || !q) return;
+    // a full round goes to the summary: no new question, so nothing starts playing over it
+    dispatch({ type: 'next', question: roundStats(state.round).done ? q : generate(level) });
   }
 
   function answer(given: GivenAnswer) {
