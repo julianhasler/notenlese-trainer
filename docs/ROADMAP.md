@@ -1,4 +1,4 @@
-# Roadmap – Notenlese-Trainer
+# Roadmap – Music Coach
 
 Pro Session eine Phase. Jede Phase endet mit grünem `npm test`, `npm run typecheck`, `npm run lint` und abgehakten Checkboxen. Unter jeder Phase steht ein Start-Prompt zum Kopieren in Claude Code.
 

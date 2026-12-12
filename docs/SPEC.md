@@ -1,4 +1,4 @@
-# Spezifikation – Notenlese-Trainer
+# Spezifikation – Music Coach
 
 ## 1. Ziel
 
@@ -195,7 +195,8 @@ localStorage-Key `nlt:v1`, ein JSON-Objekt:
     englishNoteNames: boolean,
     playSound: boolean,
     octaveFormat: 'scientific' | 'helmholtz',
-    bpm: { rhythm: number, musicxml: number }
+    bpm: { rhythm: number, musicxml: number },
+    language?: 'de' | 'en'   // fehlt = Browsersprache
   },
   progress: { [module: string]: { [level: number]: { attempts: number; last20: number[] /* Quote 0–1 */ } } },
   srs: { [itemKey: string]: { w: number; lastSeen: number } }
@@ -246,6 +247,7 @@ Hinweis: OSMD bringt intern eine eigene, gepatchte VexFlow-Version mit. Prüfen,
 - Tastaturbedienung für alle Übungen; sichtbare Fokuszustände.
 - Feedback nie nur über Farbe (zusätzlich Symbol oder Text).
 - Jede Übung zeigt Stufe, Kurzbeschreibung des neuen Konzepts und einen Merksatz.
+- Sprache Deutsch oder Englisch: beim ersten Besuch nach der Browsersprache (erste de*/en*-Sprache in `navigator.languages`, sonst Englisch), danach Wahl in den Einstellungen. Englisch: Tonnamen C D E F G A B mit ♯/♭, Taste B = B, Taste H inaktiv.
 
 ## 12. Lesen
 
