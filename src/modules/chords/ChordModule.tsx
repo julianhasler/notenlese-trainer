@@ -191,7 +191,7 @@ export function ChordModule() {
   const picked = step ? formatNote({ step, alter: Number(alter) as Alter, octave: 4 }, lang) : null;
   const letter = (st: Step) => formatNote({ step: st, alter: 0, octave: 4 }, lang);
   const alterOptions: { value: AlterKey; label: string }[] = [
-    { value: '0', label: '♮' },
+    { value: '0', label: t.chords.natural },
     { value: '1', label: t.chords.sharp },
     { value: '-1', label: t.chords.flat },
   ];

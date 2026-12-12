@@ -243,6 +243,7 @@ export const de = {
     yourAnswer: 'Deine Antwort:',
     root: '1. Grundton',
     rootAccidental: 'Vorzeichen des Grundtons',
+    natural: '♮',
     sharp: '♯ -is',
     flat: '♭ -es',
     quality: '2. Akkordart',
